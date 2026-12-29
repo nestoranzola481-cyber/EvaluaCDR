@@ -212,13 +212,13 @@ jobs:
               }
           """
           if "signingConfigs" not in txt:
+              txt = re.sub(
+                  r"(buildTypes\s*\{\s*release\s*\{)",
+                  r"\1\n            signingConfig signingConfigs.release",
+                  txt,
+                  count=1,
+              )
               txt = txt.replace("buildTypes {", signing_block + "\n    buildTypes {", 1)
-          txt = re.sub(
-              r"(release\s*\{)",
-              r"\1\n            signingConfig signingConfigs.release",
-              txt,
-              count=1,
-          )
           gradle_path.write_text(txt, encoding="utf-8")
           print(f"Configured Android release signing: versionName={ver_name}, versionCode={ver_code}")
           PY
