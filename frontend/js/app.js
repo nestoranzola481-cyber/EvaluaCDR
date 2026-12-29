@@ -2430,8 +2430,10 @@ async function mostrarDocumentos(contenido) {
             const documentoId = botonVersion.dataset.documentoVersionDescargar;
             const versionId = botonVersion.dataset.versionId;
 
-            window.location.href =
-                `/api/docente/documentos/${documentoId}/versiones/${versionId}/descargar`;
+            ecDescargarArchivo(
+                `/api/docente/documentos/${documentoId}/versiones/${versionId}/descargar`,
+                `documento_${documentoId}_v${versionId}`
+            );
 
             return;
         }
@@ -2538,8 +2540,10 @@ async function mostrarDocumentos(contenido) {
         if (botonDescargar) {
             const id = botonDescargar.dataset.documentoDescargar;
 
-            window.location.href =
-                `/api/docente/documentos/${id}/descargar`;
+            ecDescargarArchivo(
+                `/api/docente/documentos/${id}/descargar`,
+                `documento_${id}`
+            );
 
             return;
         }
@@ -2908,9 +2912,12 @@ const formularioLogin = document.getElementById("login-form");
 const feedbackLogin = document.getElementById("login-feedback");
 const botonLogin = document.getElementById("login-button");
 
-function mostrarPanelPrincipal(usuario = null, csrfToken = null) {
+function mostrarPanelPrincipal(usuario = null, csrfToken = null, authToken = null) {
     if (csrfToken) {
         EC.csrfToken = csrfToken;
+    }
+    if (authToken) {
+        ecGuardarAuthToken(authToken);
     }
     panelAcceso.hidden = true;
     panelPrincipal.hidden = false;
@@ -2941,6 +2948,7 @@ function mostrarPanelPrincipal(usuario = null, csrfToken = null) {
 function mostrarPanelAcceso() {
     EC.user = null;
     EC.csrfToken = "";
+    ecGuardarAuthToken("");
     panelPrincipal.hidden = true;
     panelAcceso.hidden = false;
     if (controlesSesion) controlesSesion.hidden = true;
@@ -2951,7 +2959,9 @@ function mostrarPanelAcceso() {
 async function comprobarEstadoSetup() {
     const cta = document.getElementById("setup-cta-box");
     try {
-        const res = await fetch("/api/setup/estado", { credentials: "same-origin" });
+        const res = await fetch(ecApiUrl("/api/setup/estado"), {
+            credentials: ecEsNativoCrossOrigin() ? "omit" : "same-origin"
+        });
         if (!res.ok) return;
         const data = await res.json();
         const requerido = !!data.setup_requerido;
@@ -2968,9 +2978,9 @@ async function comprobarEstadoSetup() {
 
 async function comprobarSesion() {
     try {
-        const respuesta = await fetch("/api/sesion", {
+        const respuesta = await fetch(ecApiUrl("/api/sesion"), {
             method: "GET",
-            credentials: "same-origin"
+            credentials: ecEsNativoCrossOrigin() ? "omit" : "same-origin"
         });
 
         const resultado = await respuesta.json();
@@ -2999,12 +3009,13 @@ formularioLogin.addEventListener("submit", async (evento) => {
     try {
         const datos = {
             identificador: document.getElementById("login-identificador").value.trim(),
-            password: document.getElementById("login-password").value
+            password: document.getElementById("login-password").value,
+            origen_cliente: ecEsNativoCrossOrigin() ? "apk_nativo" : "web"
         };
 
-        const respuesta = await fetch("/api/login", {
+        const respuesta = await fetch(ecApiUrl("/api/login"), {
             method: "POST",
-            credentials: "same-origin",
+            credentials: ecEsNativoCrossOrigin() ? "omit" : "same-origin",
             headers: {
                 "Content-Type": "application/json"
             },
@@ -3025,7 +3036,7 @@ formularioLogin.addEventListener("submit", async (evento) => {
         }
 
         formularioLogin.reset();
-        mostrarPanelPrincipal(resultado.usuario, resultado.csrf_token);
+        mostrarPanelPrincipal(resultado.usuario, resultado.csrf_token, resultado.auth_token);
 
     } catch (error) {
         feedbackLogin.textContent = error.message;
@@ -3085,7 +3096,7 @@ async function enviarSetupPropietario(modo, form) {
         mostrarVistaAuth("login");
         const cta = document.getElementById("setup-cta-box");
         if (cta) cta.hidden = true;
-        mostrarPanelPrincipal(res.usuario, res.csrf_token);
+        mostrarPanelPrincipal(res.usuario, res.csrf_token, res.auth_token);
         ecToast(res.mensaje, "ok");
     } catch (err) {
         if (fb) {
@@ -3104,13 +3115,23 @@ formSetupCrear?.addEventListener("submit", (e) => {
     enviarSetupPropietario("crear", e.target);
 });
 
-// Mostrar / ocultar contraseña en login
+// Mostrar / ocultar contraseña en login, registro y configuración inicial
 document.getElementById("toggle-login-pwd")?.addEventListener("click", (e) => {
     const inp = document.getElementById("login-password");
     if (!inp) return;
     const oculta = inp.type === "password";
     inp.type = oculta ? "text" : "password";
     e.currentTarget.textContent = oculta ? "Ocultar" : "Ver";
+});
+
+document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-toggle-pwd]");
+    if (!btn) return;
+    const inp = document.getElementById(btn.dataset.togglePwd);
+    if (!inp) return;
+    const oculta = inp.type === "password";
+    inp.type = oculta ? "text" : "password";
+    btn.textContent = oculta ? "Ocultar" : "Ver";
 });
 
 // Formulario de registro docente
@@ -3200,9 +3221,9 @@ botonCerrarSesion.addEventListener("click", async () => {
     botonCerrarSesion.disabled = true;
 
     try {
-        const respuesta = await fetch("/api/logout", {
+        const respuesta = await fetch(ecApiUrl("/api/logout"), {
             method: "POST",
-            credentials: "same-origin"
+            credentials: ecEsNativoCrossOrigin() ? "omit" : "same-origin"
         });
 
         if (!respuesta.ok) {

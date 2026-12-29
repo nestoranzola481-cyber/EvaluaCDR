@@ -21,12 +21,14 @@ hiddenimports = [
     "domain_rules",
     "pdf_local",
     "backup_service",
+    "storage_service",
     "modules.institucion_extra",
     "modules.docentes_extra",
     "modules.estudiantes",
     "modules.evaluacion",
     "modules.boletines",
     "modules.gobierno_institucional",
+    "modules.recursos",
     "modules.sistema",
 ]
 

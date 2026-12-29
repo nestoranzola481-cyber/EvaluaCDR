@@ -11,6 +11,7 @@ from datetime import date, datetime, timedelta
 
 from flask import (
     Flask,
+    g,
     render_template,
     jsonify,
     request,
@@ -26,10 +27,15 @@ from werkzeug.security import (
 import db
 from db import conectar, inicializar_db
 from security import (
+    buscar_usuario_por_identificador,
+    crear_api_session,
+    extraer_bearer_token,
     login_bloqueado_por_intentos,
     obtener_o_crear_csrf_token,
     registrar_auditoria,
     registrar_login_attempt,
+    resolver_usuario_por_bearer,
+    revocar_api_session,
     validar_csrf_si_aplica,
 )
 from modules import (
@@ -39,6 +45,7 @@ from modules import (
     evaluacion as mod_evaluacion,
     gobierno_institucional as mod_gobierno,
     institucion_extra as mod_institucion_extra,
+    recursos as mod_recursos,
     sistema as mod_sistema,
 )
 
@@ -81,9 +88,52 @@ app.config.update(
 )
 
 
+_ORIGENES_CORS_BASE = {
+    "https://localhost",
+    "http://localhost",
+    "capacitor://localhost",
+}
+
+
+def _origen_cors_permitido(origen):
+    if not origen:
+        return False
+    if origen in _ORIGENES_CORS_BASE:
+        return True
+    extras = {
+        o.strip()
+        for o in os.environ.get("EVALUACDR_CORS_ORIGINS", "").split(",")
+        if o.strip()
+    }
+    return origen in extras
+
+
 @app.before_request
 def _proteger_csrf():
+    if request.method == "OPTIONS" and request.path.startswith("/api/"):
+        return ("", 204)
+
+    g.auth_via_bearer = False
+    bearer = extraer_bearer_token()
+    if bearer:
+        uid = resolver_usuario_por_bearer(bearer)
+        if uid:
+            g.auth_via_bearer = True
+            session["user_id"] = uid
+
     return validar_csrf_si_aplica()
+
+
+_orig_save_session = app.session_interface.save_session
+
+
+def _save_session_sin_cookie_en_bearer(flask_app, sess, response):
+    if g.get("auth_via_bearer") and request.path not in ("/api/login", "/api/logout", "/api/setup/propietario"):
+        return
+    return _orig_save_session(flask_app, sess, response)
+
+
+app.session_interface.save_session = _save_session_sin_cookie_en_bearer
 
 
 @app.after_request
@@ -91,6 +141,15 @@ def _cabeceras_seguridad(respuesta):
     respuesta.headers.setdefault("X-Content-Type-Options", "nosniff")
     respuesta.headers.setdefault("X-Frame-Options", "DENY")
     respuesta.headers.setdefault("Referrer-Policy", "same-origin")
+    if g.get("auth_via_bearer") and request.path not in ("/api/login", "/api/logout", "/api/setup/propietario"):
+        respuesta.headers.pop("Set-Cookie", None)
+    origen = request.headers.get("Origin", "")
+    if request.path.startswith("/api/") and _origen_cors_permitido(origen):
+        respuesta.headers["Access-Control-Allow-Origin"] = origen
+        respuesta.headers["Vary"] = "Origin"
+        respuesta.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, X-CSRF-Token, X-Client-Op-Id"
+        respuesta.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+        respuesta.headers["Access-Control-Expose-Headers"] = "Content-Disposition"
     return respuesta
 
 
@@ -100,6 +159,7 @@ app.register_blueprint(mod_estudiantes.bp)
 app.register_blueprint(mod_evaluacion.bp)
 app.register_blueprint(mod_boletines.bp)
 app.register_blueprint(mod_gobierno.bp)
+app.register_blueprint(mod_recursos.bp)
 app.register_blueprint(mod_sistema.bp)
 
 # Almacenamiento privado de documentos del docente
@@ -1910,23 +1970,7 @@ def iniciar_sesion():
     conexion = conectar()
 
     try:
-        usuario = conexion.execute("""
-            SELECT
-                u.id,
-                u.email,
-                u.password_hash,
-                u.estado,
-                p.cedula,
-                p.nombres,
-                p.apellidos
-            FROM users u
-            INNER JOIN user_profiles p
-                ON p.user_id = u.id
-            WHERE
-                u.email = ? COLLATE NOCASE
-                OR p.cedula = ? COLLATE NOCASE
-            LIMIT 1
-        """, (identificador, identificador)).fetchone()
+        usuario = buscar_usuario_por_identificador(conexion, identificador)
 
         if usuario is None or not check_password_hash(
             usuario["password_hash"],
@@ -1964,6 +2008,9 @@ def iniciar_sesion():
             }), 403
 
         registrar_login_attempt(identificador, True, ip_origen)
+        origen_cli = str(datos.get("origen_cliente", "app")).strip()[:40] or "app"
+        auth_token = crear_api_session(conexion, usuario["id"], origen=origen_cli)
+        conexion.commit()
         session.clear()
         session.permanent = True
         session["user_id"] = usuario["id"]
@@ -1977,6 +2024,7 @@ def iniciar_sesion():
         return jsonify({
             "mensaje": "Inicio de sesión correcto.",
             "csrf_token": csrf_token,
+            "auth_token": auth_token,
             "usuario": {
                 "id": usuario["id"],
                 "nombres": usuario["nombres"],
@@ -2049,6 +2097,9 @@ def consultar_sesion():
 
 @app.route("/api/logout", methods=["POST"])
 def cerrar_sesion():
+    bearer = extraer_bearer_token()
+    if bearer:
+        revocar_api_session(bearer)
     session.clear()
 
     return jsonify({
@@ -2058,7 +2109,7 @@ def cerrar_sesion():
 def estado():
     return jsonify({
         "aplicacion": "EvalúaCDR",
-        "version": "1.0.0",
+        "version": "1.0.9",
         "estado": "funcionando"
     })
 

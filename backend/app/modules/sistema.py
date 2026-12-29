@@ -1,12 +1,14 @@
 """Servicios transversales: documentación operativa, sync offline, respaldos, cuentas y auditoría."""
 
 import hashlib
+import io
 import json
 import os
 import re
 import secrets
 import sqlite3
 import uuid
+import zipfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -14,12 +16,15 @@ from flask import Blueprint, jsonify, request, send_file, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import db
+import storage_service
 from db import conectar
 from backup_service import crear_respaldo, sha256_archivo, verificar_respaldo
 from domain_rules import evaluar_sincronizacion
 from security import (
     bp_requiere_plataforma,
     bp_requiere_sesion,
+    buscar_usuario_por_identificador,
+    crear_api_session,
     obtener_membresia,
     obtener_o_crear_csrf_token,
     registrar_auditoria,
@@ -263,18 +268,7 @@ def configurar_propietario_inicial():
                 conexion.rollback()
                 return jsonify({"error": "Introduce tu correo o cédula y tu contraseña."}), 400
 
-            usuario = conexion.execute(
-                """
-                SELECT u.id, u.email, u.password_hash, u.estado,
-                       p.cedula, p.nombres, p.apellidos
-                FROM users u
-                INNER JOIN user_profiles p ON p.user_id = u.id
-                WHERE u.email = ? COLLATE NOCASE
-                   OR p.cedula = ? COLLATE NOCASE
-                LIMIT 1
-                """,
-                (identificador, identificador),
-            ).fetchone()
+            usuario = buscar_usuario_por_identificador(conexion, identificador)
 
             if usuario is None or not check_password_hash(usuario["password_hash"], password):
                 conexion.rollback()
@@ -376,6 +370,7 @@ def configurar_propietario_inicial():
             valor_nuevo={"rol_plataforma": "superadmin", "estado": "activo"},
             motivo=obs_pa,
         )
+        auth_token = crear_api_session(conexion, user_id, origen="setup_inicial")
         conexion.commit()
 
         session.clear()
@@ -386,6 +381,7 @@ def configurar_propietario_inicial():
         return jsonify({
             "mensaje": "Cuenta fundador activada como superadministrador. Ya puedes verificar y activar otros usuarios en Configuración.",
             "csrf_token": csrf_token,
+            "auth_token": auth_token,
             "usuario": {
                 "id": user_id,
                 "email": email,
@@ -768,12 +764,25 @@ def listar_respaldos():
     return jsonify({"respaldos": archivos}), 200
 
 
+@bp.route("/api/plataforma/persistencia", methods=["GET"])
+@bp_requiere_plataforma("superadmin")
+def consultar_persistencia():
+    return jsonify(storage_service.estado_persistencia()), 200
+
+
 @bp.route("/api/plataforma/respaldos/crear", methods=["POST"])
 @bp_requiere_plataforma("superadmin")
 def crear_respaldo_api():
     actor_id = session.get("user_id")
     docs_dir = Path(db.DATA_DIR) / "documentos"
     res = crear_respaldo(db.DB_PATH, docs_dir, _dir_respaldos())
+    copia_nube = None
+    if storage_service.proveedor_activo() != "local":
+        try:
+            datos_zip = Path(res["ruta"]).read_bytes()
+            copia_nube = storage_service.guardar_bytes("respaldos", res["archivo"], datos_zip, "application/zip")
+        except Exception as exc:
+            copia_nube = {"error": str(exc)}
     conexion = conectar()
     try:
         registrar_auditoria(
@@ -784,28 +793,85 @@ def crear_respaldo_api():
         conexion.commit()
     finally:
         conexion.close()
-    return jsonify({"mensaje": "Respaldo creado con manifiesto SHA-256.", "respaldo": res}), 201
+    return jsonify({
+        "mensaje": "Respaldo creado con manifiesto SHA-256.",
+        "respaldo": res,
+        "copia_nube": copia_nube,
+    }), 201
+
+
+def _ruta_respaldo_valida(nombre_archivo):
+    if Path(nombre_archivo).name != nombre_archivo or not nombre_archivo.endswith(".zip"):
+        return None
+    carpeta = _dir_respaldos().resolve()
+    ruta = (carpeta / nombre_archivo).resolve(strict=False)
+    if ruta.parent != carpeta or not ruta.is_file():
+        return None
+    return ruta
 
 
 @bp.route("/api/plataforma/respaldos/<nombre_archivo>/verificar", methods=["POST"])
 @bp_requiere_plataforma("superadmin")
 def verificar_respaldo_api(nombre_archivo):
-    if Path(nombre_archivo).name != nombre_archivo or not nombre_archivo.endswith(".zip"):
-        return jsonify({"error": "Nombre de respaldo inválido."}), 400
-    ruta = _dir_respaldos() / nombre_archivo
+    ruta = _ruta_respaldo_valida(nombre_archivo)
+    if not ruta:
+        return jsonify({"error": "Respaldo no encontrado o nombre inválido."}), 404
     return jsonify(verificar_respaldo(ruta)), 200
 
 
 @bp.route("/api/plataforma/respaldos/<nombre_archivo>/descargar", methods=["GET"])
 @bp_requiere_plataforma("superadmin")
 def descargar_respaldo_api(nombre_archivo):
-    if Path(nombre_archivo).name != nombre_archivo or not nombre_archivo.endswith(".zip"):
-        return jsonify({"error": "Nombre de respaldo inválido."}), 400
-    carpeta = _dir_respaldos().resolve()
-    ruta = (carpeta / nombre_archivo).resolve(strict=False)
-    if ruta.parent != carpeta or not ruta.is_file():
-        return jsonify({"error": "Respaldo no encontrado."}), 404
-    return send_file(ruta, mimetype="application/zip", as_attachment=True, download_name=nombre_archivo, max_age=0)
+    ruta = _ruta_respaldo_valida(nombre_archivo)
+    if not ruta:
+        return jsonify({"error": "Respaldo no encontrado o nombre inválido."}), 404
+    return send_file(
+        ruta,
+        mimetype="application/zip",
+        as_attachment=True,
+        download_name=nombre_archivo,
+        max_age=0,
+    )
+
+
+@bp.route("/api/plataforma/respaldos/<nombre_archivo>/sha256", methods=["GET"])
+@bp_requiere_plataforma("superadmin")
+def descargar_respaldo_sha256(nombre_archivo):
+    ruta = _ruta_respaldo_valida(nombre_archivo)
+    if not ruta:
+        return jsonify({"error": "Respaldo no encontrado o nombre inválido."}), 404
+    digest = sha256_archivo(ruta)
+    contenido = f"{digest}  {nombre_archivo}\n".encode("utf-8")
+    return send_file(
+        io.BytesIO(contenido),
+        mimetype="text/plain; charset=utf-8",
+        as_attachment=True,
+        download_name=f"{nombre_archivo}.sha256",
+        max_age=0,
+    )
+
+
+@bp.route("/api/plataforma/respaldos/<nombre_archivo>/sqlite", methods=["GET"])
+@bp_requiere_plataforma("superadmin")
+def descargar_respaldo_sqlite(nombre_archivo):
+    ruta = _ruta_respaldo_valida(nombre_archivo)
+    if not ruta:
+        return jsonify({"error": "Respaldo no encontrado o nombre inválido."}), 404
+    try:
+        with zipfile.ZipFile(ruta, "r") as zf:
+            if "database/evaluacdr.db" not in zf.namelist():
+                return jsonify({"error": "El respaldo no contiene database/evaluacdr.db."}), 404
+            db_bytes = zf.read("database/evaluacdr.db")
+        nombre_db = f"{Path(nombre_archivo).stem}.db"
+        return send_file(
+            io.BytesIO(db_bytes),
+            mimetype="application/vnd.sqlite3",
+            as_attachment=True,
+            download_name=nombre_db,
+            max_age=0,
+        )
+    except zipfile.BadZipFile:
+        return jsonify({"error": "El archivo de respaldo está dañado."}), 500
 
 
 # ============================================================
@@ -960,6 +1026,41 @@ def gestionar_comunicados_plataforma():
             "mensaje": "Comunicado publicado y enviado a las notificaciones de la audiencia seleccionada.",
             "comunicado_id": cid,
         }), 201
+    finally:
+        conexion.close()
+
+
+@bp.route("/api/plataforma/comunicados/<int:comunicado_id>/lecturas", methods=["GET"])
+@bp_requiere_plataforma("superadmin")
+def detalle_lecturas_comunicado(comunicado_id):
+    conexion = conectar()
+    try:
+        com = conexion.execute(
+            "SELECT id, titulo, audiencia, estado, creado_en FROM platform_announcements WHERE id = ?",
+            (comunicado_id,),
+        ).fetchone()
+        if not com:
+            return jsonify({"error": "Comunicado no encontrado."}), 404
+        filas = conexion.execute(
+            """
+            SELECT r.user_id, r.leido_en, u.email, p.cedula, p.nombres, p.apellidos
+            FROM platform_announcement_reads r
+            INNER JOIN users u ON u.id = r.user_id
+            LEFT JOIN user_profiles p ON p.user_id = r.user_id
+            WHERE r.announcement_id = ?
+            ORDER BY r.leido_en DESC
+            """,
+            (comunicado_id,),
+        ).fetchall()
+        total_activos = conexion.execute(
+            "SELECT COUNT(*) AS total FROM users WHERE estado = 'activo'"
+        ).fetchone()["total"]
+        return jsonify({
+            "comunicado": dict(com),
+            "lecturas": [dict(f) for f in filas],
+            "total_lecturas": len(filas),
+            "total_usuarios_activos": total_activos,
+        }), 200
     finally:
         conexion.close()
 

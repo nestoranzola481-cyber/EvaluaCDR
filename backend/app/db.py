@@ -2116,6 +2116,173 @@ def inicializar_db():
             VALUES ('2.0.0', 'Módulos v1 completos: auditoría, estudiantes, grupos, 3 momentos, evaluación 4 niveles, boletines, docs operativos y sync offline.')
         """)
 
+        # ============================================================
+        # v2.3.0: Sesiones Bearer nativas (APK), enlaces oficiales
+        #         (MPPE, MPPPST, UNEM, UPEL) y Centro de Recursos
+        # ============================================================
+        conexion.execute("""
+            CREATE TABLE IF NOT EXISTS api_sessions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                token_hash TEXT NOT NULL UNIQUE,
+                user_id INTEGER NOT NULL,
+                origen TEXT NOT NULL DEFAULT 'app',
+                creado_en TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                expira_en TEXT NOT NULL,
+                revocado_en TEXT,
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+            )
+        """)
+
+        conexion.execute("""
+            CREATE INDEX IF NOT EXISTS idx_api_sessions_hash
+            ON api_sessions(token_hash, revocado_en)
+        """)
+
+        conexion.execute("""
+            CREATE TABLE IF NOT EXISTS official_links (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                titulo TEXT NOT NULL,
+                organismo TEXT NOT NULL
+                    CHECK (organismo IN ('MPPE', 'ZONA_CDCE', 'MPPPST', 'UNEM', 'UPEL', 'GACETA_LEGAL', 'OTRO')),
+                url TEXT NOT NULL UNIQUE,
+                descripcion TEXT,
+                fecha_verificacion TEXT,
+                orden INTEGER NOT NULL DEFAULT 50,
+                estado TEXT NOT NULL DEFAULT 'activo'
+                    CHECK (estado IN ('activo', 'archivado')),
+                creado_por INTEGER,
+                creado_en TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                actualizado_en TEXT,
+                FOREIGN KEY (creado_por) REFERENCES users(id) ON DELETE SET NULL
+            )
+        """)
+
+        enlaces_base = [
+            ("MPPE — Portal oficial", "MPPE", "https://www.mppe.gob.ve", "Comunicados, lineamientos y noticias del Ministerio del Poder Popular para la Educación.", "2026-12-29", 10),
+            ("MPPE — Autogestión RRHH Docente", "MPPE", "https://autogestion.mppe.gob.ve", "Portal oficial de autogestión para docentes y personal administrativo.", "2026-12-29", 15),
+            ("MPPPST — Ministerio del Trabajo", "MPPPST", "https://www.mpppst.gob.ve", "Información oficial en materia laboral y del proceso social del trabajo.", "2026-12-29", 20),
+            ("UNEM Samuel Robinson — Universidad del Magisterio", "UNEM", "https://unem.edu.ve", "Programas de formación (PNF/PNFA), gacetas y comunicados de la Universidad del Magisterio.", "2026-12-29", 30),
+            ("UPEL — Universidad Pedagógica Experimental Libertador", "UPEL", "https://upel.edu.ve", "Pregrado, postgrado, noticias y campus de la UPEL para formación docente.", "2026-12-29", 35),
+        ]
+        for titulo, org, url, desc, fver, orden in enlaces_base:
+            conexion.execute(
+                """
+                INSERT OR IGNORE INTO official_links (
+                    titulo, organismo, url, descripcion, fecha_verificacion, orden, estado
+                )
+                VALUES (?, ?, ?, ?, ?, ?, 'activo')
+                """,
+                (titulo, org, url, desc, fver, orden),
+            )
+
+        conexion.execute("""
+            CREATE TABLE IF NOT EXISTS resource_categories (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                slug TEXT NOT NULL UNIQUE,
+                nombre TEXT NOT NULL,
+                descripcion TEXT,
+                tipo_contenido TEXT NOT NULL
+                    CHECK (tipo_contenido IN ('pdf_legal', 'software_apk_exe', 'sistemas_operativos', 'material_pedagogico', 'otros')),
+                icono TEXT NOT NULL DEFAULT '📚',
+                orden INTEGER NOT NULL DEFAULT 50,
+                permite_subida_usuarios INTEGER NOT NULL DEFAULT 0 CHECK (permite_subida_usuarios IN (0, 1)),
+                permite_ejecutables INTEGER NOT NULL DEFAULT 0 CHECK (permite_ejecutables IN (0, 1)),
+                activa INTEGER NOT NULL DEFAULT 1 CHECK (activa IN (0, 1))
+            )
+        """)
+
+        categorias_base = [
+            ("marco-legal", "Marco Legal y Normativa (PDF)", "Leyes, reglamentos y normativa aplicable al ámbito educativo venezolano (LOE, Reglamento, LOPA, Consejos Comunales, CRBV, LOPNNA y ordenanzas municipales).", "pdf_legal", "⚖️", 10, 1, 0),
+            ("programas-instaladores", "Programas e Instaladores (APK / EXE)", "Espacio reservado para herramientas informáticas verificadas. Temporalmente cerrado a subida libre por seguridad.", "software_apk_exe", "📦", 20, 0, 0),
+            ("sistemas-operativos", "Sistemas Operativos y Utilidades", "Espacio reservado para guías, enlaces oficiales e imágenes verificadas.", "sistemas_operativos", "💻", 30, 0, 0),
+            ("material-pedagogico", "Material Pedagógico", "Guías, orientaciones y recursos compartidos con aprobación del superadministrador.", "material_pedagogico", "📘", 40, 1, 0),
+            ("otros-recursos", "Otros Recursos", "Documentos complementarios y aportes de la comunidad educativa.", "otros", "🗂️", 50, 1, 0),
+        ]
+        for slug, nom, desc, tipo, icono, orden, perm_u, perm_e in categorias_base:
+            conexion.execute(
+                """
+                INSERT OR IGNORE INTO resource_categories (
+                    slug, nombre, descripcion, tipo_contenido, icono, orden,
+                    permite_subida_usuarios, permite_ejecutables, activa
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
+                """,
+                (slug, nom, desc, tipo, icono, orden, perm_u, perm_e),
+            )
+
+        conexion.execute("""
+            CREATE TABLE IF NOT EXISTS resources (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                category_id INTEGER NOT NULL,
+                subcategoria TEXT,
+                titulo TEXT NOT NULL,
+                descripcion TEXT,
+                tipo_recurso TEXT NOT NULL
+                    CHECK (tipo_recurso IN ('archivo_pdf', 'enlace_externo')),
+                fuente_oficial TEXT,
+                enlace_externo TEXT,
+                storage_provider TEXT NOT NULL DEFAULT 'local'
+                    CHECK (storage_provider IN ('local', 'supabase', 'cloudinary')),
+                storage_key TEXT,
+                nombre_archivo TEXT,
+                tipo_mime TEXT,
+                tamano_bytes INTEGER NOT NULL DEFAULT 0,
+                sha256 TEXT,
+                version_etiqueta TEXT,
+                licencia TEXT,
+                estado TEXT NOT NULL DEFAULT 'pendiente_revision'
+                    CHECK (estado IN ('pendiente_revision', 'aprobado', 'rechazado', 'archivado')),
+                motivo_revision TEXT,
+                propuesto_por INTEGER NOT NULL,
+                revisado_por INTEGER,
+                revisado_en TEXT,
+                creado_en TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                actualizado_en TEXT,
+                FOREIGN KEY (category_id) REFERENCES resource_categories(id) ON DELETE RESTRICT,
+                FOREIGN KEY (propuesto_por) REFERENCES users(id) ON DELETE RESTRICT,
+                FOREIGN KEY (revisado_por) REFERENCES users(id) ON DELETE RESTRICT
+            )
+        """)
+
+        conexion.execute("""
+            CREATE INDEX IF NOT EXISTS idx_resources_cat_estado
+            ON resources(category_id, estado)
+        """)
+
+        conexion.execute("""
+            CREATE TABLE IF NOT EXISTS resource_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                resource_id INTEGER NOT NULL,
+                actor_user_id INTEGER,
+                accion TEXT NOT NULL,
+                detalle TEXT,
+                creado_en TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (resource_id) REFERENCES resources(id) ON DELETE RESTRICT,
+                FOREIGN KEY (actor_user_id) REFERENCES users(id) ON DELETE RESTRICT
+            )
+        """)
+
+        conexion.execute("""
+            CREATE TRIGGER IF NOT EXISTS proteger_resource_events_update
+            BEFORE UPDATE ON resource_events
+            BEGIN
+                SELECT RAISE(ABORT, 'La auditoría del Centro de Recursos es inmutable.');
+            END
+        """)
+
+        conexion.execute("""
+            CREATE TRIGGER IF NOT EXISTS proteger_resource_events_delete
+            BEFORE DELETE ON resource_events
+            BEGIN
+                SELECT RAISE(ABORT, 'La auditoría del Centro de Recursos es inmutable.');
+            END
+        """)
+
+        conexion.execute("""
+            INSERT OR IGNORE INTO schema_migrations (version, descripcion)
+            VALUES ('2.3.0', 'Sesiones Bearer nativas para APK, directorio de enlaces oficiales (MPPE, MPPPST, UNEM, UPEL) y Centro de Recursos con flujo de aprobación.')
+        """)
+
         conexion.commit()
 
     finally:

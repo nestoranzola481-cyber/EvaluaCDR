@@ -155,9 +155,11 @@
       try {
         const headers = { "Content-Type": "application/json", "X-Client-Op-Id": item.client_op_id };
         if (csrfToken) headers["X-CSRF-Token"] = csrfToken;
-        const res = await fetch(item.url, {
+        if (window.EC && window.EC.authToken) headers["Authorization"] = `Bearer ${window.EC.authToken}`;
+        const urlDestino = typeof window.ecApiUrl === "function" ? window.ecApiUrl(item.url) : item.url;
+        const res = await fetch(urlDestino, {
           method: item.method,
-          credentials: "same-origin",
+          credentials: typeof window.ecEsNativoCrossOrigin === "function" && window.ecEsNativoCrossOrigin() ? "omit" : "same-origin",
           headers,
           body: item.body !== undefined ? JSON.stringify(item.body) : undefined,
         });

@@ -1,8 +1,9 @@
-const CACHE_NAME = "evaluacdr-shell-v3";
+const CACHE_NAME = "evaluacdr-shell-v4";
 const SHELL_ASSETS = [
   "/",
   "/manifest.json",
   "/static/css/style.css",
+  "/static/js/config.js",
   "/static/js/offline_store.js",
   "/static/js/api.js",
   "/static/js/modules_ui.js",

@@ -2,9 +2,11 @@
 
 import hashlib
 import json
+import re
 import secrets
+from datetime import datetime, timedelta, timezone
 from functools import wraps
-from flask import jsonify, request, session
+from flask import g, jsonify, request, session
 
 from db import conectar
 from domain_rules import sanitizar_para_auditoria
@@ -255,9 +257,119 @@ def bp_requiere_plataforma(*roles):
     return decorador
 
 
+def extraer_bearer_token():
+    auth = request.headers.get("Authorization", "").strip()
+    if auth.lower().startswith("bearer "):
+        tok = auth[7:].strip()
+        if tok:
+            return tok
+    return None
+
+
+def crear_api_session(conexion, user_id, origen="app", dias=30):
+    """Emite un token Bearer opaco respaldado en SQLite (solo se guarda su hash SHA-256)."""
+    token_plano = secrets.token_urlsafe(32)
+    token_hash = hashlib.sha256(token_plano.encode("utf-8")).hexdigest()
+    expira = (datetime.now(timezone.utc) + timedelta(days=int(dias))).strftime("%Y-%m-%d %H:%M:%S")
+    conexion.execute(
+        """
+        INSERT INTO api_sessions (token_hash, user_id, origen, expira_en)
+        VALUES (?, ?, ?, ?)
+        """,
+        (token_hash, user_id, origen, expira),
+    )
+    return token_plano
+
+
+def resolver_usuario_por_bearer(token_plano):
+    if not token_plano:
+        return None
+    token_hash = hashlib.sha256(token_plano.encode("utf-8")).hexdigest()
+    conexion = conectar()
+    try:
+        fila = conexion.execute(
+            """
+            SELECT s.user_id
+            FROM api_sessions s
+            INNER JOIN users u ON u.id = s.user_id
+            WHERE s.token_hash = ?
+              AND s.revocado_en IS NULL
+              AND s.expira_en >= datetime('now')
+              AND u.estado = 'activo'
+            LIMIT 1
+            """,
+            (token_hash,),
+        ).fetchone()
+        return fila["user_id"] if fila else None
+    finally:
+        conexion.close()
+
+
+def revocar_api_session(token_plano):
+    if not token_plano:
+        return
+    token_hash = hashlib.sha256(token_plano.encode("utf-8")).hexdigest()
+    conexion = conectar()
+    try:
+        conexion.execute(
+            "UPDATE api_sessions SET revocado_en = CURRENT_TIMESTAMP WHERE token_hash = ? AND revocado_en IS NULL",
+            (token_hash,),
+        )
+        conexion.commit()
+    finally:
+        conexion.close()
+
+
+def buscar_usuario_por_identificador(conexion, identificador):
+    """Busca por correo o cédula aceptando variantes con/sin guion o prefijo V-/E-."""
+    limpio = (identificador or "").strip()
+    if not limpio:
+        return None
+    fila = conexion.execute(
+        """
+        SELECT
+            u.id, u.email, u.password_hash, u.estado,
+            p.cedula, p.nombres, p.apellidos
+        FROM users u
+        INNER JOIN user_profiles p ON p.user_id = u.id
+        WHERE u.email = ? COLLATE NOCASE
+           OR p.cedula = ? COLLATE NOCASE
+        LIMIT 1
+        """,
+        (limpio, limpio),
+    ).fetchone()
+    if fila is not None:
+        return fila
+
+    compacto = limpio.upper().replace("-", "").replace(" ", "")
+    if re.fullmatch(r"\d{5,12}", compacto):
+        candidatos = (f"V-{compacto}", f"V{compacto}", f"E-{compacto}", f"E{compacto}", compacto)
+    elif re.fullmatch(r"[VE]\d{5,12}", compacto):
+        candidatos = (f"{compacto[0]}-{compacto[1:]}", compacto)
+    else:
+        return None
+
+    marcadores = ",".join("?" for _ in candidatos)
+    filas = conexion.execute(
+        f"""
+        SELECT
+            u.id, u.email, u.password_hash, u.estado,
+            p.cedula, p.nombres, p.apellidos
+        FROM users u
+        INNER JOIN user_profiles p ON p.user_id = u.id
+        WHERE UPPER(p.cedula) IN ({marcadores})
+        LIMIT 2
+        """,
+        candidatos,
+    ).fetchall()
+    return filas[0] if len(filas) == 1 else None
+
+
 def validar_csrf_si_aplica():
     """Exige X-CSRF-Token en métodos mutadores para sesiones de navegador con token emitido."""
     if request.method in ("GET", "HEAD", "OPTIONS"):
+        return None
+    if g.get("auth_via_bearer"):
         return None
     if request.path in (
         "/api/login",

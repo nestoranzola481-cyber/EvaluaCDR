@@ -58,7 +58,7 @@ class TestEvaluaCDRE2E(unittest.TestCase):
         self.assertEqual(c_owner.get("/").status_code, 200)
         self.assertEqual(c_owner.get("/manifest.json").status_code, 200)
         self.assertEqual(c_owner.get("/sw.js").status_code, 200)
-        self.assertEqual(c_owner.get("/api/estado").get_json()["version"], "1.0.0")
+        self.assertEqual(c_owner.get("/api/estado").get_json()["version"], "1.0.9")
         self.assertEqual(len(c_owner.get("/api/catalogos/venezuela").get_json()["estados"]), 24)
         self.assertEqual(c_owner.get("/api/catalogos/telefonia").status_code, 200)
 

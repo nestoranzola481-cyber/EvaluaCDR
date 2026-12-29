@@ -1635,7 +1635,7 @@ async function ecRenderBoletines(cont) {
                 <td><span class="pill ${b.estado === "rectificado" ? "pill-orange" : "pill-green"}">${ecEscape(b.estado)}</span></td>
                 <td>
                   <button type="button" class="btn-secondary btn-sm" data-ver-bol="${b.id}">Vista previa</button>
-                  <a class="btn-primary btn-sm" style="text-decoration:none;" href="/api/instituciones/${inst.id}/boletines/${b.id}/pdf">PDF local</a>
+                  <button type="button" class="btn-primary btn-sm" style="margin:0;" data-ec-download="/api/instituciones/${inst.id}/boletines/${b.id}/pdf" data-ec-filename="Boletin_${ecEscape(b.identificacion_vigente)}_v${b.version_number}.pdf">PDF local</button>
                 </td>
               </tr>
             `).join("") : `<tr><td colspan="6" style="color:var(--text-muted);">No hay boletines emitidos aún.</td></tr>`}
@@ -1741,7 +1741,7 @@ async function ecRenderDocumentacion(cont) {
                 <td><span class="pill pill-blue">${ecEscape(d.alcance)}</span></td>
                 <td>${ecEscape(d.nombre_archivo)}</td>
                 <td>${Math.round((d.tamano_bytes || 0) / 1024)} KB</td>
-                <td><a class="btn-secondary btn-sm" style="text-decoration:none;" href="/api/instituciones/${inst.id}/documentacion/${d.id}/descargar">Descargar</a></td>
+                <td><button type="button" class="btn-secondary btn-sm" data-ec-download="/api/instituciones/${inst.id}/documentacion/${d.id}/descargar" data-ec-filename="${ecEscape(d.nombre_archivo)}">Descargar</button></td>
               </tr>
             `).join("") : `<tr><td colspan="5" style="color:var(--text-muted);">No hay documentos operativos registrados.</td></tr>`}
           </tbody>
@@ -1804,13 +1804,38 @@ async function ecRenderPlataforma(cont) {
   const secciones = [];
 
   if (esSuper) {
-    const [usrD, bkpD, audD, comD] = await Promise.all([
+    const [usrD, bkpD, audD, comD, persD] = await Promise.all([
       ecFetch("/api/plataforma/usuarios"),
       ecFetch("/api/plataforma/respaldos"),
       ecFetch("/api/plataforma/auditoria?limite=30"),
       ecFetch("/api/plataforma/comunicados"),
+      ecFetch("/api/plataforma/persistencia"),
     ]);
+    const bdPers = persD.base_datos || {};
+    const arPers = persD.archivos || {};
     secciones.push(`
+      <div class="card" style="margin-bottom:16px;">
+        <h3 style="margin-top:0;">🗄️ Estado de persistencia en la nube</h3>
+        <div class="${bdPers.disco_potencialmente_efimero && !bdPers.turso_configurado && !bdPers.postgres_url_configurada ? "alert-warn" : "alert-info"}" style="margin-bottom:10px;">
+          ${ecEscape(bdPers.aviso || "")}
+        </div>
+        <div class="form-grid" style="font-size:0.84rem;">
+          <div>
+            <strong>Base de datos:</strong> ${ecEscape(bdPers.motor_activo)}<br>
+            <span class="pill ${bdPers.turso_configurado ? "pill-green" : "pill-blue"}">Turso: ${bdPers.turso_configurado ? "env listo" : "no configurado"}</span>
+            <span class="pill ${bdPers.postgres_url_configurada ? "pill-green" : "pill-blue"}">Supabase/PG: ${bdPers.postgres_url_configurada ? "env listo" : "no configurado"}</span>
+          </div>
+          <div>
+            <strong>Archivos / PDFs:</strong> ${ecEscape(arPers.proveedor_activo)}<br>
+            <span class="pill ${arPers.supabase_storage_listo ? "pill-green" : "pill-blue"}">Supabase Storage: ${arPers.supabase_storage_listo ? "listo" : "no configurado"}</span>
+            <span class="pill ${arPers.cloudinary_listo ? "pill-green" : "pill-blue"}">Cloudinary: ${arPers.cloudinary_listo ? "listo" : "no configurado"}</span>
+          </div>
+        </div>
+        <p style="font-size:0.78rem; color:var(--text-muted); margin:8px 0 0;">
+          Variables seguras soportadas en el servidor: <code>STORAGE_BACKEND</code> (<code>local</code> | <code>supabase</code> | <code>cloudinary</code>), <code>SUPABASE_URL</code>, <code>SUPABASE_SERVICE_KEY</code>, <code>SUPABASE_BUCKET</code>, <code>CLOUDINARY_CLOUD_NAME</code>, <code>CLOUDINARY_API_KEY</code>, <code>CLOUDINARY_API_SECRET</code>, <code>TURSO_DATABASE_URL</code>, <code>TURSO_AUTH_TOKEN</code>.
+        </p>
+      </div>
+
       <div class="card" style="margin-bottom:16px;">
         <h3 style="margin-top:0;">📢 Publicar comunicado o aviso oficial (Notificaciones)</h3>
         <p style="font-size:0.84rem; color:var(--text-muted); margin-top:-4px;">
@@ -1849,18 +1874,25 @@ async function ecRenderPlataforma(cont) {
           </div>
           <label>Mensaje *</label>
           <textarea name="mensaje" maxlength="4000" required placeholder="Redacta el aviso claro y respetuoso..."></textarea>
-          <button type="submit">Publicar y notificar →</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-secondary" id="btn-preview-com">Vista previa</button>
+            <button type="submit">Publicar y notificar →</button>
+          </div>
         </form>
+        <div id="com-preview-box" style="margin-top:12px;"></div>
         <div style="margin-top:14px;">
           ${(comD.comunicados || []).map((c) => `
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid #eef2f7; font-size:0.84rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid #eef2f7; font-size:0.84rem; flex-wrap:wrap;">
               <div>
                 <strong>${ecEscape(c.titulo)}</strong>
                 <span class="pill ${c.estado === "publicado" ? "pill-green" : "pill-blue"}" style="margin-left:4px;">${ecEscape(c.estado)}</span>
                 <span class="pill pill-purple" style="margin-left:4px;">${c.lecturas || 0} lecturas</span>
                 <br><small style="color:var(--text-muted);">${ecEscape(c.tipo)} · ${ecEscape(c.audiencia)} · ${ecEscape(String(c.creado_en).slice(0, 16))}</small>
               </div>
-              ${c.estado === "publicado" ? `<button type="button" class="btn-secondary btn-sm" data-arch-com="${c.id}">Archivar</button>` : ""}
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn-secondary btn-sm" data-ver-lecturas="${c.id}">Ver lecturas</button>
+                ${c.estado === "publicado" ? `<button type="button" class="btn-secondary btn-sm" data-arch-com="${c.id}">Archivar</button>` : ""}
+              </div>
             </div>
           `).join("") || `<p style="color:var(--text-muted); font-size:0.84rem;">No hay comunicados publicados todavía.</p>`}
         </div>
@@ -1895,16 +1927,25 @@ async function ecRenderPlataforma(cont) {
       </div>
 
       <div class="card" style="margin-bottom:16px;">
-        <div class="card-head">
-          <h3>Respaldos coherentes (SQLite + documentos + SHA-256)</h3>
-          <button type="button" class="btn-primary btn-sm" id="btn-crear-respaldo">Crear respaldo ahora</button>
+        <div class="card-head" style="flex-wrap:wrap;">
+          <h3 style="margin:0;">Respaldos coherentes (SQLite + documentos + SHA-256)</h3>
+          <button type="button" class="btn-primary btn-sm" id="btn-crear-respaldo" style="margin:0;">Crear respaldo ahora</button>
         </div>
-        ${(bkpD.respaldos || []).map((b) => `
-          <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #eef2f7; font-size:0.85rem;">
-            <span><strong>${ecEscape(b.archivo)}</strong> (${Math.round(b.tamano_bytes / 1024)} KB)</span>
-            <a class="btn-secondary btn-sm" style="text-decoration:none;" href="/api/plataforma/respaldos/${encodeURIComponent(b.archivo)}/descargar">Descargar</a>
-          </div>
-        `).join("") || `<p style="color:var(--text-muted); font-size:0.86rem;">Sin respaldos generados desde la interfaz aún.</p>`}
+        ${(bkpD.respaldos || []).map((b) => {
+          const stem = String(b.archivo || "").replace(/\.zip$/i, "");
+          return `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid #eef2f7; font-size:0.84rem; flex-wrap:wrap;">
+            <div>
+              <strong>${ecEscape(b.archivo)}</strong> (${Math.round(b.tamano_bytes / 1024)} KB)
+              ${b.sha256 ? `<br><small style="color:var(--text-muted); font-family:monospace;">SHA-256: ${ecEscape(String(b.sha256).slice(0, 20))}…</small>` : ""}
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-primary btn-sm" style="margin:0;" data-ec-download="/api/plataforma/respaldos/${encodeURIComponent(b.archivo)}/descargar" data-ec-filename="${ecEscape(b.archivo)}">.ZIP completo</button>
+              <button type="button" class="btn-secondary btn-sm" data-ec-download="/api/plataforma/respaldos/${encodeURIComponent(b.archivo)}/sqlite" data-ec-filename="${ecEscape(stem)}.db">.DB SQLite</button>
+              <button type="button" class="btn-secondary btn-sm" data-ec-download="/api/plataforma/respaldos/${encodeURIComponent(b.archivo)}/sha256" data-ec-filename="${ecEscape(b.archivo)}.sha256">.SHA256</button>
+            </div>
+          </div>`;
+        }).join("") || `<p style="color:var(--text-muted); font-size:0.86rem;">Sin respaldos generados desde la interfaz aún.</p>`}
       </div>
 
       <div class="card" style="margin-bottom:16px;">
@@ -1973,6 +2014,26 @@ async function ecRenderPlataforma(cont) {
   `;
 
   const formCom = cont.querySelector("#form-publicar-comunicado");
+  const btnPrevCom = cont.querySelector("#btn-preview-com");
+  if (btnPrevCom && formCom) {
+    btnPrevCom.addEventListener("click", () => {
+      const d = Object.fromEntries(new FormData(formCom).entries());
+      const box = cont.querySelector("#com-preview-box");
+      if (!box) return;
+      const color = d.prioridad === "urgente" ? "var(--red-600)" : d.prioridad === "importante" ? "var(--orange-500)" : "var(--blue-600)";
+      box.innerHTML = `
+        <div class="card" style="border-left:4px solid ${color}; background:#f8fafc;">
+          <small style="color:var(--text-muted); font-weight:700;">VISTA PREVIA (Audiencia: ${ecEscape(d.audiencia || "todos")})</small>
+          <div style="margin-top:4px;">
+            <span class="pill ${d.tipo === "aviso_oficial_referencia" ? "pill-orange" : "pill-blue"}">${ecEscape((d.tipo || "").replace(/_/g, " "))}</span>
+            <span class="pill pill-red" style="margin-left:4px;">Nueva</span>
+          </div>
+          <h4 style="margin:6px 0 4px; color:var(--navy-900);">${ecEscape(d.titulo || "(Sin título)")}</h4>
+          <p style="margin:4px 0; white-space:pre-line; font-size:0.88rem;">${ecEscape(d.mensaje || "(Sin mensaje)")}</p>
+          ${d.fuente_oficial ? `<p style="font-size:0.8rem; margin:6px 0 0;"><strong>Fuente oficial:</strong> ${ecEscape(d.fuente_oficial)}</p>` : ""}
+        </div>`;
+    });
+  }
   if (formCom) {
     formCom.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1987,6 +2048,20 @@ async function ecRenderPlataforma(cont) {
       } catch (err) { ecToast(err.message, "err"); }
     });
   }
+
+  cont.querySelectorAll("[data-ver-lecturas]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      try {
+        const d = await ecFetch(`/api/plataforma/comunicados/${btn.dataset.verLecturas}/lecturas`);
+        const filas = (d.lecturas || []).map((l) => `• ${l.nombres || ""} ${l.apellidos || ""} (${l.cedula || l.email}) — ${String(l.leido_en).slice(0, 16)}`).join("\n");
+        await ecConfirm(
+          `Lecturas: ${d.total_lecturas} / ${d.total_usuarios_activos} activos`,
+          filas || "Aún ningún usuario ha marcado este comunicado como leído.",
+          "Cerrar"
+        );
+      } catch (err) { ecToast(err.message, "err"); }
+    });
+  });
 
   cont.querySelectorAll("[data-arch-com]").forEach((btn) => {
     btn.addEventListener("click", async () => {
@@ -2160,6 +2235,325 @@ async function ecRenderNotificaciones(cont) {
 }
 
 // ============================================================================
+// 9C. CENTRO DE RECURSOS (BIBLIOTECA LEGAL PDF) Y ENLACES OFICIALES
+// ============================================================================
+
+async function ecAbrirVisorPdf(urlVer, urlDesc, titulo, nombreArchivo) {
+  const overlay = document.getElementById("ec-pdf-overlay");
+  const titleEl = document.getElementById("ec-pdf-title");
+  const bodyEl = document.getElementById("ec-pdf-body");
+  const btnDesc = document.getElementById("ec-pdf-download");
+  const btnClose = document.getElementById("ec-pdf-close");
+  if (!overlay || !bodyEl) {
+    ecDescargarArchivo(urlDesc, nombreArchivo);
+    return;
+  }
+
+  titleEl.textContent = titulo || nombreArchivo || "Visor PDF";
+  bodyEl.innerHTML = `<p style="padding:16px; color:var(--text-muted);">Cargando documento PDF…</p>`;
+  overlay.hidden = false;
+
+  let blobUrl = null;
+  const cerrar = () => {
+    overlay.hidden = true;
+    bodyEl.innerHTML = "";
+    if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+    btnClose.removeEventListener("click", cerrar);
+  };
+  btnClose.addEventListener("click", cerrar);
+  btnDesc.onclick = () => ecDescargarArchivo(urlDesc, nombreArchivo);
+
+  try {
+    blobUrl = await ecObtenerBlobUrlAutenticado(urlVer);
+    bodyEl.innerHTML = `
+      <object data="${blobUrl}" type="application/pdf" style="width:100%; height:62vh; border:0;">
+        <div style="padding:18px; text-align:center;">
+          <p style="margin:0 0 10px;">Tu dispositivo no muestra PDFs incrustados dentro de la vista.</p>
+          <button type="button" class="btn-primary btn-sm" id="ec-pdf-fallback-dl">Descargar y abrir PDF</button>
+        </div>
+      </object>
+    `;
+    bodyEl.querySelector("#ec-pdf-fallback-dl")?.addEventListener("click", () => ecDescargarArchivo(urlDesc, nombreArchivo));
+  } catch (err) {
+    bodyEl.innerHTML = `<p style="padding:16px; color:var(--red-600);">${ecEscape(err.message)}</p>`;
+  }
+}
+
+async function ecRenderRecursos(cont, subTab = "biblioteca", catSlug = "marco-legal") {
+  const [catD, linksD] = await Promise.all([
+    ecFetch("/api/recursos/categorias"),
+    ecFetch("/api/enlaces-oficiales"),
+  ]);
+  const categorias = catD.categorias || [];
+  const subLegales = catD.subcategorias_legales || [];
+  const esSuper = Boolean(catD.es_superadmin);
+  const pendientesTotal = categorias.reduce((acc, c) => acc + (c.total_pendientes || 0), 0);
+  const enlaces = linksD.enlaces || [];
+
+  const tabActivo = subTab === "revision" && !esSuper ? "biblioteca" : subTab;
+
+  let bodyHtml = "";
+  let recursosLista = [];
+
+  if (tabActivo === "enlaces") {
+    bodyHtml = `
+      <p style="font-size:0.86rem; color:var(--text-muted); margin-top:4px;">
+        Accesos directos a portales oficiales del sector educativo y laboral venezolano (<strong>MPPE</strong>, <strong>MPPPST</strong>, <strong>UNEM Samuel Robinson</strong>, <strong>UPEL</strong> y <strong>Zona / CDCE</strong>). Requieren conexión a internet.
+      </p>
+      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:12px; margin-bottom:16px;">
+        ${enlaces.map((l) => `
+          <div class="card" style="display:flex; flex-direction:column; gap:6px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <span class="pill pill-blue">${ecEscape(l.organismo.replace(/_/g, " "))}</span>
+              ${l.fecha_verificacion ? `<small style="color:var(--text-muted);">Verif.: ${ecEscape(l.fecha_verificacion)}</small>` : ""}
+            </div>
+            <h4 style="margin:2px 0; color:var(--navy-900);">${ecEscape(l.titulo)}</h4>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin:0; flex:1;">${ecEscape(l.descripcion || "")}</p>
+            <div style="display:flex; gap:8px; align-items:center; margin-top:6px;">
+              <a class="btn-primary btn-sm" style="text-decoration:none; margin:0;" href="${ecEscape(l.url)}" target="_blank" rel="noopener noreferrer">Abrir portal →</a>
+              ${esSuper ? `<button type="button" class="btn-secondary btn-sm" data-arch-link="${l.id}">Archivar</button>` : ""}
+            </div>
+          </div>
+        `).join("") || `<p style="color:var(--text-muted);">No hay enlaces registrados.</p>`}
+      </div>
+      ${esSuper ? `
+        <form id="form-nuevo-enlace" class="card">
+          <h4 style="margin-top:0;">Agregar enlace oficial (Superadmin)</h4>
+          <div class="form-grid">
+            <div><label>Título *</label><input type="text" name="titulo" required placeholder="Ej.: CDCE del Estado"></div>
+            <div>
+              <label>Organismo *</label>
+              <select name="organismo">
+                <option value="MPPE">MPPE</option>
+                <option value="ZONA_CDCE">Zona Educativa / CDCE</option>
+                <option value="MPPPST">MPPPST (Trabajo)</option>
+                <option value="UNEM">UNEM Samuel Robinson</option>
+                <option value="UPEL">UPEL</option>
+                <option value="GACETA_LEGAL">Gaceta / Marco Legal</option>
+                <option value="OTRO">Otro</option>
+              </select>
+            </div>
+            <div><label>URL oficial (https://) *</label><input type="url" name="url" required placeholder="https://..."></div>
+            <div><label>Fecha de verificación</label><input type="date" name="fecha_verificacion"></div>
+          </div>
+          <label>Descripción</label>
+          <input type="text" name="descripcion" placeholder="Qué comunicados o servicios ofrece este enlace">
+          <button type="submit">Guardar enlace oficial</button>
+        </form>
+      ` : ""}
+    `;
+  } else if (tabActivo === "revision" && esSuper) {
+    const revD = await ecFetch("/api/recursos?estado=pendiente_revision");
+    recursosLista = revD.recursos || [];
+    bodyHtml = `
+      <p style="font-size:0.86rem; color:var(--text-muted);">Aportes propuestos por los usuarios esperando verificación antes de hacerse visibles para toda la comunidad.</p>
+      ${recursosLista.map((r) => `
+        <div class="card" style="margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <div>
+              <span class="pill pill-orange">Pendiente</span>
+              <span class="pill pill-blue">${ecEscape(r.categoria_nombre)}</span>
+              ${r.subcategoria ? `<span class="pill pill-purple">${ecEscape(r.subcategoria)}</span>` : ""}
+              <h4 style="margin:6px 0 2px; color:var(--navy-900);">${ecEscape(r.titulo)}</h4>
+              <small style="color:var(--text-muted);">Propuesto por: ${ecEscape(r.autor_nombres || "")} ${ecEscape(r.autor_apellidos || "")} · Fuente: ${ecEscape(r.fuente_oficial || "No indicada")}</small>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:flex-start;">
+              ${r.tipo_recurso === "archivo_pdf" ? `<button type="button" class="btn-secondary btn-sm" data-ver-rec="${r.id}">Ver PDF</button>` : `<a class="btn-secondary btn-sm" style="text-decoration:none;" href="${ecEscape(r.enlace_externo)}" target="_blank" rel="noopener">Abrir enlace</a>`}
+              <button type="button" class="btn-success btn-sm" data-rev-rec="${r.id}" data-accion="aprobar">Aprobar</button>
+              <button type="button" class="btn-danger btn-sm" data-rev-rec="${r.id}" data-accion="rechazar">Rechazar</button>
+            </div>
+          </div>
+          ${r.sha256 ? `<small style="font-family:monospace; color:var(--text-muted);">SHA-256: ${ecEscape(r.sha256.slice(0, 24))}…</small>` : ""}
+        </div>
+      `).join("") || `<div class="card"><p style="color:var(--text-muted); margin:0;">No hay aportes pendientes de revisión.</p></div>`}
+    `;
+  } else {
+    const recD = await ecFetch(`/api/recursos?categoria=${encodeURIComponent(catSlug)}&estado=aprobado`);
+    recursosLista = recD.recursos || [];
+    const catAct = categorias.find((c) => c.slug === catSlug) || categorias[0];
+    const puedeSubir = catAct && (esSuper || catAct.permite_subida_usuarios);
+
+    bodyHtml = `
+      <div class="subtabs" style="margin-bottom:12px;">
+        ${categorias.map((c) => `
+          <button type="button" class="subtab ${c.slug === catSlug ? "active" : ""}" data-rec-cat="${ecEscape(c.slug)}">
+            ${ecEscape(c.icono)} ${ecEscape(c.nombre)} (${c.total_aprobados || 0})
+          </button>
+        `).join("")}
+      </div>
+
+      ${catAct ? `<p style="font-size:0.84rem; color:var(--text-muted); margin:0 0 12px;">${ecEscape(catAct.descripcion || "")}</p>` : ""}
+
+      ${catSlug === "marco-legal" ? `
+        <div class="card" style="margin-bottom:14px; background:#f8fafc;">
+          <strong style="font-size:0.84rem; color:var(--navy-900);">Documentos clave previstos en Marco Legal:</strong>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+            ${subLegales.map((s) => `<span class="pill pill-blue">${ecEscape(s)}</span>`).join("")}
+          </div>
+        </div>
+      ` : ""}
+
+      <div style="display:grid; gap:10px; margin-bottom:16px;">
+        ${recursosLista.length ? recursosLista.map((r) => `
+          <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div>
+              ${r.subcategoria ? `<span class="pill pill-purple">${ecEscape(r.subcategoria)}</span>` : ""}
+              <span class="pill pill-green">${ecEscape(r.tipo_recurso === "archivo_pdf" ? "PDF" : "Enlace oficial")}</span>
+              <h4 style="margin:6px 0 2px; color:var(--navy-900);">${ecEscape(r.titulo)}</h4>
+              ${r.descripcion ? `<p style="font-size:0.82rem; color:var(--text-muted); margin:2px 0;">${ecEscape(r.descripcion)}</p>` : ""}
+              <small style="color:var(--text-muted);">
+                ${r.fuente_oficial ? `Fuente: ${ecEscape(r.fuente_oficial)} · ` : ""}
+                ${r.tamano_bytes ? `${Math.round(r.tamano_bytes / 1024)} KB · ` : ""}
+                ${r.sha256 ? `SHA-256: ${ecEscape(r.sha256.slice(0, 14))}…` : ""}
+              </small>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${r.tipo_recurso === "archivo_pdf" ? `
+                <button type="button" class="btn-secondary btn-sm" data-ver-rec="${r.id}">Leer PDF</button>
+                <button type="button" class="btn-primary btn-sm" style="margin:0;" data-ec-download="/api/recursos/${r.id}/descargar" data-ec-filename="${ecEscape(r.nombre_archivo || "recurso.pdf")}">Descargar</button>
+              ` : `
+                <a class="btn-primary btn-sm" style="text-decoration:none; margin:0;" href="${ecEscape(r.enlace_externo)}" target="_blank" rel="noopener noreferrer">Abrir enlace →</a>
+              `}
+            </div>
+          </div>
+        `).join("") : `<div class="card"><p style="color:var(--text-muted); margin:0;">Aún no hay recursos aprobados en esta categoría. ${catSlug === "programas-instaladores" || catSlug === "sistemas-operativos" ? "Espacio reservado para herramientas verificadas en una próxima etapa." : "Puedes aportar el primero usando el formulario de abajo."}</p></div>`}
+      </div>
+
+      ${puedeSubir ? `
+        <form id="form-subir-recurso" class="card">
+          <h4 style="margin-top:0;">${esSuper ? "Publicar recurso en esta categoría" : "Proponer aporte (requiere aprobación del superadmin)"}</h4>
+          <input type="hidden" name="categoria_slug" value="${ecEscape(catSlug)}">
+          <div class="form-grid">
+            <div><label>Título *</label><input type="text" name="titulo" required placeholder="Ej.: Ley Orgánica de Educación (2009)"></div>
+            <div>
+              <label>Subcategoría</label>
+              ${catSlug === "marco-legal"
+                ? `<select name="subcategoria">${subLegales.map((s) => `<option value="${ecEscape(s)}">${ecEscape(s)}</option>`).join("")}</select>`
+                : `<input type="text" name="subcategoria" placeholder="Opcional">`
+              }
+            </div>
+            <div>
+              <label>Formato *</label>
+              <select name="tipo_recurso" id="rec-tipo-sel">
+                <option value="archivo_pdf">Archivo PDF (máx. 20 MB)</option>
+                <option value="enlace_externo">Enlace oficial externo (https://)</option>
+              </select>
+            </div>
+            <div><label>Fuente oficial (Gaceta / Organismo)</label><input type="text" name="fuente_oficial" placeholder="Ej.: Gaceta Oficial N° ..."></div>
+          </div>
+          <div id="rec-pdf-wrap">
+            <label>Archivo PDF *</label>
+            <input type="file" name="archivo" accept=".pdf,application/pdf">
+          </div>
+          <div id="rec-link-wrap" hidden>
+            <label>Enlace oficial (https://) *</label>
+            <input type="url" name="enlace_externo" placeholder="https://...">
+          </div>
+          <label>Descripción breve</label>
+          <textarea name="descripcion" placeholder="Resumen del contenido o alcance del documento"></textarea>
+          ${esSuper ? `<label style="display:flex; align-items:center; gap:6px; font-weight:600;"><input type="checkbox" name="aprobar_ahora" value="1" checked style="width:auto;"> Publicar aprobado de inmediato</label>` : ""}
+          <button type="submit">${esSuper ? "Subir recurso" : "Enviar para aprobación"}</button>
+        </form>
+      ` : `<div class="alert-info">Esta categoría está reservada actualmente al superadministrador por seguridad (no se permiten ejecutables sin revisión).</div>`}
+    `;
+  }
+
+  cont.innerHTML = `
+    <div class="module-panel">
+      <h2 style="margin-top:0; color:var(--navy-900);">📚 Centro de Recursos y Enlaces Oficiales</h2>
+      <div class="subtabs" style="margin-bottom:14px;">
+        <button type="button" class="subtab ${tabActivo === "biblioteca" ? "active" : ""}" data-rec-tab="biblioteca">Biblioteca y Marco Legal</button>
+        <button type="button" class="subtab ${tabActivo === "enlaces" ? "active" : ""}" data-rec-tab="enlaces">Enlaces Oficiales (${enlaces.length})</button>
+        ${esSuper ? `<button type="button" class="subtab ${tabActivo === "revision" ? "active" : ""}" data-rec-tab="revision">Revisión de aportes (${pendientesTotal})</button>` : ""}
+      </div>
+      ${bodyHtml}
+    </div>
+  `;
+
+  cont.querySelectorAll("[data-rec-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => ecRenderRecursos(cont, btn.dataset.recTab, catSlug));
+  });
+  cont.querySelectorAll("[data-rec-cat]").forEach((btn) => {
+    btn.addEventListener("click", () => ecRenderRecursos(cont, "biblioteca", btn.dataset.recCat));
+  });
+
+  const tipoSel = cont.querySelector("#rec-tipo-sel");
+  if (tipoSel) {
+    tipoSel.addEventListener("change", () => {
+      const esPdf = tipoSel.value === "archivo_pdf";
+      cont.querySelector("#rec-pdf-wrap").hidden = !esPdf;
+      cont.querySelector("#rec-link-wrap").hidden = esPdf;
+    });
+  }
+
+  const formRec = cont.querySelector("#form-subir-recurso");
+  if (formRec) {
+    formRec.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const fd = new FormData(formRec);
+        const r = await ecFetch("/api/recursos", { method: "POST", body: fd });
+        ecToast(r.mensaje, "ok");
+        ecRenderRecursos(cont, tabActivo, catSlug);
+      } catch (err) { ecToast(err.message, "err"); }
+    });
+  }
+
+  cont.querySelectorAll("[data-ver-rec]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const rec = recursosLista.find((x) => String(x.id) === btn.dataset.verRec);
+      if (!rec) return;
+      ecAbrirVisorPdf(
+        `/api/recursos/${rec.id}/ver`,
+        `/api/recursos/${rec.id}/descargar`,
+        rec.titulo,
+        rec.nombre_archivo || "recurso.pdf"
+      );
+    });
+  });
+
+  cont.querySelectorAll("[data-rev-rec]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      try {
+        const accion = btn.dataset.accion;
+        const motivo = accion === "rechazar" ? "No cumple criterios de verificación o fuente oficial." : "Aprobado por superadministrador.";
+        const r = await ecFetch(`/api/recursos/${btn.dataset.revRec}/revisar`, {
+          method: "PUT",
+          body: { accion, motivo },
+        });
+        ecToast(r.mensaje, "ok");
+        ecRenderRecursos(cont, "revision", catSlug);
+      } catch (err) { ecToast(err.message, "err"); }
+    });
+  });
+
+  const formLink = cont.querySelector("#form-nuevo-enlace");
+  if (formLink) {
+    formLink.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const r = await ecFetch("/api/plataforma/enlaces-oficiales", {
+          method: "POST",
+          body: Object.fromEntries(new FormData(formLink).entries()),
+        });
+        ecToast(r.mensaje, "ok");
+        ecRenderRecursos(cont, "enlaces", catSlug);
+      } catch (err) { ecToast(err.message, "err"); }
+    });
+  }
+
+  cont.querySelectorAll("[data-arch-link]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      try {
+        const r = await ecFetch(`/api/plataforma/enlaces-oficiales/${btn.dataset.archLink}`, { method: "DELETE" });
+        ecToast(r.mensaje, "ok");
+        ecRenderRecursos(cont, "enlaces", catSlug);
+      } catch (err) { ecToast(err.message, "err"); }
+    });
+  });
+}
+
+// ============================================================================
 // 10. ENRUTADOR PRINCIPAL DEL SHELL
 // ============================================================================
 
@@ -2188,6 +2582,7 @@ async function ecNavegar(destino, extra = null) {
     else if (destino === "evaluacion") await ecRenderEvaluacion(cont);
     else if (destino === "boletines") await ecRenderBoletines(cont);
     else if (destino === "documentos") await ecRenderDocumentacion(cont);
+    else if (destino === "recursos") await ecRenderRecursos(cont, extra || "biblioteca");
     else if (destino === "perfil") await ecRenderPerfilResumen(cont);
     else if (destino === "notificaciones") await ecRenderNotificaciones(cont);
     else if (destino === "plataforma") await ecRenderPlataforma(cont);

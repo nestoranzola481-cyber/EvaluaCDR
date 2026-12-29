@@ -4,12 +4,12 @@
   "webDir": "../../frontend",
   "bundledWebRuntime": false,
   "server": {
-    "url": "https://evaluacdr.rapperssocials.prod.page",
     "androidScheme": "https",
     "cleartext": false
   },
   "android": {
     "allowMixedContent": false,
-    "captureInput": true
+    "captureInput": true,
+    "backgroundColor": "#0b2149"
   }
 }

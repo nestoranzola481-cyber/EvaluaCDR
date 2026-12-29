@@ -109,7 +109,10 @@
               <label for="sa-act-ident">Correo o cédula de tu cuenta pendiente *</label>
               <input type="text" id="sa-act-ident" name="identificador" placeholder="Ej.: V-12345678 o correo" required>
               <label for="sa-act-pwd">Tu contraseña *</label>
-              <input type="password" id="sa-act-pwd" name="password" required>
+              <div class="password-field">
+                <input type="password" id="sa-act-pwd" name="password" required>
+                <button type="button" class="password-toggle" data-toggle-pwd="sa-act-pwd" aria-label="Mostrar contraseña">Ver</button>
+              </div>
               <div class="setup-code-wrap" hidden>
                 <label for="sa-act-code">Código de configuración inicial *</label>
                 <input type="text" id="sa-act-code" name="setup_code" autocomplete="off">
@@ -132,9 +135,15 @@
               <label for="sa-correo">Correo electrónico *</label>
               <input type="email" id="sa-correo" name="correo" required>
               <label for="sa-password">Contraseña (mín. 10 caracteres) *</label>
-              <input type="password" id="sa-password" name="password" minlength="10" required>
+              <div class="password-field">
+                <input type="password" id="sa-password" name="password" minlength="10" required>
+                <button type="button" class="password-toggle" data-toggle-pwd="sa-password" aria-label="Mostrar contraseña">Ver</button>
+              </div>
               <label for="sa-confirmar">Confirmar contraseña *</label>
-              <input type="password" id="sa-confirmar" name="confirmar_password" minlength="10" required>
+              <div class="password-field">
+                <input type="password" id="sa-confirmar" name="confirmar_password" minlength="10" required>
+                <button type="button" class="password-toggle" data-toggle-pwd="sa-confirmar" aria-label="Mostrar contraseña">Ver</button>
+              </div>
               <div class="setup-code-wrap" hidden>
                 <label for="sa-code">Código de configuración inicial *</label>
                 <input type="text" id="sa-code" name="setup_code" autocomplete="off">
@@ -170,9 +179,15 @@
               <label for="reg-correo">Correo electrónico *</label>
               <input type="email" id="reg-correo" name="correo" required>
               <label for="reg-password">Contraseña (mín. 10 caracteres) *</label>
-              <input type="password" id="reg-password" name="password" minlength="10" required>
+              <div class="password-field">
+                <input type="password" id="reg-password" name="password" minlength="10" required>
+                <button type="button" class="password-toggle" data-toggle-pwd="reg-password" aria-label="Mostrar contraseña">Ver</button>
+              </div>
               <label for="reg-confirmar">Confirmar contraseña *</label>
-              <input type="password" id="reg-confirmar" name="confirmar_password" minlength="10" required>
+              <div class="password-field">
+                <input type="password" id="reg-confirmar" name="confirmar_password" minlength="10" required>
+                <button type="button" class="password-toggle" data-toggle-pwd="reg-confirmar" aria-label="Mostrar contraseña">Ver</button>
+              </div>
               <button type="submit" class="btn-block">Registrarme</button>
               <p id="register-feedback" role="status"></p>
             </form>
@@ -249,6 +264,9 @@
         </button>
         <button type="button" class="nav-item" data-nav="documentos">
           <span class="nav-icon">📁</span><span>Documentación</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="recursos">
+          <span class="nav-icon">📚</span><span>Centro de Recursos</span>
         </button>
 
         <div class="sidebar-divider"></div>
@@ -328,6 +346,20 @@
     </div>
   </div>
 
+  <div class="modal-overlay" id="ec-pdf-overlay" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" style="max-width:920px; width:96%; max-height:92vh; display:flex; flex-direction:column;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <h3 id="ec-pdf-title" style="margin:0; color:var(--navy-900); font-size:1rem;">Visor PDF</h3>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-primary btn-sm" id="ec-pdf-download" style="margin:0;">Descargar PDF</button>
+          <button type="button" class="btn-secondary btn-sm" id="ec-pdf-close">Cerrar</button>
+        </div>
+      </div>
+      <div id="ec-pdf-body" style="flex:1; min-height:60vh; background:#f1f5f9; border-radius:10px; overflow:hidden;"></div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/config.js') }}"></script>
   <script src="{{ url_for('static', filename='js/offline_store.js') }}"></script>
   <script src="{{ url_for('static', filename='js/api.js') }}"></script>
   <script src="{{ url_for('static', filename='js/modules_ui.js') }}"></script>
