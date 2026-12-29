@@ -1843,6 +1843,53 @@ def inicializar_db():
             )
         """)
 
+        # ============================================================
+        # COMUNICADOS Y NOTIFICACIONES DE PLATAFORMA (SUPERADMIN)
+        # ============================================================
+
+        conexion.execute("""
+            CREATE TABLE IF NOT EXISTS platform_announcements (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                titulo TEXT NOT NULL,
+                mensaje TEXT NOT NULL,
+                tipo TEXT NOT NULL DEFAULT 'comunicado_plataforma'
+                    CHECK (tipo IN (
+                        'comunicado_plataforma',
+                        'aviso_oficial_referencia',
+                        'actualizacion',
+                        'alerta_sistema'
+                    )),
+                prioridad TEXT NOT NULL DEFAULT 'normal'
+                    CHECK (prioridad IN ('normal', 'importante', 'urgente')),
+                audiencia TEXT NOT NULL DEFAULT 'todos'
+                    CHECK (audiencia IN ('todos', 'administradores', 'docentes')),
+                fuente_oficial TEXT,
+                enlace_referencia TEXT,
+                estado TEXT NOT NULL DEFAULT 'publicado'
+                    CHECK (estado IN ('publicado', 'archivado')),
+                publicado_por INTEGER NOT NULL,
+                creado_en TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                archivado_en TEXT,
+                FOREIGN KEY (publicado_por) REFERENCES users(id) ON DELETE RESTRICT
+            )
+        """)
+
+        conexion.execute("""
+            CREATE TABLE IF NOT EXISTS platform_announcement_reads (
+                announcement_id INTEGER NOT NULL,
+                user_id INTEGER NOT NULL,
+                leido_en TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (announcement_id, user_id),
+                FOREIGN KEY (announcement_id) REFERENCES platform_announcements(id) ON DELETE RESTRICT,
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
+            )
+        """)
+
+        conexion.execute("""
+            INSERT OR IGNORE INTO schema_migrations (version, descripcion)
+            VALUES ('2.1.0', 'Comunicados y notificaciones de plataforma con control de lectura y fuente oficial verificable.')
+        """)
+
         conexion.execute("""
             INSERT OR IGNORE INTO schema_migrations (version, descripcion)
             VALUES ('2.0.0', 'Módulos v1 completos: auditoría, estudiantes, grupos, 3 momentos, evaluación 4 niveles, boletines, docs operativos y sync offline.')

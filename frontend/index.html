@@ -25,28 +25,29 @@
             <p class="auth-brand-sub">Gestión académica inteligente</p>
           </div>
         </div>
-        <p class="auth-tagline">Evaluar, orientar y construir futuro para la educación en Venezuela.</p>
+        <p class="auth-tagline">Una plataforma hecha con criterio docente, pensada para quienes educan cada día.</p>
         <p class="auth-desc">
-          Plataforma integral offline-first para instituciones educativas y docentes.
-          Reúne ficha institucional, expediente profesional, matrícula estudiantil,
-          evaluación por tres momentos pedagógicos y boletines versionados en PDF local.
+          EvalúaCDR nace para acompañar la labor real del aula en Venezuela.
+          Revisada desde la experiencia educativa para simplificar las tareas administrativas,
+          resguardar la historia de cada estudiante y devolverle tiempo valioso al encuentro pedagógico
+          en un entorno cercano, seguro y confiable.
         </p>
         <div class="auth-pillars">
           <div class="auth-pillar">
             <strong>🌱 Educación Inicial</strong>
-            <span>Valoración descriptiva continua</span>
+            <span>Acompañamos con respeto y calidez los primeros pasos del desarrollo integral de niñas y niños.</span>
           </div>
           <div class="auth-pillar">
             <strong>📘 Educación Primaria</strong>
-            <span>Escala cualitativa A–E</span>
+            <span>Más allá de los contenidos: bases sólidas, valores y ciudadanía para toda la vida.</span>
           </div>
           <div class="auth-pillar">
             <strong>🎓 Media General</strong>
-            <span>Escala cuantitativa 1–20</span>
+            <span>Impulsamos el pensamiento crítico, el talento y el proyecto de vida de nuestras y nuestros jóvenes.</span>
           </div>
           <div class="auth-pillar">
             <strong>⚙️ Media Técnica</strong>
-            <span>1–20 + rúbricas y criterios</span>
+            <span>Fortalecemos el hacer productivo y la vocación técnica que construye el futuro del país.</span>
           </div>
         </div>
       </div>
@@ -208,7 +209,7 @@
             <span class="status-dot" id="net-dot"></span>
             <span id="net-label">En línea</span>
           </span>
-          <span>Sesión: 8h</span>
+          <button type="button" id="btn-sync-now" class="link-btn" style="color:#ffd84d; font-size:0.74rem;" hidden>Sincronizar (<span id="sync-pending-count">0</span>)</button>
         </div>
         <div class="sidebar-user">
           <div class="avatar-circle" id="sidebar-avatar">EC</div>
@@ -269,6 +270,7 @@
     </div>
   </div>
 
+  <script src="{{ url_for('static', filename='js/offline_store.js') }}"></script>
   <script src="{{ url_for('static', filename='js/api.js') }}"></script>
   <script src="{{ url_for('static', filename='js/modules_ui.js') }}"></script>
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>

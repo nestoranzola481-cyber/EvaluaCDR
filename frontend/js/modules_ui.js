@@ -55,12 +55,7 @@ async function ecRenderDashboard(cont) {
     }
   }
 
-  const badge = document.getElementById("alerts-badge");
-  const totalAlertas = (alertas.disponibilidades_pendientes || 0) + (alertas.conflictos_sync || 0);
-  if (badge) {
-    badge.textContent = String(totalAlertas);
-    badge.hidden = totalAlertas === 0;
-  }
+  ecRefrescarNotificaciones(false);
 
   const rolTexto = inst ? (inst.rol_usuario === "administrador" ? "Administrador institucional" : "Docente") : "Usuario registrado";
 
@@ -1549,8 +1544,11 @@ async function ecRenderDocumentacion(cont) {
             <div><label>Título *</label><input type="text" name="titulo" required></div>
             <div><label>Alcance</label><select name="alcance"><option value="institucional">Institucional</option><option value="plantilla_interna">Plantilla interna</option><option value="estudiantil">Estudiantil (restringido)</option></select></div>
             <div><label>Categoría</label><input type="text" name="categoria" value="operativo"></div>
-            <div><label>Archivo *</label><input type="file" name="archivo" accept=".pdf,.jpg,.jpeg,.png" required></div>
+            <div><label>Archivo o foto de cámara *</label><input type="file" name="archivo" accept=".pdf,.jpg,.jpeg,.png,image/*" capture="environment" required></div>
           </div>
+          <p style="font-size:0.78rem; color:var(--text-muted); margin:6px 0 0;">
+            Al adjuntar imágenes desde la cámara, recuerda resguardar la privacidad e intimidad de niñas, niños y adolescentes (LOPNNA / acceso restringido).
+          </p>
           <button type="submit">Almacenar documento</button>
         </form>
       ` : ""}
@@ -1627,12 +1625,68 @@ async function ecRenderPlataforma(cont) {
   const secciones = [];
 
   if (esSuper) {
-    const [usrD, bkpD, audD] = await Promise.all([
+    const [usrD, bkpD, audD, comD] = await Promise.all([
       ecFetch("/api/plataforma/usuarios"),
       ecFetch("/api/plataforma/respaldos"),
       ecFetch("/api/plataforma/auditoria?limite=30"),
+      ecFetch("/api/plataforma/comunicados"),
     ]);
     secciones.push(`
+      <div class="card" style="margin-bottom:16px;">
+        <h3 style="margin-top:0;">📢 Publicar comunicado o aviso oficial (Notificaciones)</h3>
+        <p style="font-size:0.84rem; color:var(--text-muted); margin-top:-4px;">
+          Como superadministrador puedes enviar avisos a todos los usuarios. Si corresponde a una resolución del MPPE o del Estado, selecciona <strong>Aviso oficial de referencia</strong> e indica la fuente verificable.
+        </p>
+        <form id="form-publicar-comunicado">
+          <div class="form-grid">
+            <div><label>Título *</label><input type="text" name="titulo" maxlength="160" required placeholder="Ej.: Inicio de orientaciones del año escolar"></div>
+            <div>
+              <label>Tipo *</label>
+              <select name="tipo">
+                <option value="comunicado_plataforma">Comunicado de plataforma</option>
+                <option value="aviso_oficial_referencia">Aviso oficial de referencia (requiere fuente)</option>
+                <option value="actualizacion">Actualización de la app</option>
+                <option value="alerta_sistema">Alerta del sistema</option>
+              </select>
+            </div>
+            <div>
+              <label>Prioridad</label>
+              <select name="prioridad">
+                <option value="normal">Normal</option>
+                <option value="importante">Importante</option>
+                <option value="urgente">Urgente</option>
+              </select>
+            </div>
+            <div>
+              <label>Audiencia</label>
+              <select name="audiencia">
+                <option value="todos">Todos los usuarios</option>
+                <option value="docentes">Solo docentes</option>
+                <option value="administradores">Solo administradores</option>
+              </select>
+            </div>
+            <div><label>Fuente oficial (MPPE / Gaceta)</label><input type="text" name="fuente_oficial" placeholder="Obligatorio para avisos oficiales"></div>
+            <div><label>Enlace de referencia (opcional)</label><input type="text" name="enlace_referencia" placeholder="https://..."></div>
+          </div>
+          <label>Mensaje *</label>
+          <textarea name="mensaje" maxlength="4000" required placeholder="Redacta el aviso claro y respetuoso..."></textarea>
+          <button type="submit">Publicar y notificar →</button>
+        </form>
+        <div style="margin-top:14px;">
+          ${(comD.comunicados || []).map((c) => `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid #eef2f7; font-size:0.84rem;">
+              <div>
+                <strong>${ecEscape(c.titulo)}</strong>
+                <span class="pill ${c.estado === "publicado" ? "pill-green" : "pill-blue"}" style="margin-left:4px;">${ecEscape(c.estado)}</span>
+                <span class="pill pill-purple" style="margin-left:4px;">${c.lecturas || 0} lecturas</span>
+                <br><small style="color:var(--text-muted);">${ecEscape(c.tipo)} · ${ecEscape(c.audiencia)} · ${ecEscape(String(c.creado_en).slice(0, 16))}</small>
+              </div>
+              ${c.estado === "publicado" ? `<button type="button" class="btn-secondary btn-sm" data-arch-com="${c.id}">Archivar</button>` : ""}
+            </div>
+          `).join("") || `<p style="color:var(--text-muted); font-size:0.84rem;">No hay comunicados publicados todavía.</p>`}
+        </div>
+      </div>
+
       <div class="card" style="margin-bottom:16px;">
         <h3 style="margin-top:0;">Gestión de cuentas de usuario</h3>
         <div class="table-wrap">
@@ -1736,6 +1790,32 @@ async function ecRenderPlataforma(cont) {
     </div>
   `;
 
+  const formCom = cont.querySelector("#form-publicar-comunicado");
+  if (formCom) {
+    formCom.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const r = await ecFetch("/api/plataforma/comunicados", {
+          method: "POST",
+          body: Object.fromEntries(new FormData(formCom).entries()),
+        });
+        ecToast(r.mensaje, "ok");
+        await ecRefrescarNotificaciones(true);
+        ecRenderPlataforma(cont);
+      } catch (err) { ecToast(err.message, "err"); }
+    });
+  }
+
+  cont.querySelectorAll("[data-arch-com]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      try {
+        const r = await ecFetch(`/api/plataforma/comunicados/${btn.dataset.archCom}/archivar`, { method: "PUT" });
+        ecToast(r.mensaje, "ok");
+        ecRenderPlataforma(cont);
+      } catch (err) { ecToast(err.message, "err"); }
+    });
+  });
+
   cont.querySelectorAll("[data-usr-est]").forEach((btn) => {
     btn.addEventListener("click", async () => {
       try {
@@ -1810,6 +1890,94 @@ async function ecRenderPlataforma(cont) {
 }
 
 // ============================================================================
+// 9B. NOTIFICACIONES, COMUNICADOS Y COLA OFFLINE DEL DISPOSITIVO
+// ============================================================================
+
+async function ecRenderNotificaciones(cont) {
+  const data = await ecFetch("/api/notificaciones");
+  const lista = data.notificaciones || [];
+  const outbox = window.ECOffline && EC.user ? await ECOffline.outboxList(EC.user.id) : [];
+  const permEstado = "Notification" in window ? Notification.permission : "unsupported";
+
+  cont.innerHTML = `
+    <div class="module-panel">
+      <div class="card-head" style="flex-wrap:wrap;">
+        <h2 style="margin:0; color:var(--navy-900);">🔔 Notificaciones y comunicados</h2>
+        ${permEstado === "default" ? `<button type="button" class="btn-primary btn-sm" id="btn-enable-notif" style="margin:0;">Activar avisos en este dispositivo</button>` : ""}
+      </div>
+      <p style="font-size:0.86rem; color:var(--text-muted); margin-top:4px;">
+        Aquí llegan los comunicados publicados por el superadministrador y los avisos oficiales de referencia (con su fuente verificable).
+      </p>
+
+      ${permEstado === "granted" ? `<div class="alert-info">Las notificaciones de este dispositivo están activadas.</div>` : ""}
+
+      <div style="margin-top:12px;">
+        ${lista.length ? lista.map((n) => `
+          <div class="card" style="margin-bottom:12px; border-left:4px solid ${n.prioridad === "urgente" ? "var(--red-600)" : n.prioridad === "importante" ? "var(--orange-500)" : "var(--blue-600)"}; opacity:${n.leida ? "0.82" : "1"};">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+              <div>
+                <span class="pill ${n.tipo === "aviso_oficial_referencia" ? "pill-orange" : "pill-blue"}">${ecEscape(n.tipo.replace(/_/g, " "))}</span>
+                ${!n.leida ? `<span class="pill pill-red" style="margin-left:4px;">Nueva</span>` : ""}
+                <h4 style="margin:6px 0 4px; color:var(--navy-900);">${ecEscape(n.titulo)}</h4>
+              </div>
+              <small style="color:var(--text-muted);">${ecEscape(String(n.creado_en).slice(0, 16))}</small>
+            </div>
+            <p style="margin:6px 0; white-space:pre-line; font-size:0.9rem;">${ecEscape(n.mensaje)}</p>
+            ${n.fuente_oficial ? `<p style="font-size:0.8rem; color:var(--navy-900); margin:6px 0;"><strong>Fuente oficial:</strong> ${ecEscape(n.fuente_oficial)} ${n.enlace_referencia ? `· <a href="${ecEscape(n.enlace_referencia)}" target="_blank" rel="noopener">Ver fuente</a>` : ""}</p>` : ""}
+            ${!n.leida ? `<button type="button" class="btn-secondary btn-sm" data-leer-notif="${n.id}">Marcar como leída</button>` : `<small style="color:var(--green-600); font-weight:700;">✓ Leída</small>`}
+          </div>
+        `).join("") : `<div class="card"><p style="color:var(--text-muted); margin:0;">No hay comunicados nuevos en este momento.</p></div>`}
+      </div>
+
+      ${outbox.length ? `
+        <div class="card" style="margin-top:16px;">
+          <div class="card-head">
+            <h3>Cola local offline (${outbox.length})</h3>
+            <button type="button" class="btn-primary btn-sm" id="btn-flush-outbox" style="margin:0;">Sincronizar ahora</button>
+          </div>
+          ${outbox.map((o) => `
+            <p style="font-size:0.83rem; margin:6px 0;">
+              <span class="pill ${o.estado === "conflicto" ? "pill-red" : "pill-orange"}">${ecEscape(o.estado)}</span>
+              ${ecEscape(o.method)} ${ecEscape(o.url)}
+              ${o.motivo ? `— <strong>${ecEscape(o.motivo)}</strong>` : ""}
+            </p>
+          `).join("")}
+        </div>
+      ` : ""}
+    </div>
+  `;
+
+  const btnEnable = cont.querySelector("#btn-enable-notif");
+  if (btnEnable) {
+    btnEnable.addEventListener("click", async () => {
+      if ("Notification" in window) {
+        const res = await Notification.requestPermission();
+        ecToast(res === "granted" ? "Notificaciones activadas en este dispositivo." : "Permiso de notificaciones no concedido.", res === "granted" ? "ok" : "warn");
+        ecRenderNotificaciones(cont);
+      }
+    });
+  }
+
+  cont.querySelectorAll("[data-leer-notif]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      try {
+        await ecFetch(`/api/notificaciones/${btn.dataset.leerNotif}/leer`, { method: "POST" });
+        await ecRefrescarNotificaciones(false);
+        ecRenderNotificaciones(cont);
+      } catch (err) { ecToast(err.message, "err"); }
+    });
+  });
+
+  const btnFlush = cont.querySelector("#btn-flush-outbox");
+  if (btnFlush) {
+    btnFlush.addEventListener("click", async () => {
+      await ecSincronizarColaLocal();
+      ecRenderNotificaciones(cont);
+    });
+  }
+}
+
+// ============================================================================
 // 10. ENRUTADOR PRINCIPAL DEL SHELL
 // ============================================================================
 
@@ -1839,6 +2007,7 @@ async function ecNavegar(destino, extra = null) {
     else if (destino === "boletines") await ecRenderBoletines(cont);
     else if (destino === "documentos") await ecRenderDocumentacion(cont);
     else if (destino === "perfil") await ecRenderPerfilResumen(cont);
+    else if (destino === "notificaciones") await ecRenderNotificaciones(cont);
     else if (destino === "plataforma") await ecRenderPlataforma(cont);
   } catch (err) {
     cont.innerHTML = `<div class="module-panel"><div class="alert-warn">${ecEscape(err.message)}</div></div>`;

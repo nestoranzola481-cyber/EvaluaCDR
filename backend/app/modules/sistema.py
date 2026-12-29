@@ -592,3 +592,187 @@ def descargar_respaldo_api(nombre_archivo):
     if ruta.parent != carpeta or not ruta.is_file():
         return jsonify({"error": "Respaldo no encontrado."}), 404
     return send_file(ruta, mimetype="application/zip", as_attachment=True, download_name=nombre_archivo, max_age=0)
+
+
+# ============================================================
+# COMUNICADOS Y NOTIFICACIONES DE PLATAFORMA (SUPERADMIN)
+# ============================================================
+
+@bp.route("/api/notificaciones", methods=["GET"])
+@bp_requiere_sesion
+def listar_notificaciones():
+    """Devuelve comunicados publicados aplicables al usuario y su conteo de no leídas."""
+    user_id = session.get("user_id")
+    conexion = conectar()
+    try:
+        es_super = tiene_rol_plataforma(conexion, user_id, ("superadmin",))
+        roles_inst = {
+            r["rol"] for r in conexion.execute(
+                "SELECT DISTINCT rol FROM institution_members WHERE user_id = ? AND estado = 'activo'",
+                (user_id,),
+            ).fetchall()
+        }
+
+        audiencias = ["todos"]
+        if es_super or "administrador" in roles_inst:
+            audiencias.append("administradores")
+        if es_super or "docente" in roles_inst or not roles_inst:
+            audiencias.append("docentes")
+
+        marcadores = ",".join("?" for _ in audiencias)
+        filas = conexion.execute(
+            f"""
+            SELECT
+                pa.id, pa.titulo, pa.mensaje, pa.tipo, pa.prioridad,
+                pa.audiencia, pa.fuente_oficial, pa.enlace_referencia,
+                pa.estado, pa.creado_en,
+                pr.nombres AS autor_nombres, pr.apellidos AS autor_apellidos,
+                CASE WHEN par.leido_en IS NOT NULL THEN 1 ELSE 0 END AS leida,
+                par.leido_en
+            FROM platform_announcements pa
+            LEFT JOIN user_profiles pr ON pr.user_id = pa.publicado_por
+            LEFT JOIN platform_announcement_reads par
+                ON par.announcement_id = pa.id AND par.user_id = ?
+            WHERE pa.estado = 'publicado'
+              AND pa.audiencia IN ({marcadores})
+            ORDER BY CASE pa.prioridad WHEN 'urgente' THEN 0 WHEN 'importante' THEN 1 ELSE 2 END,
+                     pa.id DESC
+            LIMIT 80
+            """,
+            (user_id, *audiencias),
+        ).fetchall()
+
+        lista = [dict(f) for f in filas]
+        no_leidas = sum(1 for item in lista if not item["leida"])
+
+        return jsonify({
+            "notificaciones": lista,
+            "no_leidas": no_leidas,
+        }), 200
+    finally:
+        conexion.close()
+
+
+@bp.route("/api/notificaciones/<int:announcement_id>/leer", methods=["POST"])
+@bp_requiere_sesion
+def marcar_notificacion_leida(announcement_id):
+    user_id = session.get("user_id")
+    conexion = conectar()
+    try:
+        existe = conexion.execute(
+            "SELECT id FROM platform_announcements WHERE id = ? AND estado = 'publicado'",
+            (announcement_id,),
+        ).fetchone()
+        if not existe:
+            return jsonify({"error": "Notificación no encontrada."}), 404
+        conexion.execute(
+            "INSERT OR IGNORE INTO platform_announcement_reads (announcement_id, user_id) VALUES (?, ?)",
+            (announcement_id, user_id),
+        )
+        conexion.commit()
+        return jsonify({"mensaje": "Notificación marcada como leída."}), 200
+    finally:
+        conexion.close()
+
+
+@bp.route("/api/plataforma/comunicados", methods=["GET", "POST"])
+@bp_requiere_plataforma("superadmin")
+def gestionar_comunicados_plataforma():
+    actor_id = session.get("user_id")
+    conexion = conectar()
+    try:
+        if request.method == "GET":
+            filas = conexion.execute(
+                """
+                SELECT pa.*,
+                       (SELECT COUNT(*) FROM platform_announcement_reads r WHERE r.announcement_id = pa.id) AS lecturas
+                FROM platform_announcements pa
+                ORDER BY pa.id DESC
+                LIMIT 100
+                """
+            ).fetchall()
+            return jsonify({"comunicados": [dict(f) for f in filas]}), 200
+
+        datos = request.get_json(silent=True) or {}
+        titulo = str(datos.get("titulo", "")).strip()
+        mensaje = str(datos.get("mensaje", "")).strip()
+        tipo = str(datos.get("tipo", "comunicado_plataforma")).strip()
+        prioridad = str(datos.get("prioridad", "normal")).strip()
+        audiencia = str(datos.get("audiencia", "todos")).strip()
+        fuente_oficial = str(datos.get("fuente_oficial", "")).strip() or None
+        enlace_referencia = str(datos.get("enlace_referencia", "")).strip() or None
+
+        if not titulo or len(titulo) > 160:
+            return jsonify({"error": "El título es obligatorio (máx. 160 caracteres)."}), 400
+        if not mensaje or len(mensaje) > 4000:
+            return jsonify({"error": "El mensaje es obligatorio (máx. 4000 caracteres)."}), 400
+        if tipo not in ("comunicado_plataforma", "aviso_oficial_referencia", "actualizacion", "alerta_sistema"):
+            return jsonify({"error": "Tipo de comunicado inválido."}), 400
+        if prioridad not in ("normal", "importante", "urgente"):
+            return jsonify({"error": "Prioridad inválida."}), 400
+        if audiencia not in ("todos", "administradores", "docentes"):
+            return jsonify({"error": "Audiencia inválida."}), 400
+
+        # Gobernanza EvalúaCDR: todo aviso basado en decisión oficial del Estado debe citar fuente verificable.
+        if tipo == "aviso_oficial_referencia" and not fuente_oficial:
+            return jsonify({
+                "error": "Los avisos oficiales de referencia deben indicar la fuente o resolución verificable (MPPE / Gaceta Oficial)."
+            }), 400
+
+        if enlace_referencia and not (enlace_referencia.startswith("https://") or enlace_referencia.startswith("http://")):
+            return jsonify({"error": "El enlace de referencia debe comenzar con https:// o http://."}), 400
+
+        cur = conexion.execute(
+            """
+            INSERT INTO platform_announcements (
+                titulo, mensaje, tipo, prioridad, audiencia,
+                fuente_oficial, enlace_referencia, estado, publicado_por
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, 'publicado', ?)
+            """,
+            (
+                titulo, mensaje, tipo, prioridad, audiencia,
+                fuente_oficial, enlace_referencia, actor_id,
+            ),
+        )
+        cid = cur.lastrowid
+        registrar_auditoria(
+            conexion, actor_id, "plataforma", "publicar_comunicado",
+            "platform_announcements", cid,
+            valor_nuevo={"titulo": titulo, "tipo": tipo, "prioridad": prioridad, "audiencia": audiencia},
+        )
+        conexion.commit()
+        return jsonify({
+            "mensaje": "Comunicado publicado y enviado a las notificaciones de la audiencia seleccionada.",
+            "comunicado_id": cid,
+        }), 201
+    finally:
+        conexion.close()
+
+
+@bp.route("/api/plataforma/comunicados/<int:comunicado_id>/archivar", methods=["PUT"])
+@bp_requiere_plataforma("superadmin")
+def archivar_comunicado(comunicado_id):
+    actor_id = session.get("user_id")
+    conexion = conectar()
+    try:
+        actual = conexion.execute(
+            "SELECT * FROM platform_announcements WHERE id = ?",
+            (comunicado_id,),
+        ).fetchone()
+        if not actual:
+            return jsonify({"error": "Comunicado no encontrado."}), 404
+        conexion.execute(
+            "UPDATE platform_announcements SET estado = 'archivado', archivado_en = CURRENT_TIMESTAMP WHERE id = ?",
+            (comunicado_id,),
+        )
+        registrar_auditoria(
+            conexion, actor_id, "plataforma", "archivar_comunicado",
+            "platform_announcements", comunicado_id,
+            valor_anterior={"estado": actual["estado"]},
+            valor_nuevo={"estado": "archivado"},
+        )
+        conexion.commit()
+        return jsonify({"mensaje": "Comunicado archivado (historial preservado)."}), 200
+    finally:
+        conexion.close()

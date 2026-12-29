@@ -84,6 +84,38 @@ jobs:
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap add android
+          # Declarar permisos Android recomendados (solo se solicitan en tiempo de ejecución al usar cada función)
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          manifest = Path("android-shell/android/app/src/main/AndroidManifest.xml")
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          tree = ET.parse(manifest)
+          root = tree.getroot()
+          NS = "{http://schemas.android.com/apk/res/android}"
+          existentes = {el.attrib.get(f"{NS}name") for el in root.findall("uses-permission")}
+          permisos = [
+              ("android.permission.INTERNET", {}),
+              ("android.permission.ACCESS_NETWORK_STATE", {}),
+              ("android.permission.POST_NOTIFICATIONS", {}),
+              ("android.permission.VIBRATE", {}),
+              ("android.permission.CAMERA", {}),
+              ("android.permission.RECORD_AUDIO", {}),
+              ("android.permission.READ_MEDIA_IMAGES", {}),
+              ("android.permission.READ_MEDIA_AUDIO", {}),
+              ("android.permission.READ_EXTERNAL_STORAGE", {f"{NS}maxSdkVersion": "32"}),
+          ]
+          for nombre, extras in permisos:
+              if nombre not in existentes:
+                  el = ET.Element("uses-permission", {f"{NS}name": nombre, **extras})
+                  root.insert(0, el)
+          feats = {el.attrib.get(f"{NS}name") for el in root.findall("uses-feature")}
+          for feat in ("android.hardware.camera", "android.hardware.microphone"):
+              if feat not in feats:
+                  el = ET.Element("uses-feature", {f"{NS}name": feat, f"{NS}required": "false"})
+                  root.insert(0, el)
+          tree.write(manifest, encoding="utf-8", xml_declaration=True)
+          PY
           npx cap sync android
           cd android
           chmod +x gradlew

@@ -2934,6 +2934,7 @@ function mostrarPanelPrincipal(usuario = null, csrfToken = null) {
     ecActualizarEstadoRed();
     ecRecargarInstituciones().then(() => {
         ecNavegar("inicio");
+        ecRefrescarNotificaciones(true);
     });
 }
 
@@ -3106,9 +3107,15 @@ document.getElementById("global-search")?.addEventListener("keydown", (e) => {
     }
 });
 
-// Campana de alertas / conflictos
+// Campana de notificaciones y comunicados del superadministrador
 document.getElementById("btn-alerts")?.addEventListener("click", () => {
-    ecNavegar("plataforma");
+    ecNavegar("notificaciones");
+});
+
+// Botón de sincronización manual cuando hay cola offline pendiente
+document.getElementById("btn-sync-now")?.addEventListener("click", async () => {
+    await ecSincronizarColaLocal();
+    ecNavegar("notificaciones");
 });
 
 const controlesSesion = document.getElementById("session-controls");

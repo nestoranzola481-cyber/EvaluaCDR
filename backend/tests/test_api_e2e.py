@@ -339,6 +339,52 @@ class TestEvaluaCDRE2E(unittest.TestCase):
         self.assertTrue(r_ver.get_json()["valido"])
         self.assertEqual(c_owner.get(f"/api/plataforma/respaldos/{nombre_bkp}/descargar").status_code, 200)
 
+        # 16. Comunicados y notificaciones del superadmin (con fuente oficial obligatoria)
+        # Docente no puede publicar comunicados
+        self.assertEqual(
+            c_doc.post("/api/plataforma/comunicados", json={
+                "titulo": "No permitido", "mensaje": "Intento docente",
+            }, headers=self._headers(tok_doc)).status_code,
+            403,
+        )
+        # Aviso oficial sin fuente debe rechazarse
+        self.assertEqual(
+            c_owner.post("/api/plataforma/comunicados", json={
+                "titulo": "Resolución", "mensaje": "Detalle", "tipo": "aviso_oficial_referencia",
+            }, headers=self._headers(tok_own)).status_code,
+            400,
+        )
+        # Publicación válida con fuente oficial
+        r_com = c_owner.post("/api/plataforma/comunicados", json={
+            "titulo": "Orientaciones Pedagógicas",
+            "mensaje": "Favor revisar el cronograma oficial vigente.",
+            "tipo": "aviso_oficial_referencia",
+            "prioridad": "importante",
+            "audiencia": "todos",
+            "fuente_oficial": "Circular MPPE de prueba",
+        }, headers=self._headers(tok_own))
+        self.assertEqual(r_com.status_code, 201)
+        com_id = r_com.get_json()["comunicado_id"]
+
+        # Solo administradores: docente no la ve
+        c_owner.post("/api/plataforma/comunicados", json={
+            "titulo": "Solo Admins", "mensaje": "Interno", "audiencia": "administradores",
+        }, headers=self._headers(tok_own))
+
+        notif_doc = c_doc.get("/api/notificaciones").get_json()
+        self.assertEqual(notif_doc["no_leidas"], 1)
+        self.assertEqual(notif_doc["notificaciones"][0]["titulo"], "Orientaciones Pedagógicas")
+        self.assertEqual(
+            c_doc.post(f"/api/notificaciones/{com_id}/leer", headers=self._headers(tok_doc)).status_code,
+            200,
+        )
+        self.assertEqual(c_doc.get("/api/notificaciones").get_json()["no_leidas"], 0)
+        self.assertEqual(
+            c_owner.put(f"/api/plataforma/comunicados/{com_id}/archivar", headers=self._headers(tok_own)).status_code,
+            200,
+        )
+        self.assertEqual(len(c_doc.get("/api/notificaciones").get_json()["notificaciones"]), 0)
+
 
 if __name__ == "__main__":
     unittest.main()
