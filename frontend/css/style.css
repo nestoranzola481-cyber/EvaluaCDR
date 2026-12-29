@@ -248,10 +248,13 @@ html, body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.84rem;
+  gap: 10px;
+  font-size: 0.80rem;
   margin: 10px 0 16px;
   color: var(--text-muted);
 }
+.auth-row span { white-space: nowrap; }
+.auth-row .link-btn { white-space: nowrap; text-align: right; }
 
 .auth-links {
   margin-top: 16px;

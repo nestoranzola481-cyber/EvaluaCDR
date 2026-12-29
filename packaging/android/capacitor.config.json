@@ -4,8 +4,9 @@
   "webDir": "../../frontend",
   "bundledWebRuntime": false,
   "server": {
-    "androidScheme": "http",
-    "cleartext": true
+    "url": "https://evaluacdr.rapperssocials.prod.page",
+    "androidScheme": "https",
+    "cleartext": false
   },
   "android": {
     "allowMixedContent": false,

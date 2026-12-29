@@ -18,7 +18,11 @@ Plataforma venezolana de gestión académica institucional y docente (**offline-
 - **Boletines e informes**: consolidación por 3 momentos, versionado SHA-256 y **PDF 100% local offline**.
 - **Documentación operativa v1**: institucional, estudiantil (restringida) y plantillas internas *(Centro de Recursos pospuesto a Etapa 2)*.
 
-## Despliegue online (1 clic en Render)
+## Acceso online (en vivo)
+- **URL pública HTTPS (Blitz.cloud):** https://evaluacdr.rapperssocials.prod.page
+- **Panel de control / variables de entorno:** https://dashboard.blitz.cloud/apps/ab1fef8d-da84-48ea-8fa8-23773139ae5e?tab=environment
+
+## Despliegue alternativo (Render / Docker)
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/nestoranzola481-cyber/EvaluaCDR)
 
 Variables de entorno configurables:
