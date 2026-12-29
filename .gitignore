@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# Datos privados, secretos y bases locales
+*.db
+*.db-shm
+*.db-wal
+*.sqlite*
+secret_key
+.evaluacdr/
+documentos/
+backups/
+
+# Temporales de pruebas y copias históricas locales
+pruebas_*_temporal.py
+*_antes_*
+backend/app/backups/
+backend/app/pruebas/
+backups/
+
+# Empaquetado y artefactos
+build/
+dist/
+*.spec.bak
+*.apk
+*.aab
+*.exe
+*.zip
+
+# Node / WebView opcional
+node_modules/
+
+# Sistema
+.DS_Store
+Thumbs.db

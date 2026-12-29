@@ -1,0 +1,6700 @@
+{
+  "_metadata": {
+    "fuente": "Open Admin Data",
+    "licencia": "CC-BY-4.0",
+    "atribucion": "Data from Open Admin Data (https://openadmindata.org/ve/) — CC-BY-4.0. Please cite: https://github.com/open-admin-data/venezuela-administrative-divisions",
+    "archivo_origen": "venezuela_comparacion.json"
+  },
+  "estados": [
+    {
+      "id": "VE02",
+      "nombre": "Amazonas",
+      "municipios": [
+        {
+          "id": "VE0201",
+          "nombre": "Autónomo Alto Orinoco",
+          "parroquias": [
+            {
+              "id": "VE020102",
+              "nombre": "Huachamacare"
+            },
+            {
+              "id": "VE020103",
+              "nombre": "Marawaka"
+            },
+            {
+              "id": "VE020104",
+              "nombre": "Mavaca"
+            },
+            {
+              "id": "VE020105",
+              "nombre": "Sierra Parima"
+            }
+          ]
+        },
+        {
+          "id": "VE0202",
+          "nombre": "Autónomo Atabapo",
+          "parroquias": [
+            {
+              "id": "VE020201",
+              "nombre": "Ucata"
+            },
+            {
+              "id": "VE020202",
+              "nombre": "Yacapana"
+            },
+            {
+              "id": "VE020203",
+              "nombre": "Caname"
+            }
+          ]
+        },
+        {
+          "id": "VE0203",
+          "nombre": "Autónomo Atures",
+          "parroquias": [
+            {
+              "id": "VE020302",
+              "nombre": "Luis Alberto Gómez"
+            },
+            {
+              "id": "VE020303",
+              "nombre": "Parhueña"
+            },
+            {
+              "id": "VE020304",
+              "nombre": "Platanillal"
+            },
+            {
+              "id": "VE020301",
+              "nombre": "Fernando Giron Tovar"
+            }
+          ]
+        },
+        {
+          "id": "VE0204",
+          "nombre": "Autónomo Autana",
+          "parroquias": [
+            {
+              "id": "VE020401",
+              "nombre": "Samariapo"
+            },
+            {
+              "id": "VE020402",
+              "nombre": "Sipapo"
+            },
+            {
+              "id": "VE020403",
+              "nombre": "Munduapo"
+            },
+            {
+              "id": "VE020404",
+              "nombre": "Guayapo"
+            }
+          ]
+        },
+        {
+          "id": "VE0205",
+          "nombre": "Autónomo Maroa",
+          "parroquias": [
+            {
+              "id": "VE020502",
+              "nombre": "Comunidad"
+            }
+          ]
+        },
+        {
+          "id": "VE0207",
+          "nombre": "Autónomo Rio Negro",
+          "parroquias": [
+            {
+              "id": "VE020701",
+              "nombre": "Solano"
+            },
+            {
+              "id": "VE020702",
+              "nombre": "Casiquiare"
+            },
+            {
+              "id": "VE020703",
+              "nombre": "Cocuy"
+            }
+          ]
+        },
+        {
+          "id": "VE0206",
+          "nombre": "Manapiare",
+          "parroquias": [
+            {
+              "id": "VE020601",
+              "nombre": "Alto Ventuari"
+            },
+            {
+              "id": "VE020602",
+              "nombre": "Medio Ventuari"
+            },
+            {
+              "id": "VE020603",
+              "nombre": "Bajo Ventuari"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VE03",
+      "nombre": "Anzoátegui",
+      "municipios": [
+        {
+          "id": "VE0301",
+          "nombre": "Anaco",
+          "parroquias": [
+            {
+              "id": "VE030101",
+              "nombre": "Anaco"
+            },
+            {
+              "id": "VE030102",
+              "nombre": "San Joaquín"
+            }
+          ]
+        },
+        {
+          "id": "VE0302",
+          "nombre": "Aragua",
+          "parroquias": [
+            {
+              "id": "VE030201",
+              "nombre": "Aragua"
+            },
+            {
+              "id": "VE030202",
+              "nombre": "Cachipo"
+            }
+          ]
+        },
+        {
+          "id": "VE0321",
+          "nombre": "Diego Bautista Urbaneja",
+          "parroquias": [
+            {
+              "id": "VE032101",
+              "nombre": "Capital Diego Bautista Urbaneja"
+            },
+            {
+              "id": "VE032102",
+              "nombre": "El Morro"
+            }
+          ]
+        },
+        {
+          "id": "VE0303",
+          "nombre": "Fernando de Peñalver",
+          "parroquias": [
+            {
+              "id": "VE030301",
+              "nombre": "Fernando de Peñalver"
+            },
+            {
+              "id": "VE030302",
+              "nombre": "San Miguel"
+            },
+            {
+              "id": "VE030303",
+              "nombre": "Sucre"
+            }
+          ]
+        },
+        {
+          "id": "VE0305",
+          "nombre": "Francisco de Miranda",
+          "parroquias": [
+            {
+              "id": "VE030501",
+              "nombre": "Francisco de Miranda"
+            },
+            {
+              "id": "VE030502",
+              "nombre": "Atapirire"
+            },
+            {
+              "id": "VE030503",
+              "nombre": "Boca del Pao"
+            },
+            {
+              "id": "VE030504",
+              "nombre": "El Pao"
+            }
+          ]
+        },
+        {
+          "id": "VE0304",
+          "nombre": "Francisco del Carmen Carvajal",
+          "parroquias": [
+            {
+              "id": "VE030401",
+              "nombre": "Capital Francisco del Carmen Carvajal"
+            },
+            {
+              "id": "VE030402",
+              "nombre": "Santa Barbará"
+            }
+          ]
+        },
+        {
+          "id": "VE0306",
+          "nombre": "Guanta",
+          "parroquias": [
+            {
+              "id": "VE030602",
+              "nombre": "Chorrerón"
+            },
+            {
+              "id": "VE030601",
+              "nombre": "Guanta"
+            }
+          ]
+        },
+        {
+          "id": "VE0307",
+          "nombre": "Independencia",
+          "parroquias": [
+            {
+              "id": "VE030701",
+              "nombre": "Independencia"
+            },
+            {
+              "id": "VE030702",
+              "nombre": "Mamo"
+            }
+          ]
+        },
+        {
+          "id": "VE0310",
+          "nombre": "José Gregorio Monagas",
+          "parroquias": [
+            {
+              "id": "VE031001",
+              "nombre": "José Gregorio Monagas"
+            },
+            {
+              "id": "VE031002",
+              "nombre": "Piar"
+            },
+            {
+              "id": "VE031003",
+              "nombre": "San Diego de Cabrutica"
+            },
+            {
+              "id": "VE031004",
+              "nombre": "Santa Clara"
+            },
+            {
+              "id": "VE031005",
+              "nombre": "Uverito"
+            },
+            {
+              "id": "VE031006",
+              "nombre": "Zuata"
+            }
+          ]
+        },
+        {
+          "id": "VE0308",
+          "nombre": "Juan Antonio Sotillo",
+          "parroquias": [
+            {
+              "id": "VE030801",
+              "nombre": "Puerto la Cruz"
+            },
+            {
+              "id": "VE030802",
+              "nombre": "Pozuelos"
+            }
+          ]
+        },
+        {
+          "id": "VE0309",
+          "nombre": "Juan Manuel Cajigal",
+          "parroquias": [
+            {
+              "id": "VE030901",
+              "nombre": "Capital Juan Manuel Cajigal"
+            },
+            {
+              "id": "VE030902",
+              "nombre": "San Pablo"
+            }
+          ]
+        },
+        {
+          "id": "VE0311",
+          "nombre": "Libertad",
+          "parroquias": [
+            {
+              "id": "VE031101",
+              "nombre": "Capital Libertad"
+            },
+            {
+              "id": "VE031102",
+              "nombre": "El Carito"
+            },
+            {
+              "id": "VE031103",
+              "nombre": "Santa Inés"
+            }
+          ]
+        },
+        {
+          "id": "VE0312",
+          "nombre": "Manuel Ezequiel Bruzual",
+          "parroquias": [
+            {
+              "id": "VE031201",
+              "nombre": "Capital Manuel Ezequiel Bruzual"
+            },
+            {
+              "id": "VE031202",
+              "nombre": "Guanape"
+            },
+            {
+              "id": "VE031203",
+              "nombre": "Sabana de Uchire"
+            }
+          ]
+        },
+        {
+          "id": "VE0313",
+          "nombre": "Pedro María Freites",
+          "parroquias": [
+            {
+              "id": "VE031301",
+              "nombre": "Capital Pedro María Freites"
+            },
+            {
+              "id": "VE031302",
+              "nombre": "Libertador"
+            },
+            {
+              "id": "VE031303",
+              "nombre": "Santa Rosa"
+            },
+            {
+              "id": "VE031304",
+              "nombre": "Úrica"
+            }
+          ]
+        },
+        {
+          "id": "VE0314",
+          "nombre": "Piritu",
+          "parroquias": [
+            {
+              "id": "VE031401",
+              "nombre": "Capital Piritu"
+            },
+            {
+              "id": "VE031402",
+              "nombre": "San Francisco"
+            }
+          ]
+        },
+        {
+          "id": "VE0315",
+          "nombre": "San José de Guanipa",
+          "parroquias": [
+            {
+              "id": "VE031501",
+              "nombre": "Capital San José de Guanipa"
+            }
+          ]
+        },
+        {
+          "id": "VE0316",
+          "nombre": "San Juan de Capistrano",
+          "parroquias": [
+            {
+              "id": "VE031601",
+              "nombre": "Capital San Juan de Capistrano"
+            },
+            {
+              "id": "VE031602",
+              "nombre": "Boca de Chávez"
+            }
+          ]
+        },
+        {
+          "id": "VE0317",
+          "nombre": "Santa Ana",
+          "parroquias": [
+            {
+              "id": "VE031701",
+              "nombre": "Santa Ana"
+            },
+            {
+              "id": "VE031702",
+              "nombre": "Pueblo Nuevo"
+            }
+          ]
+        },
+        {
+          "id": "VE0318",
+          "nombre": "Simón Bolívar",
+          "parroquias": [
+            {
+              "id": "VE031801",
+              "nombre": "El Carmen"
+            },
+            {
+              "id": "VE031802",
+              "nombre": "San Cristóbal"
+            },
+            {
+              "id": "VE031803",
+              "nombre": "Bergantín"
+            },
+            {
+              "id": "VE031804",
+              "nombre": "Caigua"
+            },
+            {
+              "id": "VE031805",
+              "nombre": "El Pilar"
+            },
+            {
+              "id": "VE031806",
+              "nombre": "Naricual"
+            }
+          ]
+        },
+        {
+          "id": "VE0319",
+          "nombre": "Simón Rodríguez",
+          "parroquias": [
+            {
+              "id": "VE031902",
+              "nombre": "Miguel Otero Silva"
+            },
+            {
+              "id": "VE031901",
+              "nombre": "Edmundo Barrios"
+            }
+          ]
+        },
+        {
+          "id": "VE0320",
+          "nombre": "Sir Arthur Mc Gregor",
+          "parroquias": [
+            {
+              "id": "VE032001",
+              "nombre": "Capital Sir Arthur Mc Gregor"
+            },
+            {
+              "id": "VE032002",
+              "nombre": "Tomas Alfaro Calatrava"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VE04",
+      "nombre": "Apure",
+      "municipios": [
+        {
+          "id": "VE0401",
+          "nombre": "Achaguas",
+          "parroquias": [
+            {
+              "id": "VE040101",
+              "nombre": "Urbana Achaguas"
+            },
+            {
+              "id": "VE040103",
+              "nombre": "El Yagual"
+            },
+            {
+              "id": "VE040104",
+              "nombre": "Guachara"
+            },
+            {
+              "id": "VE040105",
+              "nombre": "Mucuritas"
+            },
+            {
+              "id": "VE040106",
+              "nombre": "Queseras del Medio"
+            },
+            {
+              "id": "VE040102",
+              "nombre": "Apurito"
+            }
+          ]
+        },
+        {
+          "id": "VE0402",
+          "nombre": "Biruaca",
+          "parroquias": [
+            {
+              "id": "VE040201",
+              "nombre": "Urbana Biruaca"
+            }
+          ]
+        },
+        {
+          "id": "VE0403",
+          "nombre": "Muñoz",
+          "parroquias": [
+            {
+              "id": "VE040301",
+              "nombre": "Urbana Bruzual"
+            },
+            {
+              "id": "VE040302",
+              "nombre": "Mantecal"
+            },
+            {
+              "id": "VE040303",
+              "nombre": "Quintero"
+            },
+            {
+              "id": "VE040304",
+              "nombre": "Rincón Hondo"
+            },
+            {
+              "id": "VE040305",
+              "nombre": "San Vicente"
+            }
+          ]
+        },
+        {
+          "id": "VE0404",
+          "nombre": "Páez",
+          "parroquias": [
+            {
+              "id": "VE040401",
+              "nombre": "Urbana Guasdualito"
+            },
+            {
+              "id": "VE040402",
+              "nombre": "Arismendi"
+            },
+            {
+              "id": "VE040403",
+              "nombre": "El Amparo"
+            },
+            {
+              "id": "VE040404",
+              "nombre": "San Camilo"
+            },
+            {
+              "id": "VE040405",
+              "nombre": "Urdaneta"
+            }
+          ]
+        },
+        {
+          "id": "VE0405",
+          "nombre": "Pedro Camejo",
+          "parroquias": [
+            {
+              "id": "VE040501",
+              "nombre": "San Juan de Payara"
+            },
+            {
+              "id": "VE040502",
+              "nombre": "Codazzi"
+            },
+            {
+              "id": "VE040503",
+              "nombre": "Cunaviche"
+            }
+          ]
+        },
+        {
+          "id": "VE0406",
+          "nombre": "Rómulo Gallegos",
+          "parroquias": [
+            {
+              "id": "VE040601",
+              "nombre": "Urbana Elorza"
+            },
+            {
+              "id": "VE040602",
+              "nombre": "La Trinidad"
+            }
+          ]
+        },
+        {
+          "id": "VE0407",
+          "nombre": "San Fernando",
+          "parroquias": [
+            {
+              "id": "VE040701",
+              "nombre": "Urbana San Fernando de Apure"
+            },
+            {
+              "id": "VE040703",
+              "nombre": "Peñalver"
+            },
+            {
+              "id": "VE040704",
+              "nombre": "San Rafael de Atamaica"
+            },
+            {
+              "id": "VE040702",
+              "nombre": "El Recreo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VE05",
+      "nombre": "Aragua",
+      "municipios": [
+        {
+          "id": "VE0501",
+          "nombre": "Bolívar",
+          "parroquias": [
+            {
+              "id": "VE050101",
+              "nombre": "Capital Bolívar"
+            }
+          ]
+        },
+        {
+          "id": "VE0502",
+          "nombre": "Camatagua",
+          "parroquias": [
+            {
+              "id": "VE050201",
+              "nombre": "Camatagua"
+            },
+            {
+              "id": "VE050202",
+              "nombre": "No Urbana Carmen de Cura"
+            }
+          ]
+        },
+        {
+          "id": "VE0516",
+          "nombre": "Ezequiel Zamora",
+          "parroquias": [
+            {
+              "id": "VE051601",
+              "nombre": "Ezequiel Zamora"
+            },
+            {
+              "id": "VE051602",
+              "nombre": "No Urbana Magdaleno"
+            },
+            {
+              "id": "VE051603",
+              "nombre": "No Urbana San Francisco de Asís"
+            },
+            {
+              "id": "VE051604",
+              "nombre": "No Urbana Valles de Tucutunemo"
+            },
+            {
+              "id": "VE051605",
+              "nombre": "No Urbana Augusto Mijares"
+            }
+          ]
+        },
+        {
+          "id": "VE0517",
+          "nombre": "Francisco Linares Alcántara",
+          "parroquias": [
+            {
+              "id": "VE051701",
+              "nombre": "Francisco Linares Alcántara"
+            },
+            {
+              "id": "VE051702",
+              "nombre": "No Urbana Francisco de Miranda"
+            },
+            {
+              "id": "VE051703",
+              "nombre": "No Urbana Monseñor Feliciano González"
+            }
+          ]
+        },
+        {
+          "id": "VE0503",
+          "nombre": "Girardot",
+          "parroquias": [
+            {
+              "id": "VE050302",
+              "nombre": "No Urbana Choroni"
+            },
+            {
+              "id": "VE050303",
+              "nombre": "Urbana las Delicias"
+            },
+            {
+              "id": "VE050304",
+              "nombre": "Urbana Madre María de San José"
+            },
+            {
+              "id": "VE050305",
+              "nombre": "Urbana Joaquín Crespo"
+            },
+            {
+              "id": "VE050306",
+              "nombre": "Urbana Pedro José Ovalles"
+            },
+            {
+              "id": "VE050307",
+              "nombre": "Urbana José Casanova Godoy"
+            },
+            {
+              "id": "VE050308",
+              "nombre": "Urbana Andrés Eloy Blanco"
+            },
+            {
+              "id": "VE050309",
+              "nombre": "Urbana los Tacariguas"
+            }
+          ]
+        },
+        {
+          "id": "VE0504",
+          "nombre": "José Ángel Lamas",
+          "parroquias": [
+            {
+              "id": "VE050401",
+              "nombre": "Capital José Ángel Lamas"
+            }
+          ]
+        },
+        {
+          "id": "VE0505",
+          "nombre": "José Félix Ribas",
+          "parroquias": [
+            {
+              "id": "VE050501",
+              "nombre": "Urbana Juan Vicente Bolívar y Ponte"
+            },
+            {
+              "id": "VE050502",
+              "nombre": "Urbana Castor Nieves Ríos"
+            },
+            {
+              "id": "VE050503",
+              "nombre": "No Urbana las Guacamayas"
+            },
+            {
+              "id": "VE050504",
+              "nombre": "No Urbana Pao de Zarate"
+            },
+            {
+              "id": "VE050505",
+              "nombre": "No Urbana Zuata"
+            }
+          ]
+        },
+        {
+          "id": "VE0506",
+          "nombre": "José Rafael Revenga",
+          "parroquias": [
+            {
+              "id": "VE050601",
+              "nombre": "Capital José Rafael Revenga"
+            }
+          ]
+        },
+        {
+          "id": "VE0507",
+          "nombre": "Libertador",
+          "parroquias": [
+            {
+              "id": "VE050701",
+              "nombre": "Libertador"
+            },
+            {
+              "id": "VE050702",
+              "nombre": "No Urbana San Martin de Porres"
+            }
+          ]
+        },
+        {
+          "id": "VE0508",
+          "nombre": "Mario Briceño Iragorri",
+          "parroquias": [
+            {
+              "id": "VE050801",
+              "nombre": "Mario Briceño Iragorry"
+            },
+            {
+              "id": "VE050802",
+              "nombre": "Urbana Caña de Azúcar"
+            }
+          ]
+        },
+        {
+          "id": "VE0518",
+          "nombre": "Ocumare de la Costa de Oro",
+          "parroquias": [
+            {
+              "id": "VE051801",
+              "nombre": "Ocumare de la Costa de Oro"
+            }
+          ]
+        },
+        {
+          "id": "VE0509",
+          "nombre": "San Casimiro",
+          "parroquias": [
+            {
+              "id": "VE050901",
+              "nombre": "San Casimiro"
+            },
+            {
+              "id": "VE050902",
+              "nombre": "No Urbana Guiripa"
+            },
+            {
+              "id": "VE050903",
+              "nombre": "No Urbana Ollas de Caramacate"
+            },
+            {
+              "id": "VE050904",
+              "nombre": "No Urbana Valle Morín"
+            }
+          ]
+        },
+        {
+          "id": "VE0510",
+          "nombre": "San Sebastián",
+          "parroquias": [
+            {
+              "id": "VE051001",
+              "nombre": "Capital San Sebastián"
+            }
+          ]
+        },
+        {
+          "id": "VE0511",
+          "nombre": "Santiago Mariño",
+          "parroquias": [
+            {
+              "id": "VE051101",
+              "nombre": "Santiago Mariño"
+            },
+            {
+              "id": "VE051102",
+              "nombre": "No Urbana Arévalo Aponte"
+            },
+            {
+              "id": "VE051103",
+              "nombre": "No Urbana Chuao"
+            },
+            {
+              "id": "VE051104",
+              "nombre": "No Urbana Samán de Guere"
+            },
+            {
+              "id": "VE051105",
+              "nombre": "No Urbana Alfredo Pacheco Miranda"
+            }
+          ]
+        },
+        {
+          "id": "VE0512",
+          "nombre": "Santos Michelena",
+          "parroquias": [
+            {
+              "id": "VE051201",
+              "nombre": "Santos Michelena"
+            },
+            {
+              "id": "VE051202",
+              "nombre": "No Urbana Tiara"
+            }
+          ]
+        },
+        {
+          "id": "VE0513",
+          "nombre": "Sucre",
+          "parroquias": [
+            {
+              "id": "VE051301",
+              "nombre": "Sucre"
+            },
+            {
+              "id": "VE051302",
+              "nombre": "No Urbana Bella Vista"
+            }
+          ]
+        },
+        {
+          "id": "VE0514",
+          "nombre": "Tovar",
+          "parroquias": [
+            {
+              "id": "VE051401",
+              "nombre": "Capital Tovar"
+            }
+          ]
+        },
+        {
+          "id": "VE0515",
+          "nombre": "Urdaneta",
+          "parroquias": [
+            {
+              "id": "VE051501",
+              "nombre": "Urdaneta"
+            },
+            {
+              "id": "VE051502",
+              "nombre": "No Urbana las Peñitas"
+            },
+            {
+              "id": "VE051503",
+              "nombre": "No Urbana San Francisco de Cara"
+            },
+            {
+              "id": "VE051504",
+              "nombre": "No Urbana Taguay"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VE06",
+      "nombre": "Barinas",
+      "municipios": [
+        {
+          "id": "VE0601",
+          "nombre": "Alberto Arvelo Torrealba",
+          "parroquias": [
+            {
+              "id": "VE060101",
+              "nombre": "Sabaneta"
+            },
+            {
+              "id": "VE060102",
+              "nombre": "Rodríguez Domínguez"
+            }
+          ]
+        },
+        {
+          "id": "VE0612",
+          "nombre": "Andrés Eloy Blanco",
+          "parroquias": [
+            {
+              "id": "VE061201",
+              "nombre": "El Cantón"
+            },
+            {
+              "id": "VE061202",
+              "nombre": "Santa Cruz de Guacas"
+            },
+            {
+              "id": "VE061203",
+              "nombre": "Puerto Vivas"
+            }
+          ]
+        },
+        {
+          "id": "VE0602",
+          "nombre": "Antonio José de Sucre",
+          "parroquias": [
+            {
+              "id": "VE060201",
+              "nombre": "Ticoporo"
+            },
+            {
+              "id": "VE060202",
+              "nombre": "Andrés Bello"
+            },
+            {
+              "id": "VE060203",
+              "nombre": "Nicolás Pulido"
+            }
+          ]
+        },
+        {
+          "id": "VE0603",
+          "nombre": "Arismendi",
+          "parroquias": [
+            {
+              "id": "VE060301",
+              "nombre": "Arismendi"
+            },
+            {
+              "id": "VE060302",
+              "nombre": "Guadarrama"
+            },
+            {
+              "id": "VE060303",
+              "nombre": "La Unión"
+            },
+            {
+              "id": "VE060304",
+              "nombre": "San Antonio"
+            }
+          ]
+        },
+        {
+          "id": "VE0604",
+          "nombre": "Barinas",
+          "parroquias": [
+            {
+              "id": "VE060401",
+              "nombre": "Barinas"
+            },
+            {
+              "id": "VE060402",
+              "nombre": "Alfredo Arvelo Larriva"
+            },
+            {
+              "id": "VE060403",
+              "nombre": "San Silvestre"
+            },
+            {
+              "id": "VE060404",
+              "nombre": "Santa Inés"
+            },
+            {
+              "id": "VE060405",
+              "nombre": "Santa Lucia"
+            },
+            {
+              "id": "VE060406",
+              "nombre": "Torunos"
+            },
+            {
+              "id": "VE060407",
+              "nombre": "El Carmen"
+            },
+            {
+              "id": "VE060408",
+              "nombre": "Don Rómulo Betancourt"
+            },
+            {
+              "id": "VE060409",
+              "nombre": "Corazón de Jesús"
+            },
+            {
+              "id": "VE060410",
+              "nombre": "Ramón Ignacio Méndez"
+            },
+            {
+              "id": "VE060411",
+              "nombre": "Alto Barinas"
+            },
+            {
+              "id": "VE060412",
+              "nombre": "Manuel Palacio Fajardo"
+            },
+            {
+              "id": "VE060413",
+              "nombre": "Juan Antonio Rodríguez Domínguez"
+            },
+            {
+              "id": "VE060414",
+              "nombre": "Dominga Ortiz de Páez"
+            }
+          ]
+        },
+        {
+          "id": "VE0605",
+          "nombre": "Bolívar",
+          "parroquias": [
+            {
+              "id": "VE060501",
+              "nombre": "Barinitas"
+            },
+            {
+              "id": "VE060502",
+              "nombre": "Altamira"
+            },
+            {
+              "id": "VE060503",
+              "nombre": "Calderas"
+            }
+          ]
+        },
+        {
+          "id": "VE0606",
+          "nombre": "Cruz Paredes",
+          "parroquias": [
+            {
+              "id": "VE060601",
+              "nombre": "Barrancas"
+            },
+            {
+              "id": "VE060602",
+              "nombre": "El Socorro"
+            },
+            {
+              "id": "VE060603",
+              "nombre": "Masparrito"
+            }
+          ]
+        },
+        {
+          "id": "VE0607",
+          "nombre": "Ezequiel Zamora",
+          "parroquias": [
+            {
+              "id": "VE060701",
+              "nombre": "Santa Barbará"
+            },
+            {
+              "id": "VE060702",
+              "nombre": "José Ignacio del Pumar Pedraza"
+            },
+            {
+              "id": "VE060703",
+              "nombre": "Pedro Briceño Méndez"
+            },
+            {
+              "id": "VE060704",
+              "nombre": "Ramón Ignacio Méndez"
+            }
+          ]
+        },
+        {
+          "id": "VE0608",
+          "nombre": "Obispos",
+          "parroquias": [
+            {
+              "id": "VE060801",
+              "nombre": "Obispos"
+            },
+            {
+              "id": "VE060802",
+              "nombre": "La Luz"
+            },
+            {
+              "id": "VE060803",
+              "nombre": "El Real"
+            },
+            {
+              "id": "VE060804",
+              "nombre": "Guasimitos"
+            }
+          ]
+        },
+        {
+          "id": "VE0609",
+          "nombre": "Pedraza",
+          "parroquias": [
+            {
+              "id": "VE060901",
+              "nombre": "Ciudad Bolivia"
+            },
+            {
+              "id": "VE060902",
+              "nombre": "Ignacio Briceño"
+            },
+            {
+              "id": "VE060903",
+              "nombre": "José Félix Ribas"
+            },
+            {
+              "id": "VE060904",
+              "nombre": "Páez"
+            }
+          ]
+        },
+        {
+          "id": "VE0610",
+          "nombre": "Rojas",
+          "parroquias": [
+            {
+              "id": "VE061001",
+              "nombre": "Libertad"
+            },
+            {
+              "id": "VE061002",
+              "nombre": "Dolores"
+            },
+            {
+              "id": "VE061003",
+              "nombre": "Palacios Fajardo"
+            },
+            {
+              "id": "VE061004",
+              "nombre": "Santa Rosa"
+            },
+            {
+              "id": "VE061005",
+              "nombre": "Simón Rodríguez"
+            }
+          ]
+        },
+        {
+          "id": "VE0611",
+          "nombre": "Sosa",
+          "parroquias": [
+            {
+              "id": "VE061101",
+              "nombre": "Ciudad de Nutrias"
+            },
+            {
+              "id": "VE061102",
+              "nombre": "El Regalo"
+            },
+            {
+              "id": "VE061103",
+              "nombre": "Puerto de Nutrias"
+            },
+            {
+              "id": "VE061104",
+              "nombre": "Santa Catalina"
+            },
+            {
+              "id": "VE061105",
+              "nombre": "Simón Bolívar"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VE07",
+      "nombre": "Bolívar",
+      "municipios": [
+        {
+          "id": "VE0705",
+          "nombre": "Angostura del Orinoco",
+          "parroquias": [
+            {
+              "id": "VE070501",
+              "nombre": "Agua Salada"
+            },
+            {
+              "id": "VE070502",
+              "nombre": "Catedral"
+            },
+            {
+              "id": "VE070503",
+              "nombre": "José Antonio Páez"
+            },
+            {
+              "id": "VE070504",
+              "nombre": "La Sabanita"
+            },
+            {
+              "id": "VE070505",
+              "nombre": "Marhuanta"
+            },
+            {
+              "id": "VE070506",
+              "nombre": "Vista Hermosa"
+            },
+            {
+              "id": "VE070507",
+              "nombre": "Orinoco"
+            },
+            {
+              "id": "VE070508",
+              "nombre": "Panapana"
+            },
+            {
+              "id": "VE070509",
+              "nombre": "Zea"
+            }
+          ]
+        },
+        {
+          "id": "VE0707",
+          "nombre": "Bolivariano Angostura",
+          "parroquias": [
+            {
+              "id": "VE070701",
+              "nombre": "Capital Angostura"
+            },
+            {
+              "id": "VE070702",
+              "nombre": "Barceloneta"
+            },
+            {
+              "id": "VE070703",
+              "nombre": "San Francisco"
+            },
+            {
+              "id": "VE070704",
+              "nombre": "Santa Bárbara"
+            }
+          ]
+        },
+        {
+          "id": "VE0701",
+          "nombre": "Caroní",
+          "parroquias": [
+            {
+              "id": "VE070101",
+              "nombre": "Cachamay"
+            },
+            {
+              "id": "VE070102",
+              "nombre": "Chirica"
+            },
+            {
+              "id": "VE070103",
+              "nombre": "Dalla Costa"
+            },
+            {
+              "id": "VE070104",
+              "nombre": "Once de Abril"
+            },
+            {
+              "id": "VE070105",
+              "nombre": "Simón Bolívar"
+            },
+            {
+              "id": "VE070106",
+              "nombre": "Unare"
+            },
+            {
+              "id": "VE070107",
+              "nombre": "Universidad"
+            },
+            {
+              "id": "VE070108",
+              "nombre": "Vista Al Sol"
+            },
+            {
+              "id": "VE070109",
+              "nombre": "Pozo Verde"
+            },
+            {
+              "id": "VE070110",
+              "nombre": "Yocoima"
+            },
+            {
+              "id": "VE070111",
+              "nombre": "Cinco de Julio"
+            }
+          ]
+        },
+        {
+          "id": "VE0702",
+          "nombre": "Cedeño",
+          "parroquias": [
+            {
+              "id": "VE070201",
+              "nombre": "Sección Capital Cedeño"
+            },
+            {
+              "id": "VE070202",
+              "nombre": "Altagracia"
+            },
+            {
+              "id": "VE070203",
+              "nombre": "Ascensión Farreras"
+            },
+            {
+              "id": "VE070204",
+              "nombre": "Guainiamo"
+            },
+            {
+              "id": "VE070205",
+              "nombre": "La Urbana"
+            },
+            {
+              "id": "VE070206",
+              "nombre": "Pijiguaos"
+            }
+          ]
+        },
+        {
+          "id": "VE0703",
+          "nombre": "El Callao",
+          "parroquias": [
+            {
+              "id": "VE070301",
+              "nombre": "Sección Capital el Callao"
+            }
+          ]
+        },
+        {
+          "id": "VE0704",
+          "nombre": "Gran Sabana",
+          "parroquias": [
+            {
+              "id": "VE070401",
+              "nombre": "Sección Capital Gran Sabana"
+            },
+            {
+              "id": "VE070402",
+              "nombre": "Ikabaru"
+            }
+          ]
+        },
+        {
+          "id": "VE0711",
+          "nombre": "Padre Pedro Chien",
+          "parroquias": [
+            {
+              "id": "VE071101",
+              "nombre": "Sección Capital Padre Pedro Chien"
+            }
+          ]
+        },
+        {
+          "id": "VE0706",
+          "nombre": "Piar",
+          "parroquias": [
+            {
+              "id": "VE070601",
+              "nombre": "Sección Capital Piar"
+            },
+            {
+              "id": "VE070602",
+              "nombre": "Andrés Eloy Blanco"
+            },
+            {
+              "id": "VE070603",
+              "nombre": "Pedro Cova"
+            }
+          ]
+        },
+        {
+          "id": "VE0708",
+          "nombre": "Roscio",
+          "parroquias": [
+            {
+              "id": "VE070801",
+              "nombre": "Sección Capital Roscio"
+            },
+            {
+              "id": "VE070802",
+              "nombre": "Salom"
+            }
+          ]
+        },
+        {
+          "id": "VE0709",
+          "nombre": "Sifontes",
+          "parroquias": [
+            {
+              "id": "VE070901",
+              "nombre": "Sección Capital Sifontes"
+            },
+            {
+              "id": "VE070902",
+              "nombre": "Dalla Costa"
+            },
+            {
+              "id": "VE070903",
+              "nombre": "San Isidro"
+            }
+          ]
+        },
+        {
+          "id": "VE0710",
+          "nombre": "Sucre",
+          "parroquias": [
+            {
+              "id": "VE071001",
+              "nombre": "Sección Capital Sucre"
+            },
+            {
+              "id": "VE071002",
+              "nombre": "Ariapo"
+            },
+            {
+              "id": "VE071003",
+              "nombre": "Guarataro"
+            },
+            {
+              "id": "VE071004",
+              "nombre": "Las Majadas"
+            },
+            {
+              "id": "VE071005",
+              "nombre": "Motiaco"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VE08",
+      "nombre": "Carabobo",
+      "municipios": [
+        {
+          "id": "VE0801",
+          "nombre": "Bejuma",
+          "parroquias": [
+            {
+              "id": "VE080101",
+              "nombre": "Urbana Bejuma"
+            },
+            {
+              "id": "VE080102",
+              "nombre": "No Urbana Canoabo"
+            },
+            {
+              "id": "VE080103",
+              "nombre": "No Urbana Simón Bolívar"
+            }
+          ]
+        },
+        {
+          "id": "VE0802",
+          "nombre": "Carlos Arvelo",
+          "parroquias": [
+            {
+              "id": "VE080201",
+              "nombre": "No Urbana Guigue"
+            },
+            {
+              "id": "VE080202",
+              "nombre": "No Urbana Belen"
+            },
+            {
+              "id": "VE080203",
+              "nombre": "No Urbana Tacarigua Central"
+            }
+          ]
+        },
+        {
+          "id": "VE0803",
+          "nombre": "Diego Ibarra",
+          "parroquias": [
+            {
+              "id": "VE080301",
+              "nombre": "Urbana Aguas Calientes"
+            },
+            {
+              "id": "VE080302",
+              "nombre": "Urbana Mariara"
+            }
+          ]
+        },
+        {
+          "id": "VE0804",
+          "nombre": "Guacara",
+          "parroquias": [
+            {
+              "id": "VE080401",
+              "nombre": "Urbana Ciudad Alianza"
+            },
+            {
+              "id": "VE080402",
+              "nombre": "Urbana Guacara"
+            },
+            {
+              "id": "VE080403",
+              "nombre": "No Urbana Yagua"
+            }
+          ]
+        },
+        {
+          "id": "VE0805",
+          "nombre": "Juan José Mora",
+          "parroquias": [
+            {
+              "id": "VE080501",
+              "nombre": "Urbana Morón"
+            },
+            {
+              "id": "VE080502",
+              "nombre": "No Urbana Urama"
+            }
+          ]
+        },
+        {
+          "id": "VE0806",
+          "nombre": "Libertador",
+          "parroquias": [
+            {
+              "id": "VE080601",
+              "nombre": "Urbana Tocuyito"
+            },
+            {
+              "id": "VE080602",
+              "nombre": "Urbana Independencia"
+            }
+          ]
+        },
+        {
+          "id": "VE0807",
+          "nombre": "Los Guayos",
+          "parroquias": [
+            {
+              "id": "VE080701",
+              "nombre": "Urbana los Guayos"
+            }
+          ]
+        },
+        {
+          "id": "VE0808",
+          "nombre": "Miranda",
+          "parroquias": [
+            {
+              "id": "VE080801",
+              "nombre": "Urbana Miranda"
+            }
+          ]
+        },
+        {
+          "id": "VE0809",
+          "nombre": "Montalbán",
+          "parroquias": [
+            {
+              "id": "VE080901",
+              "nombre": "Urbana Montalbán"
+            }
+          ]
+        },
+        {
+          "id": "VE0810",
+          "nombre": "Naguanagua",
+          "parroquias": [
+            {
+              "id": "VE081001",
+              "nombre": "Urbana Naguanagua"
+            }
+          ]
+        },
+        {
+          "id": "VE0811",
+          "nombre": "Puerto Cabello",
+          "parroquias": [
+            {
+              "id": "VE081101",
+              "nombre": "Urbana Bartolomé Salom"
+            },
+            {
+              "id": "VE081102",
+              "nombre": "Urbana Democracia"
+            },
+            {
+              "id": "VE081104",
+              "nombre": "Urbana Goaigoaza"
+            },
+            {
+              "id": "VE081107",
+              "nombre": "No Urbana Borburata"
+            },
+            {
+              "id": "VE081108",
+              "nombre": "No Urbana Patanemo"
+            },
+            {
+              "id": "VE081103",
+              "nombre": "Urbanafraternidad"
+            },
+            {
+              "id": "VE081106",
+              "nombre": "Urbana Unión"
+            },
+            {
+              "id": "VE081105",
+              "nombre": "Urbana Juan José Flores"
+            }
+          ]
+        },
+        {
+          "id": "VE0812",
+          "nombre": "San Diego",
+          "parroquias": [
+            {
+              "id": "VE081201",
+              "nombre": "Urbana San Diego"
+            }
+          ]
+        },
+        {
+          "id": "VE0813",
+          "nombre": "San Joaquín",
+          "parroquias": [
+            {
+              "id": "VE081301",
+              "nombre": "Urbana San Joaquín"
+            }
+          ]
+        },
+        {
+          "id": "VE0814",
+          "nombre": "Valencia",
+          "parroquias": [
+            {
+              "id": "VE081401",
+              "nombre": "Urbana Candelaria"
+            },
+            {
+              "id": "VE081402",
+              "nombre": "Urbana Catedral"
+            },
+            {
+              "id": "VE081403",
+              "nombre": "Urbana el Socorro"
+            },
+            {
+              "id": "VE081404",
+              "nombre": "Urbana Miguel Peña"
+            },
+            {
+              "id": "VE081405",
+              "nombre": "Urbana Rafael Urdaneta"
+            },
+            {
+              "id": "VE081406",
+              "nombre": "Urbana San Blas"
+            },
+            {
+              "id": "VE081407",
+              "nombre": "Urbana San José"
+            },
+            {
+              "id": "VE081408",
+              "nombre": "Urbana Santa Rosa"
+            },
+            {
+              "id": "VE081409",
+              "nombre": "No Urbana Negro Primero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VE09",
+      "nombre": "Cojedes",
+      "municipios": [
+        {
+          "id": "VE0901",
+          "nombre": "Anzoátegui",
+          "parroquias": [
+            {
+              "id": "VE090101",
+              "nombre": "Cojedes"
+            },
+            {
+              "id": "VE090102",
+              "nombre": "Juan de Mata Suarez"
+            }
+          ]
+        },
+        {
+          "id": "VE0908",
+          "nombre": "Ezequiel Zamora",
+          "parroquias": [
+            {
+              "id": "VE090801",
+              "nombre": "San Carlos de Austria"
+            },
+            {
+              "id": "VE090803",
+              "nombre": "Manuel Manrique"
+            },
+            {
+              "id": "VE090802",
+              "nombre": "Juan Ángel Bravo"
+            }
+          ]
+        },
+        {
+          "id": "VE0903",
+          "nombre": "Girardot",
+          "parroquias": [
+            {
+              "id": "VE090301",
+              "nombre": "El Baúl"
+            },
+            {
+              "id": "VE090302",
+              "nombre": "Sucre"
+            }
+          ]
+        },
+        {
+          "id": "VE0904",
+          "nombre": "Lima Blanco",
+          "parroquias": [
+            {
+              "id": "VE090401",
+              "nombre": "Macapo"
+            },
+            {
+              "id": "VE090402",
+              "nombre": "La Aguadita"
+            }
+          ]
+        },
+        {
+          "id": "VE0905",
+          "nombre": "Pao de San Juan Bautista",
+          "parroquias": [
+            {
+              "id": "VE090501",
+              "nombre": "El Pao"
+            }
+          ]
+        },
+        {
+          "id": "VE0906",
+          "nombre": "Ricaurte",
+          "parroquias": [
+            {
+              "id": "VE090601",
+              "nombre": "Libertad de Cojedes"
+            },
+            {
+              "id": "VE090602",
+              "nombre": "El Amparo"
+            }
+          ]
+        },
+        {
+          "id": "VE0907",
+          "nombre": "Rómulo Gallegos",
+          "parroquias": [
+            {
+              "id": "VE090701",
+              "nombre": "Rómulo Gallegos"
+            }
+          ]
+        },
+        {
+          "id": "VE0909",
+          "nombre": "Tinaco",
+          "parroquias": [
+            {
+              "id": "VE090901",
+              "nombre": "General En Jefe José Laurencio Silva"
+            }
+          ]
+        },
+        {
+          "id": "VE0902",
+          "nombre": "Tinaquillo",
+          "parroquias": [
+            {
+              "id": "VE090201",
+              "nombre": "Tinaquillo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VE10",
+      "nombre": "Delta Amacuro",
+      "municipios": [
+        {
+          "id": "VE1001",
+          "nombre": "Antonio Díaz",
+          "parroquias": [
+            {
+              "id": "VE100101",
+              "nombre": "Curiapo"
+            },
+            {
+              "id": "VE100102",
+              "nombre": "Almirante Luis Brión"
+            },
+            {
+              "id": "VE100103",
+              "nombre": "Francisco Aniceto Lugo"
+            },
+            {
+              "id": "VE100104",
+              "nombre": "Manuel Renaud"
+            },
+            {
+              "id": "VE100105",
+              "nombre": "Padre Barral"
+            },
+            {
+              "id": "VE100106",
+              "nombre": "Santos de Abelgas"
+            }
+          ]
+        },
+        {
+          "id": "VE1002",
+          "nombre": "Casacoima",
+          "parroquias": [
+            {
+              "id": "VE100201",
+              "nombre": "Imataca"
+            },
+            {
+              "id": "VE100202",
+              "nombre": "Cinco de Julio"
+            },
+            {
+              "id": "VE100203",
+              "nombre": "Juan Bautista Arismendi"
+            },
+            {
+              "id": "VE100204",
+              "nombre": "Manuel Piar"
+            },
+            {
+              "id": "VE100205",
+              "nombre": "Rómulo Gallegos"
+            }
+          ]
+        },
+        {
+          "id": "VE1003",
+          "nombre": "Pedernales",
+          "parroquias": [
+            {
+              "id": "VE100302",
+              "nombre": "Luis Beltrán Prieto Figueroa"
+            },
+            {
+              "id": "VE100301",
+              "nombre": "Pedernales"
+            }
+          ]
+        },
+        {
+          "id": "VE1004",
+          "nombre": "Tucupita",
+          "parroquias": [
+            {
+              "id": "VE100401",
+              "nombre": "San José"
+            },
+            {
+              "id": "VE100402",
+              "nombre": "José Vidal Marcano"
+            },
+            {
+              "id": "VE100403",
+              "nombre": "Juan Millán"
+            },
+            {
+              "id": "VE100404",
+              "nombre": "Leonardo Ruiz Pineda"
+            },
+            {
+              "id": "VE100406",
+              "nombre": "Monseñor Argimiro García"
+            },
+            {
+              "id": "VE100408",
+              "nombre": "Virgen del Valle"
+            },
+            {
+              "id": "VE100405",
+              "nombre": "Mariscal Antonio José de Sucre"
+            },
+            {
+              "id": "VE100407",
+              "nombre": "San Rafael"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VE01",
+      "nombre": "Distrito Capital",
+      "municipios": [
+        {
+          "id": "VE0101",
+          "nombre": "Libertador",
+          "parroquias": [
+            {
+              "id": "VE010101",
+              "nombre": "Altagracia"
+            },
+            {
+              "id": "VE010102",
+              "nombre": "Antimano"
+            },
+            {
+              "id": "VE010103",
+              "nombre": "Candelaria"
+            },
+            {
+              "id": "VE010104",
+              "nombre": "Caricuao"
+            },
+            {
+              "id": "VE010105",
+              "nombre": "Catedral"
+            },
+            {
+              "id": "VE010106",
+              "nombre": "Coche"
+            },
+            {
+              "id": "VE010107",
+              "nombre": "El Junquito"
+            },
+            {
+              "id": "VE010108",
+              "nombre": "El Paraíso"
+            },
+            {
+              "id": "VE010109",
+              "nombre": "El Recreo"
+            },
+            {
+              "id": "VE010110",
+              "nombre": "El Valle"
+            },
+            {
+              "id": "VE010111",
+              "nombre": "La Pastora"
+            },
+            {
+              "id": "VE010112",
+              "nombre": "La Vega"
+            },
+            {
+              "id": "VE010113",
+              "nombre": "Macarao"
+            },
+            {
+              "id": "VE010114",
+              "nombre": "San Agustín"
+            },
+            {
+              "id": "VE010115",
+              "nombre": "San Bernandino"
+            },
+            {
+              "id": "VE010116",
+              "nombre": "San José"
+            },
+            {
+              "id": "VE010117",
+              "nombre": "San Juan"
+            },
+            {
+              "id": "VE010118",
+              "nombre": "San Pedro"
+            },
+            {
+              "id": "VE010119",
+              "nombre": "Santa Rosalía"
+            },
+            {
+              "id": "VE010120",
+              "nombre": "Santa Teresa"
+            },
+            {
+              "id": "VE010121",
+              "nombre": "Sucre"
+            },
+            {
+              "id": "VE010122",
+              "nombre": "23 de Enero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VE11",
+      "nombre": "Falcón",
+      "municipios": [
+        {
+          "id": "VE1101",
+          "nombre": "Acosta",
+          "parroquias": [
+            {
+              "id": "VE110101",
+              "nombre": "San Juan de los Cayos"
+            },
+            {
+              "id": "VE110102",
+              "nombre": "Capadare"
+            },
+            {
+              "id": "VE110103",
+              "nombre": "La Pastora"
+            },
+            {
+              "id": "VE110104",
+              "nombre": "Libertador"
+            }
+          ]
+        },
+        {
+          "id": "VE1102",
+          "nombre": "Bolívar",
+          "parroquias": [
+            {
+              "id": "VE110201",
+              "nombre": "San Luis"
+            },
+            {
+              "id": "VE110202",
+              "nombre": "Aracua"
+            },
+            {
+              "id": "VE110203",
+              "nombre": "La Peña"
+            }
+          ]
+        },
+        {
+          "id": "VE1103",
+          "nombre": "Buchivacoa",
+          "parroquias": [
+            {
+              "id": "VE110301",
+              "nombre": "Capatarida"
+            },
+            {
+              "id": "VE110302",
+              "nombre": "Bariro"
+            },
+            {
+              "id": "VE110303",
+              "nombre": "Borojo"
+            },
+            {
+              "id": "VE110304",
+              "nombre": "Guajiro"
+            },
+            {
+              "id": "VE110305",
+              "nombre": "Seque"
+            },
+            {
+              "id": "VE110306",
+              "nombre": "Zazarida"
+            }
+          ]
+        },
+        {
+          "id": "VE1104",
+          "nombre": "Cacique Manaure",
+          "parroquias": [
+            {
+              "id": "VE110401",
+              "nombre": "Cacique Manaure"
+            }
+          ]
+        },
+        {
+          "id": "VE1105",
+          "nombre": "Carirubana",
+          "parroquias": [
+            {
+              "id": "VE110501",
+              "nombre": "Carirubana"
+            },
+            {
+              "id": "VE110502",
+              "nombre": "Norte"
+            },
+            {
+              "id": "VE110503",
+              "nombre": "Punta Cardón"
+            },
+            {
+              "id": "VE110504",
+              "nombre": "Santa Ana"
+            }
+          ]
+        },
+        {
+          "id": "VE1106",
+          "nombre": "Colina",
+          "parroquias": [
+            {
+              "id": "VE110601",
+              "nombre": "La Vela de Coro"
+            },
+            {
+              "id": "VE110602",
+              "nombre": "Acurigua"
+            },
+            {
+              "id": "VE110603",
+              "nombre": "Guaibacoa"
+            },
+            {
+              "id": "VE110604",
+              "nombre": "Las Calderas"
+            },
+            {
+              "id": "VE110605",
+              "nombre": "Macoruca"
+            }
+          ]
+        },
+        {
+          "id": "VE1107",
+          "nombre": "Dabajuro",
+          "parroquias": [
+            {
+              "id": "VE110701",
+              "nombre": "Dabajuro"
+            }
+          ]
+        },
+        {
+          "id": "VE1108",
+          "nombre": "Democracia",
+          "parroquias": [
+            {
+              "id": "VE110801",
+              "nombre": "Pedregal"
+            },
+            {
+              "id": "VE110802",
+              "nombre": "Agua Clara"
+            },
+            {
+              "id": "VE110803",
+              "nombre": "Avaria"
+            },
+            {
+              "id": "VE110804",
+              "nombre": "Piedra Grande"
+            },
+            {
+              "id": "VE110805",
+              "nombre": "Purureche"
+            }
+          ]
+        },
+        {
+          "id": "VE1109",
+          "nombre": "Falcón",
+          "parroquias": [
+            {
+              "id": "VE110901",
+              "nombre": "Pueblo Nuevo"
+            },
+            {
+              "id": "VE110903",
+              "nombre": "Baraived"
+            },
+            {
+              "id": "VE110904",
+              "nombre": "Buena Vista"
+            },
+            {
+              "id": "VE110905",
+              "nombre": "Jadacaquiva"
+            },
+            {
+              "id": "VE110906",
+              "nombre": "Moruy"
+            },
+            {
+              "id": "VE110907",
+              "nombre": "Adaure"
+            },
+            {
+              "id": "VE110908",
+              "nombre": "El Hato"
+            },
+            {
+              "id": "VE110909",
+              "nombre": "El Vinculo"
+            },
+            {
+              "id": "VE110902",
+              "nombre": "Adicora"
+            }
+          ]
+        },
+        {
+          "id": "VE1110",
+          "nombre": "Federación",
+          "parroquias": [
+            {
+              "id": "VE111001",
+              "nombre": "Churuguara"
+            },
+            {
+              "id": "VE111002",
+              "nombre": "Agua Larga"
+            },
+            {
+              "id": "VE111003",
+              "nombre": "El Paují"
+            },
+            {
+              "id": "VE111004",
+              "nombre": "Independencia"
+            },
+            {
+              "id": "VE111005",
+              "nombre": "Maparari"
+            }
+          ]
+        },
+        {
+          "id": "VE1111",
+          "nombre": "Jacura",
+          "parroquias": [
+            {
+              "id": "VE111101",
+              "nombre": "Jacura"
+            },
+            {
+              "id": "VE111102",
+              "nombre": "Agua Linda"
+            },
+            {
+              "id": "VE111103",
+              "nombre": "Araurima"
+            }
+          ]
+        },
+        {
+          "id": "VE1112",
+          "nombre": "Los Taques",
+          "parroquias": [
+            {
+              "id": "VE111202",
+              "nombre": "Judibana"
+            },
+            {
+              "id": "VE111201",
+              "nombre": "Los Taques"
+            }
+          ]
+        },
+        {
+          "id": "VE1113",
+          "nombre": "Mauroa",
+          "parroquias": [
+            {
+              "id": "VE111301",
+              "nombre": "Mene de Mauroa"
+            },
+            {
+              "id": "VE111302",
+              "nombre": "Casigua"
+            },
+            {
+              "id": "VE111303",
+              "nombre": "San Félix"
+            }
+          ]
+        },
+        {
+          "id": "VE1114",
+          "nombre": "Miranda",
+          "parroquias": [
+            {
+              "id": "VE111402",
+              "nombre": "San Gabriel"
+            },
+            {
+              "id": "VE111403",
+              "nombre": "Santa Ana"
+            },
+            {
+              "id": "VE111404",
+              "nombre": "Guzmán Guillermo"
+            },
+            {
+              "id": "VE111405",
+              "nombre": "Mitare"
+            },
+            {
+              "id": "VE111406",
+              "nombre": "Rio Seco"
+            },
+            {
+              "id": "VE111407",
+              "nombre": "Sabaneta"
+            },
+            {
+              "id": "VE111401",
+              "nombre": "San Antonio"
+            }
+          ]
+        },
+        {
+          "id": "VE1115",
+          "nombre": "Monseñor Iturriza",
+          "parroquias": [
+            {
+              "id": "VE111502",
+              "nombre": "Boca de Tocuyo"
+            },
+            {
+              "id": "VE111503",
+              "nombre": "Tocuyo de la Costa"
+            },
+            {
+              "id": "VE111501",
+              "nombre": "Chichiriviche"
+            }
+          ]
+        },
+        {
+          "id": "VE1116",
+          "nombre": "Palmasola",
+          "parroquias": [
+            {
+              "id": "VE111601",
+              "nombre": "Palmasola"
+            }
+          ]
+        },
+        {
+          "id": "VE1117",
+          "nombre": "Petit",
+          "parroquias": [
+            {
+              "id": "VE111701",
+              "nombre": "Cabure"
+            },
+            {
+              "id": "VE111702",
+              "nombre": "Colina"
+            },
+            {
+              "id": "VE111703",
+              "nombre": "Curimagua"
+            }
+          ]
+        },
+        {
+          "id": "VE1118",
+          "nombre": "Piritu",
+          "parroquias": [
+            {
+              "id": "VE111801",
+              "nombre": "Piritu"
+            },
+            {
+              "id": "VE111802",
+              "nombre": "San José de la Costa"
+            }
+          ]
+        },
+        {
+          "id": "VE1119",
+          "nombre": "San Francisco",
+          "parroquias": [
+            {
+              "id": "VE111901",
+              "nombre": "San Francisco"
+            }
+          ]
+        },
+        {
+          "id": "VE1120",
+          "nombre": "Silva",
+          "parroquias": [
+            {
+              "id": "VE112001",
+              "nombre": "Tucacas"
+            },
+            {
+              "id": "VE112002",
+              "nombre": "Boca de Aroa"
+            }
+          ]
+        },
+        {
+          "id": "VE1121",
+          "nombre": "Sucre",
+          "parroquias": [
+            {
+              "id": "VE112101",
+              "nombre": "Sucre"
+            },
+            {
+              "id": "VE112102",
+              "nombre": "Pecaya"
+            }
+          ]
+        },
+        {
+          "id": "VE1122",
+          "nombre": "Tocopero",
+          "parroquias": [
+            {
+              "id": "VE112201",
+              "nombre": "Tocopero"
+            }
+          ]
+        },
+        {
+          "id": "VE1123",
+          "nombre": "Unión",
+          "parroquias": [
+            {
+              "id": "VE112301",
+              "nombre": "Santa Cruz de Bucaral"
+            },
+            {
+              "id": "VE112302",
+              "nombre": "El Charal"
+            },
+            {
+              "id": "VE112303",
+              "nombre": "Las Vegas Deltuy"
+            }
+          ]
+        },
+        {
+          "id": "VE1124",
+          "nombre": "Urumaco",
+          "parroquias": [
+            {
+              "id": "VE112401",
+              "nombre": "Urumaco"
+            },
+            {
+              "id": "VE112402",
+              "nombre": "Bruzual"
+            }
+          ]
+        },
+        {
+          "id": "VE1125",
+          "nombre": "Zamora",
+          "parroquias": [
+            {
+              "id": "VE112501",
+              "nombre": "Puerto Cumarebo"
+            },
+            {
+              "id": "VE112502",
+              "nombre": "La Ciénaga"
+            },
+            {
+              "id": "VE112503",
+              "nombre": "La Soledad"
+            },
+            {
+              "id": "VE112504",
+              "nombre": "Pueblo Cumarebo"
+            },
+            {
+              "id": "VE112505",
+              "nombre": "Zazarida"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VE12",
+      "nombre": "Guárico",
+      "municipios": [
+        {
+          "id": "VE1201",
+          "nombre": "Camaguan",
+          "parroquias": [
+            {
+              "id": "VE120101",
+              "nombre": "Camaguan"
+            },
+            {
+              "id": "VE120103",
+              "nombre": "Uverito"
+            },
+            {
+              "id": "VE120102",
+              "nombre": "Puerto Miranda"
+            }
+          ]
+        },
+        {
+          "id": "VE1202",
+          "nombre": "Chaguaramas",
+          "parroquias": [
+            {
+              "id": "VE120201",
+              "nombre": "Chaguaramas"
+            }
+          ]
+        },
+        {
+          "id": "VE1203",
+          "nombre": "El Socorro",
+          "parroquias": [
+            {
+              "id": "VE120301",
+              "nombre": "El Socorro"
+            }
+          ]
+        },
+        {
+          "id": "VE1208",
+          "nombre": "Francisco de Miranda",
+          "parroquias": [
+            {
+              "id": "VE120801",
+              "nombre": "Capital Calabozo"
+            },
+            {
+              "id": "VE120802",
+              "nombre": "El Calvario"
+            },
+            {
+              "id": "VE120803",
+              "nombre": "El Rastro"
+            },
+            {
+              "id": "VE120804",
+              "nombre": "Guardatinajas"
+            }
+          ]
+        },
+        {
+          "id": "VE1211",
+          "nombre": "José Félix Ribas",
+          "parroquias": [
+            {
+              "id": "VE121101",
+              "nombre": "Capital Tucupido"
+            },
+            {
+              "id": "VE121102",
+              "nombre": "San Rafael de Laya"
+            }
+          ]
+        },
+        {
+          "id": "VE1209",
+          "nombre": "José Tadeo Monagas",
+          "parroquias": [
+            {
+              "id": "VE120901",
+              "nombre": "Capital Altagracia de Orituco"
+            },
+            {
+              "id": "VE120902",
+              "nombre": "Lezama"
+            },
+            {
+              "id": "VE120903",
+              "nombre": "Libertad de Orituco"
+            },
+            {
+              "id": "VE120904",
+              "nombre": "Paso Real de Macaira"
+            },
+            {
+              "id": "VE120905",
+              "nombre": "San Francisco de Macaira"
+            },
+            {
+              "id": "VE120906",
+              "nombre": "San Rafael de Orituco"
+            },
+            {
+              "id": "VE120907",
+              "nombre": "Soublette"
+            }
+          ]
+        },
+        {
+          "id": "VE1212",
+          "nombre": "Juan Germán Roscio",
+          "parroquias": [
+            {
+              "id": "VE121201",
+              "nombre": "Capital San Juan de los Morros"
+            },
+            {
+              "id": "VE121202",
+              "nombre": "Cantagallo"
+            },
+            {
+              "id": "VE121203",
+              "nombre": "Parapara"
+            }
+          ]
+        },
+        {
+          "id": "VE1207",
+          "nombre": "Julián Mellado",
+          "parroquias": [
+            {
+              "id": "VE120701",
+              "nombre": "Capital el Sombrero"
+            },
+            {
+              "id": "VE120702",
+              "nombre": "Sosa"
+            }
+          ]
+        },
+        {
+          "id": "VE1206",
+          "nombre": "Las Mercedes",
+          "parroquias": [
+            {
+              "id": "VE120601",
+              "nombre": "Capital las Mercedes"
+            },
+            {
+              "id": "VE120602",
+              "nombre": "Cabruta"
+            },
+            {
+              "id": "VE120603",
+              "nombre": "Santa Rita de Manapire"
+            }
+          ]
+        },
+        {
+          "id": "VE1205",
+          "nombre": "Leonardo Infante",
+          "parroquias": [
+            {
+              "id": "VE120501",
+              "nombre": "Capital Valle de la Pascua"
+            },
+            {
+              "id": "VE120502",
+              "nombre": "Espino"
+            }
+          ]
+        },
+        {
+          "id": "VE1210",
+          "nombre": "Ortiz",
+          "parroquias": [
+            {
+              "id": "VE121001",
+              "nombre": "Capital Ortiz"
+            },
+            {
+              "id": "VE121002",
+              "nombre": "San Francisco de Tiznados"
+            },
+            {
+              "id": "VE121003",
+              "nombre": "San José de Tiznados"
+            },
+            {
+              "id": "VE121004",
+              "nombre": "San Lorenzo de Tiznados"
+            }
+          ]
+        },
+        {
+          "id": "VE1215",
+          "nombre": "Pedro Zaraza",
+          "parroquias": [
+            {
+              "id": "VE121501",
+              "nombre": "Capital Zaraza"
+            },
+            {
+              "id": "VE121502",
+              "nombre": "San José de Unare"
+            }
+          ]
+        },
+        {
+          "id": "VE1204",
+          "nombre": "San Gerónimo de Guayabal",
+          "parroquias": [
+            {
+              "id": "VE120401",
+              "nombre": "Capital San Gerónimo de Guayabal"
+            },
+            {
+              "id": "VE120402",
+              "nombre": "Cazorla"
+            }
+          ]
+        },
+        {
+          "id": "VE1213",
+          "nombre": "San José de Guaribe",
+          "parroquias": [
+            {
+              "id": "VE121301",
+              "nombre": "San José de Guaribe"
+            }
+          ]
+        },
+        {
+          "id": "VE1214",
+          "nombre": "Santa María de Ipire",
+          "parroquias": [
+            {
+              "id": "VE121401",
+              "nombre": "Capital Santa María de Ipire"
+            },
+            {
+              "id": "VE121402",
+              "nombre": "Altamira"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VE24",
+      "nombre": "La Guaira",
+      "municipios": [
+        {
+          "id": "VE2401",
+          "nombre": "Vargas",
+          "parroquias": [
+            {
+              "id": "VE240101",
+              "nombre": "Caraballeda"
+            },
+            {
+              "id": "VE240102",
+              "nombre": "Carayaca"
+            },
+            {
+              "id": "VE240103",
+              "nombre": "Caruao"
+            },
+            {
+              "id": "VE240104",
+              "nombre": "Catia la Mar"
+            },
+            {
+              "id": "VE240105",
+              "nombre": "El Junko"
+            },
+            {
+              "id": "VE240106",
+              "nombre": "La Guaira"
+            },
+            {
+              "id": "VE240107",
+              "nombre": "Macuto"
+            },
+            {
+              "id": "VE240108",
+              "nombre": "Maiquetía"
+            },
+            {
+              "id": "VE240109",
+              "nombre": "Naiguata"
+            },
+            {
+              "id": "VE240110",
+              "nombre": "Urimare"
+            },
+            {
+              "id": "VE240111",
+              "nombre": "Carlos Soublette"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VE13",
+      "nombre": "Lara",
+      "municipios": [
+        {
+          "id": "VE1301",
+          "nombre": "Andrés Eloy Blanco",
+          "parroquias": [
+            {
+              "id": "VE130101",
+              "nombre": "Pio Tamayo"
+            },
+            {
+              "id": "VE130102",
+              "nombre": "Quebrada Honda de Guache"
+            },
+            {
+              "id": "VE130103",
+              "nombre": "Yacambu"
+            }
+          ]
+        },
+        {
+          "id": "VE1302",
+          "nombre": "Crespo",
+          "parroquias": [
+            {
+              "id": "VE130201",
+              "nombre": "Freitez"
+            },
+            {
+              "id": "VE130202",
+              "nombre": "José María Blanco"
+            }
+          ]
+        },
+        {
+          "id": "VE1303",
+          "nombre": "Iribarren",
+          "parroquias": [
+            {
+              "id": "VE130303",
+              "nombre": "El Cují"
+            },
+            {
+              "id": "VE130304",
+              "nombre": "Juan de Villegas"
+            },
+            {
+              "id": "VE130305",
+              "nombre": "Santa Rosa"
+            },
+            {
+              "id": "VE130306",
+              "nombre": "Tamaca"
+            },
+            {
+              "id": "VE130307",
+              "nombre": "Unión"
+            },
+            {
+              "id": "VE130308",
+              "nombre": "Aguedo Felipe Alvarado"
+            },
+            {
+              "id": "VE130309",
+              "nombre": "Buena Vista"
+            },
+            {
+              "id": "VE130310",
+              "nombre": "Juárez"
+            },
+            {
+              "id": "VE130301",
+              "nombre": "Catedral"
+            },
+            {
+              "id": "VE130302",
+              "nombre": "Concepción"
+            }
+          ]
+        },
+        {
+          "id": "VE1304",
+          "nombre": "Jiménez",
+          "parroquias": [
+            {
+              "id": "VE130401",
+              "nombre": "Juan Bautista Rodríguez"
+            },
+            {
+              "id": "VE130402",
+              "nombre": "Cuara"
+            },
+            {
+              "id": "VE130403",
+              "nombre": "Diego de Lozada"
+            },
+            {
+              "id": "VE130404",
+              "nombre": "Paraíso de San José"
+            },
+            {
+              "id": "VE130405",
+              "nombre": "San Miguel"
+            },
+            {
+              "id": "VE130406",
+              "nombre": "Tintorero"
+            },
+            {
+              "id": "VE130407",
+              "nombre": "Cabo José Dorante"
+            },
+            {
+              "id": "VE130408",
+              "nombre": "Coronel Mariano Peraza"
+            }
+          ]
+        },
+        {
+          "id": "VE1305",
+          "nombre": "Moran",
+          "parroquias": [
+            {
+              "id": "VE130501",
+              "nombre": "Bolívar"
+            },
+            {
+              "id": "VE130502",
+              "nombre": "Anzoátegui"
+            },
+            {
+              "id": "VE130503",
+              "nombre": "Guárico"
+            },
+            {
+              "id": "VE130504",
+              "nombre": "Hilario Luna y Luna"
+            },
+            {
+              "id": "VE130505",
+              "nombre": "Humocaro Alto"
+            },
+            {
+              "id": "VE130506",
+              "nombre": "Humocaro Bajo"
+            },
+            {
+              "id": "VE130507",
+              "nombre": "La Candelaria"
+            },
+            {
+              "id": "VE130508",
+              "nombre": "Moran"
+            }
+          ]
+        },
+        {
+          "id": "VE1306",
+          "nombre": "Palavecino",
+          "parroquias": [
+            {
+              "id": "VE130601",
+              "nombre": "Cabudare"
+            },
+            {
+              "id": "VE130602",
+              "nombre": "José Gregorio Bastidas"
+            },
+            {
+              "id": "VE130603",
+              "nombre": "Agua Viva"
+            }
+          ]
+        },
+        {
+          "id": "VE1307",
+          "nombre": "Simón Planas",
+          "parroquias": [
+            {
+              "id": "VE130701",
+              "nombre": "Sarare"
+            },
+            {
+              "id": "VE130702",
+              "nombre": "Buria"
+            },
+            {
+              "id": "VE130703",
+              "nombre": "Gustavo Vegas León"
+            }
+          ]
+        },
+        {
+          "id": "VE1308",
+          "nombre": "Torres",
+          "parroquias": [
+            {
+              "id": "VE130801",
+              "nombre": "Trinidad Samuel"
+            },
+            {
+              "id": "VE130802",
+              "nombre": "Antonio Díaz"
+            },
+            {
+              "id": "VE130803",
+              "nombre": "Reyes Vargas"
+            },
+            {
+              "id": "VE130804",
+              "nombre": "Castañeda"
+            },
+            {
+              "id": "VE130805",
+              "nombre": "Cecilio Zubillaga"
+            },
+            {
+              "id": "VE130806",
+              "nombre": "Chiquinquira"
+            },
+            {
+              "id": "VE130807",
+              "nombre": "El Blanco"
+            },
+            {
+              "id": "VE130808",
+              "nombre": "Espinoza de los Monteros"
+            },
+            {
+              "id": "VE130809",
+              "nombre": "Lara"
+            },
+            {
+              "id": "VE130810",
+              "nombre": "Las Mercedes"
+            },
+            {
+              "id": "VE130811",
+              "nombre": "Manuel Morillo"
+            },
+            {
+              "id": "VE130812",
+              "nombre": "Montaña Verde"
+            },
+            {
+              "id": "VE130813",
+              "nombre": "Montes de Oca"
+            },
+            {
+              "id": "VE130814",
+              "nombre": "Torres"
+            },
+            {
+              "id": "VE130816",
+              "nombre": "Camacaro"
+            },
+            {
+              "id": "VE130817",
+              "nombre": "Altagracia"
+            }
+          ]
+        },
+        {
+          "id": "VE1309",
+          "nombre": "Urdaneta",
+          "parroquias": [
+            {
+              "id": "VE130901",
+              "nombre": "Siquisique"
+            },
+            {
+              "id": "VE130902",
+              "nombre": "Moroturo"
+            },
+            {
+              "id": "VE130903",
+              "nombre": "San Miguel"
+            },
+            {
+              "id": "VE130904",
+              "nombre": "Xaguas"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VE14",
+      "nombre": "Mérida",
+      "municipios": [
+        {
+          "id": "VE1401",
+          "nombre": "Alberto Adriani",
+          "parroquias": [
+            {
+              "id": "VE140103",
+              "nombre": "Presidente Rómulo Gallegos"
+            },
+            {
+              "id": "VE140104",
+              "nombre": "Gabriel Picón González"
+            },
+            {
+              "id": "VE140105",
+              "nombre": "Héctor Amable Mora"
+            },
+            {
+              "id": "VE140107",
+              "nombre": "Pulido Méndez"
+            },
+            {
+              "id": "VE140101",
+              "nombre": "Presidente Betancourt"
+            },
+            {
+              "id": "VE140102",
+              "nombre": "Presidente Páez"
+            },
+            {
+              "id": "VE140106",
+              "nombre": "José Nucete Sardi"
+            }
+          ]
+        },
+        {
+          "id": "VE1402",
+          "nombre": "Andrés Bello",
+          "parroquias": [
+            {
+              "id": "VE140201",
+              "nombre": "Andrés Bello"
+            }
+          ]
+        },
+        {
+          "id": "VE1403",
+          "nombre": "Antonio Pinto Salinas",
+          "parroquias": [
+            {
+              "id": "VE140301",
+              "nombre": "Capital Pinto Salinas"
+            },
+            {
+              "id": "VE140302",
+              "nombre": "Mesa de Bolívar"
+            },
+            {
+              "id": "VE140303",
+              "nombre": "Mesa de las Palmas"
+            }
+          ]
+        },
+        {
+          "id": "VE1404",
+          "nombre": "Aricagua",
+          "parroquias": [
+            {
+              "id": "VE140401",
+              "nombre": "Capital Aricagua"
+            },
+            {
+              "id": "VE140402",
+              "nombre": "San Antonio"
+            }
+          ]
+        },
+        {
+          "id": "VE1405",
+          "nombre": "Arzobispo Chacón",
+          "parroquias": [
+            {
+              "id": "VE140501",
+              "nombre": "Capital Arzobispo Chacón"
+            },
+            {
+              "id": "VE140502",
+              "nombre": "Capuri"
+            },
+            {
+              "id": "VE140503",
+              "nombre": "Chacanta"
+            },
+            {
+              "id": "VE140504",
+              "nombre": "El Molino"
+            },
+            {
+              "id": "VE140505",
+              "nombre": "Guaimaral"
+            },
+            {
+              "id": "VE140506",
+              "nombre": "Mucutuy"
+            },
+            {
+              "id": "VE140507",
+              "nombre": "Mucuchachi"
+            }
+          ]
+        },
+        {
+          "id": "VE1406",
+          "nombre": "Campo Elías",
+          "parroquias": [
+            {
+              "id": "VE140601",
+              "nombre": "Fernández Peña"
+            },
+            {
+              "id": "VE140602",
+              "nombre": "Matriz"
+            },
+            {
+              "id": "VE140603",
+              "nombre": "Montalbán"
+            },
+            {
+              "id": "VE140604",
+              "nombre": "Acequias"
+            },
+            {
+              "id": "VE140605",
+              "nombre": "Jaji"
+            },
+            {
+              "id": "VE140606",
+              "nombre": "La Mesa"
+            },
+            {
+              "id": "VE140607",
+              "nombre": "San José del Sur"
+            }
+          ]
+        },
+        {
+          "id": "VE1407",
+          "nombre": "Caracciolo Parra Olmedo",
+          "parroquias": [
+            {
+              "id": "VE140701",
+              "nombre": "Capital Caracciolo Parra Olmedo"
+            },
+            {
+              "id": "VE140702",
+              "nombre": "Florencio Ramírez"
+            }
+          ]
+        },
+        {
+          "id": "VE1408",
+          "nombre": "Cardenal Quintero",
+          "parroquias": [
+            {
+              "id": "VE140801",
+              "nombre": "Capital Cardenal Quintero"
+            },
+            {
+              "id": "VE140802",
+              "nombre": "Las Piedras"
+            }
+          ]
+        },
+        {
+          "id": "VE1409",
+          "nombre": "Guaraque",
+          "parroquias": [
+            {
+              "id": "VE140901",
+              "nombre": "Capital Guaraque"
+            },
+            {
+              "id": "VE140902",
+              "nombre": "Mesa de Quintero"
+            },
+            {
+              "id": "VE140903",
+              "nombre": "Rio Negro"
+            }
+          ]
+        },
+        {
+          "id": "VE1410",
+          "nombre": "Julio Cesar Sala",
+          "parroquias": [
+            {
+              "id": "VE141002",
+              "nombre": "Palmira"
+            }
+          ]
+        },
+        {
+          "id": "VE1411",
+          "nombre": "Justo Briceño",
+          "parroquias": [
+            {
+              "id": "VE141101",
+              "nombre": "Capital Justo Briceño"
+            },
+            {
+              "id": "VE141102",
+              "nombre": "San Cristóbal de Torondoy"
+            }
+          ]
+        },
+        {
+          "id": "VE1412",
+          "nombre": "Libertador",
+          "parroquias": [
+            {
+              "id": "VE141201",
+              "nombre": "Antonio Spinetti Dini"
+            },
+            {
+              "id": "VE141202",
+              "nombre": "Arias"
+            },
+            {
+              "id": "VE141203",
+              "nombre": "Caracciolo Parra Perez"
+            },
+            {
+              "id": "VE141204",
+              "nombre": "Domingo Peña"
+            },
+            {
+              "id": "VE141205",
+              "nombre": "El Llano"
+            },
+            {
+              "id": "VE141206",
+              "nombre": "Gonzalo Picón Febres"
+            },
+            {
+              "id": "VE141207",
+              "nombre": "Jacinto Plaza"
+            },
+            {
+              "id": "VE141208",
+              "nombre": "Juan Rodríguez Suarez"
+            },
+            {
+              "id": "VE141209",
+              "nombre": "Lasso de la Vega"
+            },
+            {
+              "id": "VE141210",
+              "nombre": "Mariano Picón Salas"
+            },
+            {
+              "id": "VE141211",
+              "nombre": "Milla"
+            },
+            {
+              "id": "VE141212",
+              "nombre": "Osuna Rodríguez"
+            },
+            {
+              "id": "VE141213",
+              "nombre": "Sagrario"
+            },
+            {
+              "id": "VE141214",
+              "nombre": "El Morro"
+            },
+            {
+              "id": "VE141215",
+              "nombre": "Los Nevados"
+            }
+          ]
+        },
+        {
+          "id": "VE1413",
+          "nombre": "Miranda",
+          "parroquias": [
+            {
+              "id": "VE141301",
+              "nombre": "Capital Miranda"
+            },
+            {
+              "id": "VE141302",
+              "nombre": "Andrés Eloy Blanco"
+            },
+            {
+              "id": "VE141303",
+              "nombre": "La Venta"
+            },
+            {
+              "id": "VE141304",
+              "nombre": "Piñango"
+            }
+          ]
+        },
+        {
+          "id": "VE1414",
+          "nombre": "Obispo Ramos de Lora",
+          "parroquias": [
+            {
+              "id": "VE141401",
+              "nombre": "Capital Obispo Ramos de Lora"
+            },
+            {
+              "id": "VE141402",
+              "nombre": "Eloy Paredes"
+            },
+            {
+              "id": "VE141403",
+              "nombre": "San Rafael de Alcázar"
+            }
+          ]
+        },
+        {
+          "id": "VE1415",
+          "nombre": "Padre Noguera",
+          "parroquias": [
+            {
+              "id": "VE141501",
+              "nombre": "Padre Noguera"
+            }
+          ]
+        },
+        {
+          "id": "VE1416",
+          "nombre": "Pueblo Llano",
+          "parroquias": [
+            {
+              "id": "VE141601",
+              "nombre": "Pueblo Llano"
+            }
+          ]
+        },
+        {
+          "id": "VE1417",
+          "nombre": "Rangel",
+          "parroquias": [
+            {
+              "id": "VE141701",
+              "nombre": "Capital Rangel"
+            },
+            {
+              "id": "VE141702",
+              "nombre": "Cacute"
+            },
+            {
+              "id": "VE141703",
+              "nombre": "La Toma"
+            },
+            {
+              "id": "VE141704",
+              "nombre": "Mucuruba"
+            },
+            {
+              "id": "VE141705",
+              "nombre": "San Rafael"
+            }
+          ]
+        },
+        {
+          "id": "VE1418",
+          "nombre": "Rivas Dávila",
+          "parroquias": [
+            {
+              "id": "VE141801",
+              "nombre": "Capital Rivas Dávila"
+            },
+            {
+              "id": "VE141802",
+              "nombre": "Gerónimo Maldonado"
+            }
+          ]
+        },
+        {
+          "id": "VE1419",
+          "nombre": "Santos Marquina",
+          "parroquias": [
+            {
+              "id": "VE141901",
+              "nombre": "Santos Marquina"
+            }
+          ]
+        },
+        {
+          "id": "VE1420",
+          "nombre": "Sucre",
+          "parroquias": [
+            {
+              "id": "VE142001",
+              "nombre": "Capital Sucre"
+            },
+            {
+              "id": "VE142002",
+              "nombre": "Chiguara"
+            },
+            {
+              "id": "VE142003",
+              "nombre": "Estanquez"
+            },
+            {
+              "id": "VE142004",
+              "nombre": "La Trampa"
+            },
+            {
+              "id": "VE142005",
+              "nombre": "Pueblo Nuevo del Sur"
+            },
+            {
+              "id": "VE142006",
+              "nombre": "San Juan"
+            }
+          ]
+        },
+        {
+          "id": "VE1421",
+          "nombre": "Tovar",
+          "parroquias": [
+            {
+              "id": "VE142101",
+              "nombre": "El Amparo"
+            },
+            {
+              "id": "VE142102",
+              "nombre": "El Llano"
+            },
+            {
+              "id": "VE142103",
+              "nombre": "San Francisco"
+            },
+            {
+              "id": "VE142104",
+              "nombre": "Tovar"
+            }
+          ]
+        },
+        {
+          "id": "VE1422",
+          "nombre": "Tulio Febres Cordero",
+          "parroquias": [
+            {
+              "id": "VE142202",
+              "nombre": "Independencia"
+            },
+            {
+              "id": "VE142203",
+              "nombre": "María de la Concepción Palacios Blanco"
+            },
+            {
+              "id": "VE142204",
+              "nombre": "Santa Apolonia"
+            },
+            {
+              "id": "VE142201",
+              "nombre": "Capital Tulio Febres Cordero"
+            }
+          ]
+        },
+        {
+          "id": "VE1423",
+          "nombre": "Zea",
+          "parroquias": [
+            {
+              "id": "VE142301",
+              "nombre": "Capital Zea"
+            },
+            {
+              "id": "VE142302",
+              "nombre": "Caño el Tigre"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VE15",
+      "nombre": "Miranda",
+      "municipios": [
+        {
+          "id": "VE1501",
+          "nombre": "Acevedo",
+          "parroquias": [
+            {
+              "id": "VE150101",
+              "nombre": "Caucagua"
+            },
+            {
+              "id": "VE150102",
+              "nombre": "Araguita"
+            },
+            {
+              "id": "VE150103",
+              "nombre": "Arévalo González"
+            },
+            {
+              "id": "VE150104",
+              "nombre": "Capaya"
+            },
+            {
+              "id": "VE150105",
+              "nombre": "El Café"
+            },
+            {
+              "id": "VE150106",
+              "nombre": "Marizapa"
+            },
+            {
+              "id": "VE150107",
+              "nombre": "Panaquire"
+            },
+            {
+              "id": "VE150108",
+              "nombre": "Ribas"
+            }
+          ]
+        },
+        {
+          "id": "VE1502",
+          "nombre": "Andrés Bello",
+          "parroquias": [
+            {
+              "id": "VE150201",
+              "nombre": "San José de Barlovento"
+            },
+            {
+              "id": "VE150202",
+              "nombre": "Cumbo"
+            }
+          ]
+        },
+        {
+          "id": "VE1503",
+          "nombre": "Baruta",
+          "parroquias": [
+            {
+              "id": "VE150301",
+              "nombre": "Nuestra Señora del Rosario de Baruta"
+            },
+            {
+              "id": "VE150302",
+              "nombre": "El Cafetal"
+            },
+            {
+              "id": "VE150303",
+              "nombre": "Las Minas de Baruta"
+            }
+          ]
+        },
+        {
+          "id": "VE1510",
+          "nombre": "Bolivariano Guaicaipuro",
+          "parroquias": [
+            {
+              "id": "VE151001",
+              "nombre": "Los Teques"
+            },
+            {
+              "id": "VE151002",
+              "nombre": "Altagracia de la Montaña"
+            },
+            {
+              "id": "VE151003",
+              "nombre": "Cecilio Acosta"
+            },
+            {
+              "id": "VE151004",
+              "nombre": "El Jarillo"
+            },
+            {
+              "id": "VE151005",
+              "nombre": "Paracotos"
+            },
+            {
+              "id": "VE151006",
+              "nombre": "San Pedro"
+            },
+            {
+              "id": "VE151007",
+              "nombre": "Tacata"
+            }
+          ]
+        },
+        {
+          "id": "VE1504",
+          "nombre": "Brión",
+          "parroquias": [
+            {
+              "id": "VE150401",
+              "nombre": "Higuerote"
+            },
+            {
+              "id": "VE150402",
+              "nombre": "Curiepe"
+            },
+            {
+              "id": "VE150403",
+              "nombre": "Tacarigua"
+            }
+          ]
+        },
+        {
+          "id": "VE1505",
+          "nombre": "Buroz",
+          "parroquias": [
+            {
+              "id": "VE150501",
+              "nombre": "Mamporal"
+            }
+          ]
+        },
+        {
+          "id": "VE1506",
+          "nombre": "Carrizal",
+          "parroquias": [
+            {
+              "id": "VE150601",
+              "nombre": "Carrizal"
+            }
+          ]
+        },
+        {
+          "id": "VE1507",
+          "nombre": "Chacao",
+          "parroquias": [
+            {
+              "id": "VE150701",
+              "nombre": "Chacao"
+            }
+          ]
+        },
+        {
+          "id": "VE1508",
+          "nombre": "Cristóbal Rojas",
+          "parroquias": [
+            {
+              "id": "VE150801",
+              "nombre": "Charallave"
+            },
+            {
+              "id": "VE150802",
+              "nombre": "Las Brisas"
+            }
+          ]
+        },
+        {
+          "id": "VE1509",
+          "nombre": "El Hatillo",
+          "parroquias": [
+            {
+              "id": "VE150901",
+              "nombre": "El Hatillo"
+            }
+          ]
+        },
+        {
+          "id": "VE1511",
+          "nombre": "Independencia",
+          "parroquias": [
+            {
+              "id": "VE151101",
+              "nombre": "Santa Teresa del Tuy"
+            },
+            {
+              "id": "VE151102",
+              "nombre": "El Cartanal"
+            }
+          ]
+        },
+        {
+          "id": "VE1512",
+          "nombre": "Lander",
+          "parroquias": [
+            {
+              "id": "VE151201",
+              "nombre": "Ocumare del Tuy"
+            },
+            {
+              "id": "VE151202",
+              "nombre": "La Democracia"
+            },
+            {
+              "id": "VE151203",
+              "nombre": "Santa Barbará"
+            }
+          ]
+        },
+        {
+          "id": "VE1513",
+          "nombre": "Los Salías",
+          "parroquias": [
+            {
+              "id": "VE151301",
+              "nombre": "San Antonio de los Altos"
+            }
+          ]
+        },
+        {
+          "id": "VE1514",
+          "nombre": "Páez",
+          "parroquias": [
+            {
+              "id": "VE151401",
+              "nombre": "Rio Chico"
+            },
+            {
+              "id": "VE151402",
+              "nombre": "El Guapo"
+            },
+            {
+              "id": "VE151403",
+              "nombre": "Tacarigua de la Laguna"
+            },
+            {
+              "id": "VE151404",
+              "nombre": "Páparo"
+            },
+            {
+              "id": "VE151405",
+              "nombre": "San Fernando del Guapo"
+            }
+          ]
+        },
+        {
+          "id": "VE1515",
+          "nombre": "Paz Castillo",
+          "parroquias": [
+            {
+              "id": "VE151501",
+              "nombre": "Santa Lucia"
+            }
+          ]
+        },
+        {
+          "id": "VE1516",
+          "nombre": "Pedro Gual",
+          "parroquias": [
+            {
+              "id": "VE151601",
+              "nombre": "Cupira"
+            },
+            {
+              "id": "VE151602",
+              "nombre": "Machurucuto"
+            }
+          ]
+        },
+        {
+          "id": "VE1517",
+          "nombre": "Plaza",
+          "parroquias": [
+            {
+              "id": "VE151701",
+              "nombre": "Guarenas"
+            }
+          ]
+        },
+        {
+          "id": "VE1518",
+          "nombre": "Simón Bolívar",
+          "parroquias": [
+            {
+              "id": "VE151801",
+              "nombre": "San Francisco de Yare"
+            },
+            {
+              "id": "VE151802",
+              "nombre": "San Antonio de Yare"
+            }
+          ]
+        },
+        {
+          "id": "VE1519",
+          "nombre": "Sucre",
+          "parroquias": [
+            {
+              "id": "VE151901",
+              "nombre": "Petare"
+            },
+            {
+              "id": "VE151902",
+              "nombre": "Caucaguita"
+            },
+            {
+              "id": "VE151903",
+              "nombre": "Filas de Mariches"
+            },
+            {
+              "id": "VE151904",
+              "nombre": "La Dolorita"
+            },
+            {
+              "id": "VE151905",
+              "nombre": "Leoncio Martínez"
+            }
+          ]
+        },
+        {
+          "id": "VE1520",
+          "nombre": "Urdaneta",
+          "parroquias": [
+            {
+              "id": "VE152001",
+              "nombre": "Cua"
+            },
+            {
+              "id": "VE152002",
+              "nombre": "Nueva Cua"
+            }
+          ]
+        },
+        {
+          "id": "VE1521",
+          "nombre": "Zamora",
+          "parroquias": [
+            {
+              "id": "VE152101",
+              "nombre": "Guatire"
+            },
+            {
+              "id": "VE152102",
+              "nombre": "Bolívar"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VE16",
+      "nombre": "Monagas",
+      "municipios": [
+        {
+          "id": "VE1601",
+          "nombre": "Acosta",
+          "parroquias": [
+            {
+              "id": "VE160101",
+              "nombre": "Capital Acosta"
+            },
+            {
+              "id": "VE160102",
+              "nombre": "San Francisco"
+            }
+          ]
+        },
+        {
+          "id": "VE1602",
+          "nombre": "Aguasay",
+          "parroquias": [
+            {
+              "id": "VE160201",
+              "nombre": "Aguasay"
+            }
+          ]
+        },
+        {
+          "id": "VE1603",
+          "nombre": "Bolívar",
+          "parroquias": [
+            {
+              "id": "VE160301",
+              "nombre": "Bolívar"
+            }
+          ]
+        },
+        {
+          "id": "VE1604",
+          "nombre": "Caripe",
+          "parroquias": [
+            {
+              "id": "VE160406",
+              "nombre": "Teresen"
+            },
+            {
+              "id": "VE160401",
+              "nombre": "Capital Caripe"
+            },
+            {
+              "id": "VE160402",
+              "nombre": "El Guácharo"
+            },
+            {
+              "id": "VE160403",
+              "nombre": "La Guanota"
+            },
+            {
+              "id": "VE160404",
+              "nombre": "Sabana de Piedra"
+            },
+            {
+              "id": "VE160405",
+              "nombre": "San Agustín"
+            }
+          ]
+        },
+        {
+          "id": "VE1605",
+          "nombre": "Cedeño",
+          "parroquias": [
+            {
+              "id": "VE160501",
+              "nombre": "Capital Cedeño"
+            },
+            {
+              "id": "VE160502",
+              "nombre": "Areo"
+            },
+            {
+              "id": "VE160503",
+              "nombre": "San Félix"
+            },
+            {
+              "id": "VE160504",
+              "nombre": "Viento Fresco"
+            }
+          ]
+        },
+        {
+          "id": "VE1606",
+          "nombre": "Ezequiel Zamora",
+          "parroquias": [
+            {
+              "id": "VE160601",
+              "nombre": "Capital Ezequiel Zamora"
+            },
+            {
+              "id": "VE160602",
+              "nombre": "El Tejero"
+            }
+          ]
+        },
+        {
+          "id": "VE1607",
+          "nombre": "Libertador",
+          "parroquias": [
+            {
+              "id": "VE160701",
+              "nombre": "Capital Libertador"
+            },
+            {
+              "id": "VE160702",
+              "nombre": "Chaguaramas"
+            },
+            {
+              "id": "VE160703",
+              "nombre": "Las Alhuacas"
+            },
+            {
+              "id": "VE160704",
+              "nombre": "Tabasca"
+            }
+          ]
+        },
+        {
+          "id": "VE1608",
+          "nombre": "Maturín",
+          "parroquias": [
+            {
+              "id": "VE160801",
+              "nombre": "Capital Maturín"
+            },
+            {
+              "id": "VE160802",
+              "nombre": "Alto de los Godos"
+            },
+            {
+              "id": "VE160803",
+              "nombre": "Boquerón"
+            },
+            {
+              "id": "VE160804",
+              "nombre": "Las Cocuizas"
+            },
+            {
+              "id": "VE160805",
+              "nombre": "San Simón"
+            },
+            {
+              "id": "VE160806",
+              "nombre": "Santa Cruz"
+            },
+            {
+              "id": "VE160807",
+              "nombre": "El Corozo"
+            },
+            {
+              "id": "VE160808",
+              "nombre": "El Furrial"
+            },
+            {
+              "id": "VE160809",
+              "nombre": "Jusepín"
+            },
+            {
+              "id": "VE160810",
+              "nombre": "La Pica"
+            },
+            {
+              "id": "VE160811",
+              "nombre": "San Vicente"
+            }
+          ]
+        },
+        {
+          "id": "VE1609",
+          "nombre": "Piar",
+          "parroquias": [
+            {
+              "id": "VE160901",
+              "nombre": "Capital Piar"
+            },
+            {
+              "id": "VE160902",
+              "nombre": "Aparicio"
+            },
+            {
+              "id": "VE160903",
+              "nombre": "Chaguaramal"
+            },
+            {
+              "id": "VE160904",
+              "nombre": "El Pinto"
+            },
+            {
+              "id": "VE160905",
+              "nombre": "Guanaguana"
+            },
+            {
+              "id": "VE160906",
+              "nombre": "La Toscana"
+            },
+            {
+              "id": "VE160907",
+              "nombre": "Taguaya"
+            }
+          ]
+        },
+        {
+          "id": "VE1610",
+          "nombre": "Punceres",
+          "parroquias": [
+            {
+              "id": "VE161001",
+              "nombre": "Capital Punceres"
+            },
+            {
+              "id": "VE161002",
+              "nombre": "Cachipo"
+            }
+          ]
+        },
+        {
+          "id": "VE1611",
+          "nombre": "Santa Babara",
+          "parroquias": [
+            {
+              "id": "VE161101",
+              "nombre": "Santa Barbará"
+            }
+          ]
+        },
+        {
+          "id": "VE1612",
+          "nombre": "Sotillo",
+          "parroquias": [
+            {
+              "id": "VE161201",
+              "nombre": "Capital Sotillo"
+            },
+            {
+              "id": "VE161202",
+              "nombre": "Los Barrancos de Fajardo"
+            }
+          ]
+        },
+        {
+          "id": "VE1613",
+          "nombre": "Uracoa",
+          "parroquias": [
+            {
+              "id": "VE161301",
+              "nombre": "Uracoa"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VE17",
+      "nombre": "Nueva Esparta",
+      "municipios": [
+        {
+          "id": "VE1701",
+          "nombre": "Antolín del Campo",
+          "parroquias": [
+            {
+              "id": "VE170101",
+              "nombre": "Capital Antolín del Campo"
+            }
+          ]
+        },
+        {
+          "id": "VE1702",
+          "nombre": "Arismendi",
+          "parroquias": [
+            {
+              "id": "VE170201",
+              "nombre": "Capital Arismendi"
+            }
+          ]
+        },
+        {
+          "id": "VE1703",
+          "nombre": "Díaz",
+          "parroquias": [
+            {
+              "id": "VE170301",
+              "nombre": "Capital Díaz"
+            },
+            {
+              "id": "VE170302",
+              "nombre": "Zabala"
+            }
+          ]
+        },
+        {
+          "id": "VE1704",
+          "nombre": "García",
+          "parroquias": [
+            {
+              "id": "VE170401",
+              "nombre": "Capital García"
+            },
+            {
+              "id": "VE170402",
+              "nombre": "Francisco Fajardo"
+            }
+          ]
+        },
+        {
+          "id": "VE1705",
+          "nombre": "Gómez",
+          "parroquias": [
+            {
+              "id": "VE170501",
+              "nombre": "Capital Gómez"
+            },
+            {
+              "id": "VE170502",
+              "nombre": "Bolívar"
+            },
+            {
+              "id": "VE170503",
+              "nombre": "Guevara"
+            },
+            {
+              "id": "VE170504",
+              "nombre": "Matasiete"
+            },
+            {
+              "id": "VE170505",
+              "nombre": "Sucre"
+            }
+          ]
+        },
+        {
+          "id": "VE1709",
+          "nombre": "Macanao",
+          "parroquias": [
+            {
+              "id": "VE170901",
+              "nombre": "Capital Península de Macanao"
+            },
+            {
+              "id": "VE170902",
+              "nombre": "San Francisco"
+            }
+          ]
+        },
+        {
+          "id": "VE1706",
+          "nombre": "Maneiro",
+          "parroquias": [
+            {
+              "id": "VE170601",
+              "nombre": "Capital Maneiro"
+            },
+            {
+              "id": "VE170602",
+              "nombre": "Aguirre"
+            }
+          ]
+        },
+        {
+          "id": "VE1707",
+          "nombre": "Marcano",
+          "parroquias": [
+            {
+              "id": "VE170701",
+              "nombre": "Capital Marcano"
+            },
+            {
+              "id": "VE170702",
+              "nombre": "Adrian"
+            }
+          ]
+        },
+        {
+          "id": "VE1708",
+          "nombre": "Mariño",
+          "parroquias": [
+            {
+              "id": "VE170801",
+              "nombre": "Capital Mariño"
+            }
+          ]
+        },
+        {
+          "id": "VE1710",
+          "nombre": "Tubores",
+          "parroquias": [
+            {
+              "id": "VE171002",
+              "nombre": "Los Barales"
+            },
+            {
+              "id": "VE171001",
+              "nombre": "Capital Tubores"
+            }
+          ]
+        },
+        {
+          "id": "VE1711",
+          "nombre": "Villalba",
+          "parroquias": [
+            {
+              "id": "VE171102",
+              "nombre": "Vicente Fuentes"
+            },
+            {
+              "id": "VE171101",
+              "nombre": "Capital Villalba"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VE18",
+      "nombre": "Portuguesa",
+      "municipios": [
+        {
+          "id": "VE1801",
+          "nombre": "Agua Blanca",
+          "parroquias": [
+            {
+              "id": "VE180101",
+              "nombre": "Capital Agua Blanca"
+            }
+          ]
+        },
+        {
+          "id": "VE1802",
+          "nombre": "Araure",
+          "parroquias": [
+            {
+              "id": "VE180201",
+              "nombre": "Capital Araure"
+            },
+            {
+              "id": "VE180202",
+              "nombre": "Rio Acarigua"
+            }
+          ]
+        },
+        {
+          "id": "VE1803",
+          "nombre": "Esteller",
+          "parroquias": [
+            {
+              "id": "VE180301",
+              "nombre": "Capital Esteller"
+            },
+            {
+              "id": "VE180302",
+              "nombre": "Uveral"
+            }
+          ]
+        },
+        {
+          "id": "VE1804",
+          "nombre": "Guanare",
+          "parroquias": [
+            {
+              "id": "VE180401",
+              "nombre": "Capital Guanare"
+            },
+            {
+              "id": "VE180402",
+              "nombre": "Córdoba"
+            },
+            {
+              "id": "VE180403",
+              "nombre": "San José de la Montaña"
+            },
+            {
+              "id": "VE180404",
+              "nombre": "San Juan de Guanaguanare"
+            },
+            {
+              "id": "VE180405",
+              "nombre": "Virgen de la Coromoto"
+            }
+          ]
+        },
+        {
+          "id": "VE1805",
+          "nombre": "Guanarito",
+          "parroquias": [
+            {
+              "id": "VE180501",
+              "nombre": "Capital Guanarito"
+            },
+            {
+              "id": "VE180502",
+              "nombre": "Trinidad de la Capilla"
+            },
+            {
+              "id": "VE180503",
+              "nombre": "Divina Pastora"
+            }
+          ]
+        },
+        {
+          "id": "VE1806",
+          "nombre": "Monseñor José Vicente de Und",
+          "parroquias": [
+            {
+              "id": "VE180601",
+              "nombre": "Capital Monseñor José Vicente de Unda"
+            },
+            {
+              "id": "VE180602",
+              "nombre": "Peña Blanca"
+            }
+          ]
+        },
+        {
+          "id": "VE1807",
+          "nombre": "Ospino",
+          "parroquias": [
+            {
+              "id": "VE180701",
+              "nombre": "Capital Ospino"
+            },
+            {
+              "id": "VE180702",
+              "nombre": "Aparición"
+            },
+            {
+              "id": "VE180703",
+              "nombre": "La Estación"
+            }
+          ]
+        },
+        {
+          "id": "VE1808",
+          "nombre": "Páez",
+          "parroquias": [
+            {
+              "id": "VE180801",
+              "nombre": "Capital Páez"
+            },
+            {
+              "id": "VE180802",
+              "nombre": "Payara"
+            },
+            {
+              "id": "VE180803",
+              "nombre": "Pimpinela"
+            },
+            {
+              "id": "VE180804",
+              "nombre": "Ramón Peraza"
+            }
+          ]
+        },
+        {
+          "id": "VE1809",
+          "nombre": "Papelón",
+          "parroquias": [
+            {
+              "id": "VE180901",
+              "nombre": "Capital Papelón"
+            },
+            {
+              "id": "VE180902",
+              "nombre": "Caño Delgadito"
+            }
+          ]
+        },
+        {
+          "id": "VE1810",
+          "nombre": "San Genaro de Boconoito",
+          "parroquias": [
+            {
+              "id": "VE181001",
+              "nombre": "Capital San Genaro de Boconoito"
+            },
+            {
+              "id": "VE181002",
+              "nombre": "Antolín Tovar Aquino"
+            }
+          ]
+        },
+        {
+          "id": "VE1811",
+          "nombre": "San Rafael de Onoto",
+          "parroquias": [
+            {
+              "id": "VE181101",
+              "nombre": "Capital San Rafael de Onoto"
+            },
+            {
+              "id": "VE181102",
+              "nombre": "Santa Fe"
+            },
+            {
+              "id": "VE181103",
+              "nombre": "Thermo Morles"
+            }
+          ]
+        },
+        {
+          "id": "VE1812",
+          "nombre": "Santa Rosalía",
+          "parroquias": [
+            {
+              "id": "VE181201",
+              "nombre": "Capital Santa Rosalía"
+            },
+            {
+              "id": "VE181202",
+              "nombre": "Florida"
+            }
+          ]
+        },
+        {
+          "id": "VE1813",
+          "nombre": "Sucre",
+          "parroquias": [
+            {
+              "id": "VE181301",
+              "nombre": "Capital Sucre"
+            },
+            {
+              "id": "VE181302",
+              "nombre": "Concepción"
+            },
+            {
+              "id": "VE181303",
+              "nombre": "San Rafael de Palo Alzado"
+            },
+            {
+              "id": "VE181304",
+              "nombre": "Uvencio Antonio Velásquez"
+            },
+            {
+              "id": "VE181305",
+              "nombre": "San José de Saguaz"
+            },
+            {
+              "id": "VE181306",
+              "nombre": "Villa Rosa"
+            }
+          ]
+        },
+        {
+          "id": "VE1814",
+          "nombre": "Turen",
+          "parroquias": [
+            {
+              "id": "VE181401",
+              "nombre": "Capital Turén"
+            },
+            {
+              "id": "VE181402",
+              "nombre": "Canelones"
+            },
+            {
+              "id": "VE181403",
+              "nombre": "Santa Cruz"
+            },
+            {
+              "id": "VE181404",
+              "nombre": "San Isidro Labrador"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VE19",
+      "nombre": "Sucre",
+      "municipios": [
+        {
+          "id": "VE1901",
+          "nombre": "Andrés Eloy Blanco",
+          "parroquias": [
+            {
+              "id": "VE190101",
+              "nombre": "Mariño"
+            },
+            {
+              "id": "VE190102",
+              "nombre": "Rómulo Gallegos"
+            }
+          ]
+        },
+        {
+          "id": "VE1902",
+          "nombre": "Andrés Mata",
+          "parroquias": [
+            {
+              "id": "VE190201",
+              "nombre": "San José de Aerocuar"
+            },
+            {
+              "id": "VE190202",
+              "nombre": "Tavera Acosta"
+            }
+          ]
+        },
+        {
+          "id": "VE1903",
+          "nombre": "Arismendi",
+          "parroquias": [
+            {
+              "id": "VE190301",
+              "nombre": "Rio Caribe"
+            },
+            {
+              "id": "VE190302",
+              "nombre": "Antonio José de Sucre"
+            },
+            {
+              "id": "VE190304",
+              "nombre": "Puerto Santo"
+            },
+            {
+              "id": "VE190305",
+              "nombre": "San Juan de las Galdonas"
+            },
+            {
+              "id": "VE190303",
+              "nombre": "El Morro de Puerto Santo"
+            }
+          ]
+        },
+        {
+          "id": "VE1904",
+          "nombre": "Benítez",
+          "parroquias": [
+            {
+              "id": "VE190401",
+              "nombre": "El Pilar"
+            },
+            {
+              "id": "VE190402",
+              "nombre": "El Rincón"
+            },
+            {
+              "id": "VE190403",
+              "nombre": "General Francisco Antonio Vásquez"
+            },
+            {
+              "id": "VE190404",
+              "nombre": "Guaraunos"
+            },
+            {
+              "id": "VE190405",
+              "nombre": "Tunapuicito"
+            },
+            {
+              "id": "VE190406",
+              "nombre": "Unión"
+            }
+          ]
+        },
+        {
+          "id": "VE1905",
+          "nombre": "Bermúdez",
+          "parroquias": [
+            {
+              "id": "VE190501",
+              "nombre": "Bolívar"
+            },
+            {
+              "id": "VE190502",
+              "nombre": "Macarapana"
+            },
+            {
+              "id": "VE190503",
+              "nombre": "Santa Catalina"
+            },
+            {
+              "id": "VE190504",
+              "nombre": "Santa Rosa"
+            },
+            {
+              "id": "VE190505",
+              "nombre": "Santa Teresa"
+            }
+          ]
+        },
+        {
+          "id": "VE1906",
+          "nombre": "Bolívar",
+          "parroquias": [
+            {
+              "id": "VE190601",
+              "nombre": "Capital Bolívar"
+            }
+          ]
+        },
+        {
+          "id": "VE1907",
+          "nombre": "Cajigal",
+          "parroquias": [
+            {
+              "id": "VE190701",
+              "nombre": "Yaguaraparo"
+            },
+            {
+              "id": "VE190702",
+              "nombre": "El Paujil"
+            },
+            {
+              "id": "VE190703",
+              "nombre": "Libertad"
+            }
+          ]
+        },
+        {
+          "id": "VE1908",
+          "nombre": "Cruz Salmerón Acosta",
+          "parroquias": [
+            {
+              "id": "VE190801",
+              "nombre": "Araya"
+            },
+            {
+              "id": "VE190803",
+              "nombre": "Manicuare"
+            },
+            {
+              "id": "VE190802",
+              "nombre": "Chacopata"
+            }
+          ]
+        },
+        {
+          "id": "VE1909",
+          "nombre": "Libertador",
+          "parroquias": [
+            {
+              "id": "VE190901",
+              "nombre": "Tunapuy"
+            },
+            {
+              "id": "VE190902",
+              "nombre": "Campo Elías"
+            }
+          ]
+        },
+        {
+          "id": "VE1910",
+          "nombre": "Mariño",
+          "parroquias": [
+            {
+              "id": "VE191001",
+              "nombre": "Irapa"
+            },
+            {
+              "id": "VE191002",
+              "nombre": "Campo Claro"
+            },
+            {
+              "id": "VE191003",
+              "nombre": "Marabal"
+            },
+            {
+              "id": "VE191004",
+              "nombre": "San Antonio de Irapa"
+            },
+            {
+              "id": "VE191005",
+              "nombre": "Soro"
+            }
+          ]
+        },
+        {
+          "id": "VE1911",
+          "nombre": "Mejía",
+          "parroquias": [
+            {
+              "id": "VE191101",
+              "nombre": "Capital Mejía"
+            }
+          ]
+        },
+        {
+          "id": "VE1912",
+          "nombre": "Montes",
+          "parroquias": [
+            {
+              "id": "VE191206",
+              "nombre": "San Lorenzo"
+            },
+            {
+              "id": "VE191201",
+              "nombre": "Cumanacoa"
+            },
+            {
+              "id": "VE191202",
+              "nombre": "Arenas"
+            },
+            {
+              "id": "VE191203",
+              "nombre": "Aricagua"
+            },
+            {
+              "id": "VE191204",
+              "nombre": "Cocollar"
+            },
+            {
+              "id": "VE191205",
+              "nombre": "San Fernando"
+            }
+          ]
+        },
+        {
+          "id": "VE1913",
+          "nombre": "Ribero",
+          "parroquias": [
+            {
+              "id": "VE191301",
+              "nombre": "Cariaco"
+            },
+            {
+              "id": "VE191302",
+              "nombre": "Catuaro"
+            },
+            {
+              "id": "VE191303",
+              "nombre": "Rendón"
+            },
+            {
+              "id": "VE191304",
+              "nombre": "Santa Cruz"
+            },
+            {
+              "id": "VE191305",
+              "nombre": "Santa María"
+            }
+          ]
+        },
+        {
+          "id": "VE1914",
+          "nombre": "Sucre",
+          "parroquias": [
+            {
+              "id": "VE191401",
+              "nombre": "Altagracia"
+            },
+            {
+              "id": "VE191403",
+              "nombre": "Santa Inés"
+            },
+            {
+              "id": "VE191404",
+              "nombre": "Valentín Valiente"
+            },
+            {
+              "id": "VE191405",
+              "nombre": "San Juan"
+            },
+            {
+              "id": "VE191406",
+              "nombre": "Raúl Leoni los Puertos de Santa Fé"
+            },
+            {
+              "id": "VE191407",
+              "nombre": "Gran Mariscal los Altos de Sucre"
+            },
+            {
+              "id": "VE191402",
+              "nombre": "Ayacucho"
+            }
+          ]
+        },
+        {
+          "id": "VE1915",
+          "nombre": "Valdez",
+          "parroquias": [
+            {
+              "id": "VE191501",
+              "nombre": "Guiria"
+            },
+            {
+              "id": "VE191502",
+              "nombre": "Bideau"
+            },
+            {
+              "id": "VE191503",
+              "nombre": "Cristóbal Colon"
+            },
+            {
+              "id": "VE191504",
+              "nombre": "Punta de Piedras"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VE20",
+      "nombre": "Táchira",
+      "municipios": [
+        {
+          "id": "VE2001",
+          "nombre": "Andrés Bello",
+          "parroquias": [
+            {
+              "id": "VE200101",
+              "nombre": "Capital Andrés Bello"
+            }
+          ]
+        },
+        {
+          "id": "VE2002",
+          "nombre": "Antonio Rómulo Costa",
+          "parroquias": [
+            {
+              "id": "VE200201",
+              "nombre": "Antonio Rómulo Acosta"
+            }
+          ]
+        },
+        {
+          "id": "VE2003",
+          "nombre": "Ayacucho",
+          "parroquias": [
+            {
+              "id": "VE200301",
+              "nombre": "Ayacucho"
+            },
+            {
+              "id": "VE200302",
+              "nombre": "Rivas Berti"
+            },
+            {
+              "id": "VE200303",
+              "nombre": "San Pedro del Rio"
+            }
+          ]
+        },
+        {
+          "id": "VE2004",
+          "nombre": "Bolívar",
+          "parroquias": [
+            {
+              "id": "VE200401",
+              "nombre": "Bolívar"
+            },
+            {
+              "id": "VE200402",
+              "nombre": "Palotal"
+            },
+            {
+              "id": "VE200403",
+              "nombre": "Juan Vicente Gómez"
+            },
+            {
+              "id": "VE200404",
+              "nombre": "Isaías Medina Angarita"
+            }
+          ]
+        },
+        {
+          "id": "VE2005",
+          "nombre": "Cárdenas",
+          "parroquias": [
+            {
+              "id": "VE200501",
+              "nombre": "Cárdenas"
+            },
+            {
+              "id": "VE200502",
+              "nombre": "Amenodoro Rangel Lamus"
+            },
+            {
+              "id": "VE200503",
+              "nombre": "La Florida"
+            }
+          ]
+        },
+        {
+          "id": "VE2006",
+          "nombre": "Córdoba",
+          "parroquias": [
+            {
+              "id": "VE200601",
+              "nombre": "Capital Córdoba"
+            }
+          ]
+        },
+        {
+          "id": "VE2007",
+          "nombre": "Fernández Feo",
+          "parroquias": [
+            {
+              "id": "VE200701",
+              "nombre": "Fernández Feo"
+            },
+            {
+              "id": "VE200702",
+              "nombre": "Alberto Adriani"
+            },
+            {
+              "id": "VE200703",
+              "nombre": "Santo Domingo"
+            }
+          ]
+        },
+        {
+          "id": "VE2008",
+          "nombre": "Francisco de Miranda",
+          "parroquias": [
+            {
+              "id": "VE200801",
+              "nombre": "San José de Bolívar"
+            }
+          ]
+        },
+        {
+          "id": "VE2009",
+          "nombre": "García de Hevia",
+          "parroquias": [
+            {
+              "id": "VE200901",
+              "nombre": "García de Hevia"
+            },
+            {
+              "id": "VE200902",
+              "nombre": "Boca de Grita"
+            },
+            {
+              "id": "VE200903",
+              "nombre": "José Antonio Páez"
+            }
+          ]
+        },
+        {
+          "id": "VE2010",
+          "nombre": "Guasimos",
+          "parroquias": [
+            {
+              "id": "VE201001",
+              "nombre": "Capital Guasimos"
+            }
+          ]
+        },
+        {
+          "id": "VE2011",
+          "nombre": "Independencia",
+          "parroquias": [
+            {
+              "id": "VE201101",
+              "nombre": "Independencia"
+            },
+            {
+              "id": "VE201102",
+              "nombre": "Juan Germán Roscio"
+            },
+            {
+              "id": "VE201103",
+              "nombre": "Román Cárdenas"
+            }
+          ]
+        },
+        {
+          "id": "VE2012",
+          "nombre": "Jáuregui",
+          "parroquias": [
+            {
+              "id": "VE201201",
+              "nombre": "Jáuregui"
+            },
+            {
+              "id": "VE201202",
+              "nombre": "Emilio Constantino Guerrero"
+            },
+            {
+              "id": "VE201203",
+              "nombre": "Monseñor Miguel Antonio Salas"
+            }
+          ]
+        },
+        {
+          "id": "VE2013",
+          "nombre": "José María Vargas",
+          "parroquias": [
+            {
+              "id": "VE201301",
+              "nombre": "Vargas"
+            }
+          ]
+        },
+        {
+          "id": "VE2014",
+          "nombre": "Junín",
+          "parroquias": [
+            {
+              "id": "VE201401",
+              "nombre": "Junín"
+            },
+            {
+              "id": "VE201402",
+              "nombre": "La Petrolea"
+            },
+            {
+              "id": "VE201403",
+              "nombre": "Quinimari"
+            },
+            {
+              "id": "VE201404",
+              "nombre": "Bramon"
+            }
+          ]
+        },
+        {
+          "id": "VE2015",
+          "nombre": "Libertad",
+          "parroquias": [
+            {
+              "id": "VE201501",
+              "nombre": "Libertad"
+            },
+            {
+              "id": "VE201502",
+              "nombre": "Cipriano Castro"
+            },
+            {
+              "id": "VE201503",
+              "nombre": "Manuel Felipe Rugeles"
+            }
+          ]
+        },
+        {
+          "id": "VE2016",
+          "nombre": "Libertador",
+          "parroquias": [
+            {
+              "id": "VE201601",
+              "nombre": "Libertador"
+            },
+            {
+              "id": "VE201602",
+              "nombre": "Emeterio Ochoa"
+            },
+            {
+              "id": "VE201603",
+              "nombre": "Doradas"
+            },
+            {
+              "id": "VE201604",
+              "nombre": "San Joaquín de Navay"
+            }
+          ]
+        },
+        {
+          "id": "VE2017",
+          "nombre": "Lobatera",
+          "parroquias": [
+            {
+              "id": "VE201701",
+              "nombre": "Lobatera"
+            },
+            {
+              "id": "VE201702",
+              "nombre": "Constitución"
+            }
+          ]
+        },
+        {
+          "id": "VE2018",
+          "nombre": "Michelena",
+          "parroquias": [
+            {
+              "id": "VE201801",
+              "nombre": "Capital Michelena"
+            }
+          ]
+        },
+        {
+          "id": "VE2019",
+          "nombre": "Panamericano",
+          "parroquias": [
+            {
+              "id": "VE201901",
+              "nombre": "Panamericano"
+            },
+            {
+              "id": "VE201902",
+              "nombre": "La Palmita"
+            }
+          ]
+        },
+        {
+          "id": "VE2020",
+          "nombre": "Pedro María Ureña",
+          "parroquias": [
+            {
+              "id": "VE202001",
+              "nombre": "Pedro María Ureña"
+            },
+            {
+              "id": "VE202002",
+              "nombre": "Nueva Arcadia"
+            }
+          ]
+        },
+        {
+          "id": "VE2021",
+          "nombre": "Rafael Urdaneta",
+          "parroquias": [
+            {
+              "id": "VE202101",
+              "nombre": "Delicias"
+            }
+          ]
+        },
+        {
+          "id": "VE2022",
+          "nombre": "Samuel Darío Maldonado",
+          "parroquias": [
+            {
+              "id": "VE202201",
+              "nombre": "Samuel Darío Maldonado"
+            },
+            {
+              "id": "VE202202",
+              "nombre": "Boconó"
+            },
+            {
+              "id": "VE202203",
+              "nombre": "Hernández"
+            }
+          ]
+        },
+        {
+          "id": "VE2023",
+          "nombre": "San Cristóbal",
+          "parroquias": [
+            {
+              "id": "VE202301",
+              "nombre": "La Concordia"
+            },
+            {
+              "id": "VE202302",
+              "nombre": "Pedro María Morantes"
+            },
+            {
+              "id": "VE202303",
+              "nombre": "San Juan Bautista"
+            },
+            {
+              "id": "VE202304",
+              "nombre": "San Sebastián"
+            },
+            {
+              "id": "VE202305",
+              "nombre": "Dr. Francisco Romero Lobo"
+            }
+          ]
+        },
+        {
+          "id": "VE2029",
+          "nombre": "San Judas Tadeo",
+          "parroquias": [
+            {
+              "id": "VE202901",
+              "nombre": "San Judas Tadeo"
+            }
+          ]
+        },
+        {
+          "id": "VE2024",
+          "nombre": "Seboruco",
+          "parroquias": [
+            {
+              "id": "VE202401",
+              "nombre": "Capital Seboruco"
+            }
+          ]
+        },
+        {
+          "id": "VE2025",
+          "nombre": "Simón Rodríguez",
+          "parroquias": [
+            {
+              "id": "VE202501",
+              "nombre": "Simón Rodríguez"
+            }
+          ]
+        },
+        {
+          "id": "VE2026",
+          "nombre": "Sucre",
+          "parroquias": [
+            {
+              "id": "VE202601",
+              "nombre": "Sucre"
+            },
+            {
+              "id": "VE202602",
+              "nombre": "Eleazar López Contreras"
+            },
+            {
+              "id": "VE202603",
+              "nombre": "San Pablo"
+            }
+          ]
+        },
+        {
+          "id": "VE2027",
+          "nombre": "Torbes",
+          "parroquias": [
+            {
+              "id": "VE202701",
+              "nombre": "Torbes"
+            }
+          ]
+        },
+        {
+          "id": "VE2028",
+          "nombre": "Uribante",
+          "parroquias": [
+            {
+              "id": "VE202801",
+              "nombre": "Uribante"
+            },
+            {
+              "id": "VE202802",
+              "nombre": "Cárdenas"
+            },
+            {
+              "id": "VE202803",
+              "nombre": "Juan Pablo Peñaloza"
+            },
+            {
+              "id": "VE202804",
+              "nombre": "Potosí"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VE21",
+      "nombre": "Trujillo",
+      "municipios": [
+        {
+          "id": "VE2101",
+          "nombre": "Andrés Bello",
+          "parroquias": [
+            {
+              "id": "VE210102",
+              "nombre": "Araguaney"
+            },
+            {
+              "id": "VE210103",
+              "nombre": "El Jaguito"
+            },
+            {
+              "id": "VE210104",
+              "nombre": "La Esperanza"
+            },
+            {
+              "id": "VE210101",
+              "nombre": "Santa Isabel"
+            }
+          ]
+        },
+        {
+          "id": "VE2102",
+          "nombre": "Bocono",
+          "parroquias": [
+            {
+              "id": "VE210201",
+              "nombre": "Bocono"
+            },
+            {
+              "id": "VE210202",
+              "nombre": "El Carmen"
+            },
+            {
+              "id": "VE210203",
+              "nombre": "Mosquey"
+            },
+            {
+              "id": "VE210204",
+              "nombre": "Ayacucho"
+            },
+            {
+              "id": "VE210205",
+              "nombre": "Burbusay"
+            },
+            {
+              "id": "VE210206",
+              "nombre": "General Rivas"
+            },
+            {
+              "id": "VE210207",
+              "nombre": "Guaramacal"
+            },
+            {
+              "id": "VE210208",
+              "nombre": "Vega de Guaramacal"
+            },
+            {
+              "id": "VE210209",
+              "nombre": "Monseñor Jáuregui"
+            },
+            {
+              "id": "VE210210",
+              "nombre": "Rafael Rangel"
+            },
+            {
+              "id": "VE210211",
+              "nombre": "San Miguel"
+            },
+            {
+              "id": "VE210212",
+              "nombre": "San José"
+            }
+          ]
+        },
+        {
+          "id": "VE2103",
+          "nombre": "Bolívar",
+          "parroquias": [
+            {
+              "id": "VE210301",
+              "nombre": "Sabana Grande"
+            },
+            {
+              "id": "VE210302",
+              "nombre": "Cheregue"
+            },
+            {
+              "id": "VE210303",
+              "nombre": "Granados"
+            }
+          ]
+        },
+        {
+          "id": "VE2104",
+          "nombre": "Candelaria",
+          "parroquias": [
+            {
+              "id": "VE210401",
+              "nombre": "Chejende"
+            },
+            {
+              "id": "VE210402",
+              "nombre": "Arnoldo Gabaldon"
+            },
+            {
+              "id": "VE210403",
+              "nombre": "Bolivia"
+            },
+            {
+              "id": "VE210404",
+              "nombre": "Carrillo"
+            },
+            {
+              "id": "VE210405",
+              "nombre": "Cegarra"
+            },
+            {
+              "id": "VE210406",
+              "nombre": "Manuel Salvador Ulloa"
+            },
+            {
+              "id": "VE210407",
+              "nombre": "San José"
+            }
+          ]
+        },
+        {
+          "id": "VE2105",
+          "nombre": "Carache",
+          "parroquias": [
+            {
+              "id": "VE210501",
+              "nombre": "Carache"
+            },
+            {
+              "id": "VE210502",
+              "nombre": "Cuicas"
+            },
+            {
+              "id": "VE210503",
+              "nombre": "La Concepción"
+            },
+            {
+              "id": "VE210504",
+              "nombre": "Panamericana"
+            },
+            {
+              "id": "VE210505",
+              "nombre": "Santa Cruz"
+            }
+          ]
+        },
+        {
+          "id": "VE2106",
+          "nombre": "Escuque",
+          "parroquias": [
+            {
+              "id": "VE210601",
+              "nombre": "Escuque"
+            },
+            {
+              "id": "VE210602",
+              "nombre": "La Unión"
+            },
+            {
+              "id": "VE210603",
+              "nombre": "Sabana Libre"
+            },
+            {
+              "id": "VE210604",
+              "nombre": "Santa Rita"
+            }
+          ]
+        },
+        {
+          "id": "VE2107",
+          "nombre": "José Felipe Márquez Cañizal",
+          "parroquias": [
+            {
+              "id": "VE210701",
+              "nombre": "El Socorro"
+            },
+            {
+              "id": "VE210702",
+              "nombre": "Antonio José de Sucre"
+            },
+            {
+              "id": "VE210703",
+              "nombre": "Los Caprichos"
+            }
+          ]
+        },
+        {
+          "id": "VE2108",
+          "nombre": "Juan Vicente Campo Elías",
+          "parroquias": [
+            {
+              "id": "VE210801",
+              "nombre": "Campo Elías"
+            },
+            {
+              "id": "VE210802",
+              "nombre": "Arnoldo Gabaldon"
+            }
+          ]
+        },
+        {
+          "id": "VE2109",
+          "nombre": "La Ceiba",
+          "parroquias": [
+            {
+              "id": "VE210901",
+              "nombre": "Santa Apolonia"
+            },
+            {
+              "id": "VE210902",
+              "nombre": "El Progreso"
+            },
+            {
+              "id": "VE210903",
+              "nombre": "La Ceiba"
+            },
+            {
+              "id": "VE210904",
+              "nombre": "Tres de Febrero"
+            }
+          ]
+        },
+        {
+          "id": "VE2110",
+          "nombre": "Miranda",
+          "parroquias": [
+            {
+              "id": "VE211001",
+              "nombre": "El Dividive"
+            },
+            {
+              "id": "VE211002",
+              "nombre": "Agua Santa"
+            },
+            {
+              "id": "VE211003",
+              "nombre": "Agua Caliente"
+            },
+            {
+              "id": "VE211004",
+              "nombre": "El Cenizo"
+            },
+            {
+              "id": "VE211005",
+              "nombre": "Valerita"
+            }
+          ]
+        },
+        {
+          "id": "VE2111",
+          "nombre": "Monte Carmelo",
+          "parroquias": [
+            {
+              "id": "VE211101",
+              "nombre": "Monte Carmelo"
+            },
+            {
+              "id": "VE211102",
+              "nombre": "Buena Vista"
+            },
+            {
+              "id": "VE211103",
+              "nombre": "Santa María del Horcon"
+            }
+          ]
+        },
+        {
+          "id": "VE2112",
+          "nombre": "Motatan",
+          "parroquias": [
+            {
+              "id": "VE211201",
+              "nombre": "Motatan"
+            },
+            {
+              "id": "VE211202",
+              "nombre": "El Baño"
+            },
+            {
+              "id": "VE211203",
+              "nombre": "Jalisco"
+            }
+          ]
+        },
+        {
+          "id": "VE2113",
+          "nombre": "Pampan",
+          "parroquias": [
+            {
+              "id": "VE211301",
+              "nombre": "Pampan"
+            },
+            {
+              "id": "VE211302",
+              "nombre": "Flor de Patria"
+            },
+            {
+              "id": "VE211303",
+              "nombre": "La Paz"
+            },
+            {
+              "id": "VE211304",
+              "nombre": "Santa Ana"
+            }
+          ]
+        },
+        {
+          "id": "VE2114",
+          "nombre": "Pampanito",
+          "parroquias": [
+            {
+              "id": "VE211401",
+              "nombre": "Pampanito"
+            },
+            {
+              "id": "VE211402",
+              "nombre": "La Concepción"
+            },
+            {
+              "id": "VE211403",
+              "nombre": "Pampanito Ii"
+            }
+          ]
+        },
+        {
+          "id": "VE2115",
+          "nombre": "Rafael Rangel",
+          "parroquias": [
+            {
+              "id": "VE211501",
+              "nombre": "Betijoque"
+            },
+            {
+              "id": "VE211502",
+              "nombre": "La Pueblita"
+            },
+            {
+              "id": "VE211503",
+              "nombre": "Los Cedros"
+            },
+            {
+              "id": "VE211504",
+              "nombre": "José Gregorio Hernández"
+            }
+          ]
+        },
+        {
+          "id": "VE2116",
+          "nombre": "San Rafael de Carvajal",
+          "parroquias": [
+            {
+              "id": "VE211601",
+              "nombre": "Carvajal"
+            },
+            {
+              "id": "VE211602",
+              "nombre": "Antonio Nicolás Briceño"
+            },
+            {
+              "id": "VE211603",
+              "nombre": "Campo Alegre"
+            },
+            {
+              "id": "VE211604",
+              "nombre": "José Leonardo Suarez"
+            }
+          ]
+        },
+        {
+          "id": "VE2117",
+          "nombre": "Sucre",
+          "parroquias": [
+            {
+              "id": "VE211701",
+              "nombre": "Sabana de Mendoza"
+            },
+            {
+              "id": "VE211702",
+              "nombre": "El Paraíso"
+            },
+            {
+              "id": "VE211703",
+              "nombre": "Junín"
+            },
+            {
+              "id": "VE211704",
+              "nombre": "Valmore Rodríguez"
+            }
+          ]
+        },
+        {
+          "id": "VE2118",
+          "nombre": "Trujillo",
+          "parroquias": [
+            {
+              "id": "VE211801",
+              "nombre": "Andrés Linares"
+            },
+            {
+              "id": "VE211802",
+              "nombre": "Chiquinquira"
+            },
+            {
+              "id": "VE211803",
+              "nombre": "Cristóbal Mendoza"
+            },
+            {
+              "id": "VE211804",
+              "nombre": "Cruz Carrillo"
+            },
+            {
+              "id": "VE211805",
+              "nombre": "Matriz"
+            },
+            {
+              "id": "VE211806",
+              "nombre": "Monseñor Carrillo"
+            },
+            {
+              "id": "VE211807",
+              "nombre": "Tres Esquinas"
+            }
+          ]
+        },
+        {
+          "id": "VE2119",
+          "nombre": "Urdaneta",
+          "parroquias": [
+            {
+              "id": "VE211901",
+              "nombre": "La Quebrada"
+            },
+            {
+              "id": "VE211902",
+              "nombre": "Cabimbu"
+            },
+            {
+              "id": "VE211903",
+              "nombre": "Jajo"
+            },
+            {
+              "id": "VE211904",
+              "nombre": "La Mesa"
+            },
+            {
+              "id": "VE211905",
+              "nombre": "Santiago"
+            },
+            {
+              "id": "VE211906",
+              "nombre": "Tuñame"
+            }
+          ]
+        },
+        {
+          "id": "VE2120",
+          "nombre": "Valera",
+          "parroquias": [
+            {
+              "id": "VE212001",
+              "nombre": "Juan Ignacio Montilla"
+            },
+            {
+              "id": "VE212002",
+              "nombre": "La Beatriz"
+            },
+            {
+              "id": "VE212003",
+              "nombre": "Mercedes Díaz"
+            },
+            {
+              "id": "VE212004",
+              "nombre": "San Luis"
+            },
+            {
+              "id": "VE212005",
+              "nombre": "La Puerta"
+            },
+            {
+              "id": "VE212006",
+              "nombre": "Mendoza"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VE22",
+      "nombre": "Yaracuy",
+      "municipios": [
+        {
+          "id": "VE2201",
+          "nombre": "Arístides Bastidas",
+          "parroquias": [
+            {
+              "id": "VE220101",
+              "nombre": "Arístides Bastidas"
+            }
+          ]
+        },
+        {
+          "id": "VE2202",
+          "nombre": "Bolívar",
+          "parroquias": [
+            {
+              "id": "VE220201",
+              "nombre": "Bolívar"
+            }
+          ]
+        },
+        {
+          "id": "VE2203",
+          "nombre": "Bruzual",
+          "parroquias": [
+            {
+              "id": "VE220301",
+              "nombre": "Bruzual"
+            },
+            {
+              "id": "VE220302",
+              "nombre": "Campo Elías"
+            }
+          ]
+        },
+        {
+          "id": "VE2204",
+          "nombre": "Cocorote",
+          "parroquias": [
+            {
+              "id": "VE220401",
+              "nombre": "Cocorote"
+            }
+          ]
+        },
+        {
+          "id": "VE2205",
+          "nombre": "Independencia",
+          "parroquias": [
+            {
+              "id": "VE220501",
+              "nombre": "Independencia"
+            }
+          ]
+        },
+        {
+          "id": "VE2206",
+          "nombre": "José Antonio Páez",
+          "parroquias": [
+            {
+              "id": "VE220601",
+              "nombre": "José Antonio Páez"
+            }
+          ]
+        },
+        {
+          "id": "VE2207",
+          "nombre": "La Trinidad",
+          "parroquias": [
+            {
+              "id": "VE220701",
+              "nombre": "La Trinidad"
+            }
+          ]
+        },
+        {
+          "id": "VE2208",
+          "nombre": "Manuel Monge",
+          "parroquias": [
+            {
+              "id": "VE220801",
+              "nombre": "Manuel Monge"
+            }
+          ]
+        },
+        {
+          "id": "VE2209",
+          "nombre": "Nirgua",
+          "parroquias": [
+            {
+              "id": "VE220901",
+              "nombre": "Nirgua"
+            },
+            {
+              "id": "VE220902",
+              "nombre": "Salom"
+            },
+            {
+              "id": "VE220903",
+              "nombre": "Temerla"
+            }
+          ]
+        },
+        {
+          "id": "VE2210",
+          "nombre": "Peña",
+          "parroquias": [
+            {
+              "id": "VE221001",
+              "nombre": "Capital Peña"
+            },
+            {
+              "id": "VE221002",
+              "nombre": "San Andrés"
+            }
+          ]
+        },
+        {
+          "id": "VE2211",
+          "nombre": "San Felipe",
+          "parroquias": [
+            {
+              "id": "VE221101",
+              "nombre": "Capital San Felipe"
+            },
+            {
+              "id": "VE221102",
+              "nombre": "Albarico"
+            },
+            {
+              "id": "VE221103",
+              "nombre": "San Javier"
+            }
+          ]
+        },
+        {
+          "id": "VE2212",
+          "nombre": "Sucre",
+          "parroquias": [
+            {
+              "id": "VE221201",
+              "nombre": "Sucre"
+            }
+          ]
+        },
+        {
+          "id": "VE2213",
+          "nombre": "Urachiche",
+          "parroquias": [
+            {
+              "id": "VE221301",
+              "nombre": "Urachiche"
+            }
+          ]
+        },
+        {
+          "id": "VE2214",
+          "nombre": "Veroes",
+          "parroquias": [
+            {
+              "id": "VE221401",
+              "nombre": "Capital Veroes"
+            },
+            {
+              "id": "VE221402",
+              "nombre": "El Guayabo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VE23",
+      "nombre": "Zulia",
+      "municipios": [
+        {
+          "id": "VE2301",
+          "nombre": "Almirante Padilla",
+          "parroquias": [
+            {
+              "id": "VE230102",
+              "nombre": "Monagas"
+            },
+            {
+              "id": "VE230101",
+              "nombre": "Isla de Toas"
+            }
+          ]
+        },
+        {
+          "id": "VE2302",
+          "nombre": "Baralt",
+          "parroquias": [
+            {
+              "id": "VE230201",
+              "nombre": "San Timoteo"
+            },
+            {
+              "id": "VE230202",
+              "nombre": "General Urdaneta"
+            },
+            {
+              "id": "VE230203",
+              "nombre": "Libertador"
+            },
+            {
+              "id": "VE230204",
+              "nombre": "Manuel Guanipa Matos"
+            },
+            {
+              "id": "VE230205",
+              "nombre": "Marcelino Briceño"
+            },
+            {
+              "id": "VE230206",
+              "nombre": "Pueblo Nuevo"
+            }
+          ]
+        },
+        {
+          "id": "VE2303",
+          "nombre": "Cabimas",
+          "parroquias": [
+            {
+              "id": "VE230303",
+              "nombre": "Germán Ríos Linares"
+            },
+            {
+              "id": "VE230305",
+              "nombre": "Jorge Hernández"
+            },
+            {
+              "id": "VE230306",
+              "nombre": "Rómulo Betancourt"
+            },
+            {
+              "id": "VE230307",
+              "nombre": "San Benito"
+            },
+            {
+              "id": "VE230308",
+              "nombre": "Arístides Calvani"
+            },
+            {
+              "id": "VE230309",
+              "nombre": "Punta Gorda"
+            },
+            {
+              "id": "VE230301",
+              "nombre": "Ambrosio"
+            },
+            {
+              "id": "VE230302",
+              "nombre": "Carmen Herrera"
+            },
+            {
+              "id": "VE230304",
+              "nombre": "La Rosa"
+            }
+          ]
+        },
+        {
+          "id": "VE2304",
+          "nombre": "Catatumbo",
+          "parroquias": [
+            {
+              "id": "VE230401",
+              "nombre": "Encontrados"
+            },
+            {
+              "id": "VE230402",
+              "nombre": "Udon Perez"
+            }
+          ]
+        },
+        {
+          "id": "VE2305",
+          "nombre": "Colon",
+          "parroquias": [
+            {
+              "id": "VE230503",
+              "nombre": "Santa Barbará"
+            },
+            {
+              "id": "VE230504",
+              "nombre": "Santa Cruz del Zulia"
+            },
+            {
+              "id": "VE230505",
+              "nombre": "Urribarri"
+            },
+            {
+              "id": "VE230501",
+              "nombre": "San Carlos del Zulia"
+            },
+            {
+              "id": "VE230502",
+              "nombre": "Moralito"
+            }
+          ]
+        },
+        {
+          "id": "VE2306",
+          "nombre": "Francisco Javier Pulgar",
+          "parroquias": [
+            {
+              "id": "VE230601",
+              "nombre": "Simón Rodríguez"
+            },
+            {
+              "id": "VE230602",
+              "nombre": "Carlos Quevedo"
+            },
+            {
+              "id": "VE230603",
+              "nombre": "Francisco Javier Pulgar"
+            }
+          ]
+        },
+        {
+          "id": "VE2315",
+          "nombre": "Indígena Bolivariano Guajira",
+          "parroquias": [
+            {
+              "id": "VE231504",
+              "nombre": "Guajira"
+            },
+            {
+              "id": "VE231501",
+              "nombre": "Sinamaica"
+            },
+            {
+              "id": "VE231502",
+              "nombre": "Alta Guajira"
+            },
+            {
+              "id": "VE231503",
+              "nombre": "Elías Sánchez Rubio"
+            }
+          ]
+        },
+        {
+          "id": "VE2307",
+          "nombre": "Jesús Enrique Lossada",
+          "parroquias": [
+            {
+              "id": "VE230701",
+              "nombre": "La Concepción"
+            },
+            {
+              "id": "VE230702",
+              "nombre": "José Ramón Yepez"
+            },
+            {
+              "id": "VE230703",
+              "nombre": "Mariano Parra León"
+            },
+            {
+              "id": "VE230704",
+              "nombre": "San José"
+            }
+          ]
+        },
+        {
+          "id": "VE2308",
+          "nombre": "Jesús María Semprum",
+          "parroquias": [
+            {
+              "id": "VE230801",
+              "nombre": "Jesús María Semprum"
+            },
+            {
+              "id": "VE230802",
+              "nombre": "Bari"
+            }
+          ]
+        },
+        {
+          "id": "VE2309",
+          "nombre": "La Cañada de Urdaneta",
+          "parroquias": [
+            {
+              "id": "VE230901",
+              "nombre": "Concepción"
+            },
+            {
+              "id": "VE230902",
+              "nombre": "Andrés Bello"
+            },
+            {
+              "id": "VE230903",
+              "nombre": "Chiquinquira"
+            },
+            {
+              "id": "VE230904",
+              "nombre": "El Carmelo"
+            },
+            {
+              "id": "VE230905",
+              "nombre": "Potreritos"
+            }
+          ]
+        },
+        {
+          "id": "VE2310",
+          "nombre": "Lagunillas",
+          "parroquias": [
+            {
+              "id": "VE231006",
+              "nombre": "El Danto"
+            },
+            {
+              "id": "VE231002",
+              "nombre": "Libertad"
+            },
+            {
+              "id": "VE231003",
+              "nombre": "Campo Lara"
+            },
+            {
+              "id": "VE231004",
+              "nombre": "Eleazar López Contreras"
+            },
+            {
+              "id": "VE231005",
+              "nombre": "Venezuela"
+            },
+            {
+              "id": "VE231001",
+              "nombre": "Alonso de Ojeda"
+            }
+          ]
+        },
+        {
+          "id": "VE2311",
+          "nombre": "Machiques de Perija",
+          "parroquias": [
+            {
+              "id": "VE231101",
+              "nombre": "Libertad"
+            },
+            {
+              "id": "VE231102",
+              "nombre": "Bartolomé de las Casas"
+            },
+            {
+              "id": "VE231103",
+              "nombre": "Rio Negro"
+            },
+            {
+              "id": "VE231104",
+              "nombre": "San José de Perija"
+            }
+          ]
+        },
+        {
+          "id": "VE2312",
+          "nombre": "Mara",
+          "parroquias": [
+            {
+              "id": "VE231201",
+              "nombre": "San Rafael"
+            },
+            {
+              "id": "VE231202",
+              "nombre": "La Sierrita"
+            },
+            {
+              "id": "VE231203",
+              "nombre": "Las Parcelas"
+            },
+            {
+              "id": "VE231204",
+              "nombre": "Luis de Vicente"
+            },
+            {
+              "id": "VE231205",
+              "nombre": "Monseñor Marcos Sergio Godoy"
+            },
+            {
+              "id": "VE231206",
+              "nombre": "Ricaurte"
+            },
+            {
+              "id": "VE231207",
+              "nombre": "Tamare"
+            }
+          ]
+        },
+        {
+          "id": "VE2313",
+          "nombre": "Maracaibo",
+          "parroquias": [
+            {
+              "id": "VE231301",
+              "nombre": "Antonio Borjas Romero"
+            },
+            {
+              "id": "VE231302",
+              "nombre": "Bolívar"
+            },
+            {
+              "id": "VE231303",
+              "nombre": "Cacique Mara"
+            },
+            {
+              "id": "VE231304",
+              "nombre": "Caracciolo Parra Perez"
+            },
+            {
+              "id": "VE231305",
+              "nombre": "Cecilio Acosta"
+            },
+            {
+              "id": "VE231306",
+              "nombre": "Cristo de Aranza"
+            },
+            {
+              "id": "VE231307",
+              "nombre": "Coquivacoa"
+            },
+            {
+              "id": "VE231308",
+              "nombre": "Chiquinquira"
+            },
+            {
+              "id": "VE231309",
+              "nombre": "Francisco Eugenio Bustamante"
+            },
+            {
+              "id": "VE231310",
+              "nombre": "Idelfonso Vásquez"
+            },
+            {
+              "id": "VE231311",
+              "nombre": "Juana de Ávila"
+            },
+            {
+              "id": "VE231312",
+              "nombre": "Luis Hurtado Higuera"
+            },
+            {
+              "id": "VE231313",
+              "nombre": "Manuel Dagnino"
+            },
+            {
+              "id": "VE231314",
+              "nombre": "Olegario Villalobos"
+            },
+            {
+              "id": "VE231315",
+              "nombre": "Raúl Leoni"
+            },
+            {
+              "id": "VE231316",
+              "nombre": "Santa Lucia"
+            },
+            {
+              "id": "VE231317",
+              "nombre": "Venancio Pulgar"
+            },
+            {
+              "id": "VE231318",
+              "nombre": "San Isidro"
+            }
+          ]
+        },
+        {
+          "id": "VE2314",
+          "nombre": "Miranda",
+          "parroquias": [
+            {
+              "id": "VE231401",
+              "nombre": "Altagracia"
+            },
+            {
+              "id": "VE231402",
+              "nombre": "Ana María Campos"
+            },
+            {
+              "id": "VE231403",
+              "nombre": "Faria"
+            },
+            {
+              "id": "VE231404",
+              "nombre": "San Antonio"
+            },
+            {
+              "id": "VE231405",
+              "nombre": "San José"
+            },
+            {
+              "id": "VE231406",
+              "nombre": "José Antonio Chaves"
+            }
+          ]
+        },
+        {
+          "id": "VE2316",
+          "nombre": "Rosario de Perija",
+          "parroquias": [
+            {
+              "id": "VE231601",
+              "nombre": "El Rosario"
+            },
+            {
+              "id": "VE231602",
+              "nombre": "Donaldo García"
+            },
+            {
+              "id": "VE231603",
+              "nombre": "Sixto Zambrano"
+            }
+          ]
+        },
+        {
+          "id": "VE2317",
+          "nombre": "San Francisco",
+          "parroquias": [
+            {
+              "id": "VE231701",
+              "nombre": "San Francisco"
+            },
+            {
+              "id": "VE231702",
+              "nombre": "El Bajo"
+            },
+            {
+              "id": "VE231703",
+              "nombre": "Domitila Flores"
+            },
+            {
+              "id": "VE231704",
+              "nombre": "Francisco Ochoa"
+            },
+            {
+              "id": "VE231705",
+              "nombre": "Los Cortijos"
+            },
+            {
+              "id": "VE231706",
+              "nombre": "Marcial Hernández"
+            },
+            {
+              "id": "VE231707",
+              "nombre": "José Domingo Rus"
+            }
+          ]
+        },
+        {
+          "id": "VE2318",
+          "nombre": "Santa Rita",
+          "parroquias": [
+            {
+              "id": "VE231801",
+              "nombre": "Santa Rita"
+            },
+            {
+              "id": "VE231802",
+              "nombre": "El Mene"
+            },
+            {
+              "id": "VE231803",
+              "nombre": "José Cenovio Urribarri"
+            },
+            {
+              "id": "VE231804",
+              "nombre": "Pedro Lucas Urribarri"
+            }
+          ]
+        },
+        {
+          "id": "VE2319",
+          "nombre": "Simón Bolívar",
+          "parroquias": [
+            {
+              "id": "VE231901",
+              "nombre": "Manuel Manrique"
+            },
+            {
+              "id": "VE231902",
+              "nombre": "Rafael María Baralt"
+            },
+            {
+              "id": "VE231903",
+              "nombre": "Rafael Urdaneta"
+            }
+          ]
+        },
+        {
+          "id": "VE2320",
+          "nombre": "Sucre",
+          "parroquias": [
+            {
+              "id": "VE232001",
+              "nombre": "Bobures"
+            },
+            {
+              "id": "VE232002",
+              "nombre": "El Batey"
+            },
+            {
+              "id": "VE232003",
+              "nombre": "Gibraltar"
+            },
+            {
+              "id": "VE232004",
+              "nombre": "Heras"
+            },
+            {
+              "id": "VE232005",
+              "nombre": "Monseñor Arturo Celestino Álvarez"
+            },
+            {
+              "id": "VE232006",
+              "nombre": "Rómulo Gallegos"
+            }
+          ]
+        },
+        {
+          "id": "VE2321",
+          "nombre": "Valmore Rodríguez",
+          "parroquias": [
+            {
+              "id": "VE232101",
+              "nombre": "La Victoria"
+            },
+            {
+              "id": "VE232102",
+              "nombre": "Rafael Urdaneta"
+            },
+            {
+              "id": "VE232103",
+              "nombre": "Raúl Cuenca"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

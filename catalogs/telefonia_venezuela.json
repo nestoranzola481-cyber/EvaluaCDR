@@ -1,0 +1,645 @@
+{
+    "pais": "Venezuela",
+    "iso": "VE",
+    "codigo_internacional": "+58",
+    "prefijo_nacional": "0",
+    "prefijo_salida_internacional": "00",
+    "longitud_numero_nacional": 10,
+    "longitud_numero_local": 7,
+    "moviles": [
+        {
+            "tipo": "movil",
+            "prefijo": "0412",
+            "indicativo": "412",
+            "internacional": "+58412",
+            "operadora_asignada": "Digitel",
+            "empresa_asignada": "Corporación Digitel C.A.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "movil",
+            "prefijo": "0414",
+            "indicativo": "414",
+            "internacional": "+58414",
+            "operadora_asignada": "Movistar",
+            "empresa_asignada": "TELCEL C.A. (Movistar)",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "movil",
+            "prefijo": "0416",
+            "indicativo": "416",
+            "internacional": "+58416",
+            "operadora_asignada": "Movilnet",
+            "empresa_asignada": "Telecomunicaciones Movilnet C.A.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "movil",
+            "prefijo": "0422",
+            "indicativo": "422",
+            "internacional": "+58422",
+            "operadora_asignada": "Digitel",
+            "empresa_asignada": "Corporación Digitel C.A.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "movil",
+            "prefijo": "0424",
+            "indicativo": "424",
+            "internacional": "+58424",
+            "operadora_asignada": "Movistar",
+            "empresa_asignada": "TELCEL C.A. (Movistar)",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "movil",
+            "prefijo": "0426",
+            "indicativo": "426",
+            "internacional": "+58426",
+            "operadora_asignada": "Movilnet",
+            "empresa_asignada": "Telecomunicaciones Movilnet C.A.",
+            "longitud_numero_local": 7
+        }
+    ],
+    "fijos": [
+        {
+            "tipo": "fijo",
+            "prefijo": "0212",
+            "indicativo": "212",
+            "internacional": "+58212",
+            "cobertura": "Distrito Capital, estado Vargas (actual La Guaira) y algunas ciudades de Miranda.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0234",
+            "indicativo": "234",
+            "internacional": "+58234",
+            "cobertura": "Algunas ciudades del estado Miranda.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0235",
+            "indicativo": "235",
+            "internacional": "+58235",
+            "cobertura": "Algunas ciudades del estado Guárico.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0237",
+            "indicativo": "237",
+            "internacional": "+58237",
+            "cobertura": "Algunas islas de las Dependencias Federales.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0238",
+            "indicativo": "238",
+            "internacional": "+58238",
+            "cobertura": "Algunas ciudades del estado Guárico.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0239",
+            "indicativo": "239",
+            "internacional": "+58239",
+            "cobertura": "Algunas ciudades del estado Miranda.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0240",
+            "indicativo": "240",
+            "internacional": "+58240",
+            "cobertura": "Algunas ciudades de los estados Apure y Barinas.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0241",
+            "indicativo": "241",
+            "internacional": "+58241",
+            "cobertura": "Algunas ciudades del estado Carabobo.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0242",
+            "indicativo": "242",
+            "internacional": "+58242",
+            "cobertura": "Algunas ciudades del estado Carabobo.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0243",
+            "indicativo": "243",
+            "internacional": "+58243",
+            "cobertura": "Algunas ciudades de los estados Aragua y Carabobo.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0244",
+            "indicativo": "244",
+            "internacional": "+58244",
+            "cobertura": "Algunas ciudades del estado Aragua.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0245",
+            "indicativo": "245",
+            "internacional": "+58245",
+            "cobertura": "Algunas ciudades del estado Carabobo.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0246",
+            "indicativo": "246",
+            "internacional": "+58246",
+            "cobertura": "Algunas ciudades de los estados Aragua y Guárico.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0247",
+            "indicativo": "247",
+            "internacional": "+58247",
+            "cobertura": "Algunas ciudades de los estados Apure, Barinas y Guárico.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0248",
+            "indicativo": "248",
+            "internacional": "+58248",
+            "cobertura": "Algunas ciudades del estado Amazonas.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0249",
+            "indicativo": "249",
+            "internacional": "+58249",
+            "cobertura": "Algunas ciudades del estado Carabobo.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0251",
+            "indicativo": "251",
+            "internacional": "+58251",
+            "cobertura": "Algunas ciudades de los estados Lara y Yaracuy.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0252",
+            "indicativo": "252",
+            "internacional": "+58252",
+            "cobertura": "Algunas ciudades del estado Lara.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0253",
+            "indicativo": "253",
+            "internacional": "+58253",
+            "cobertura": "Algunas ciudades de los estados Lara y Yaracuy.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0254",
+            "indicativo": "254",
+            "internacional": "+58254",
+            "cobertura": "Algunas ciudades del estado Yaracuy.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0255",
+            "indicativo": "255",
+            "internacional": "+58255",
+            "cobertura": "Algunas ciudades del estado Portuguesa.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0256",
+            "indicativo": "256",
+            "internacional": "+58256",
+            "cobertura": "Algunas ciudades del estado Portuguesa.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0257",
+            "indicativo": "257",
+            "internacional": "+58257",
+            "cobertura": "Algunas ciudades del estado Portuguesa.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0258",
+            "indicativo": "258",
+            "internacional": "+58258",
+            "cobertura": "Algunas ciudades de los estados Cojedes y Barinas.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0259",
+            "indicativo": "259",
+            "internacional": "+58259",
+            "cobertura": "Algunas ciudades del estado Falcón.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0261",
+            "indicativo": "261",
+            "internacional": "+58261",
+            "cobertura": "Algunas ciudades del estado Zulia.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0262",
+            "indicativo": "262",
+            "internacional": "+58262",
+            "cobertura": "Algunas ciudades del estado Zulia.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0263",
+            "indicativo": "263",
+            "internacional": "+58263",
+            "cobertura": "Algunas ciudades del estado Zulia.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0264",
+            "indicativo": "264",
+            "internacional": "+58264",
+            "cobertura": "Algunas ciudades del estado Zulia.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0265",
+            "indicativo": "265",
+            "internacional": "+58265",
+            "cobertura": "Algunas ciudades del estado Zulia.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0266",
+            "indicativo": "266",
+            "internacional": "+58266",
+            "cobertura": "Algunas ciudades del estado Zulia.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0267",
+            "indicativo": "267",
+            "internacional": "+58267",
+            "cobertura": "Algunas ciudades del estado Zulia.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0268",
+            "indicativo": "268",
+            "internacional": "+58268",
+            "cobertura": "Algunas ciudades del estado Falcón.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0269",
+            "indicativo": "269",
+            "internacional": "+58269",
+            "cobertura": "Algunas ciudades del estado Falcón.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0271",
+            "indicativo": "271",
+            "internacional": "+58271",
+            "cobertura": "Algunas ciudades de los estados Trujillo, Zulia y Mérida.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0272",
+            "indicativo": "272",
+            "internacional": "+58272",
+            "cobertura": "Algunas ciudades del estado Trujillo.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0273",
+            "indicativo": "273",
+            "internacional": "+58273",
+            "cobertura": "Algunas ciudades del estado Barinas.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0274",
+            "indicativo": "274",
+            "internacional": "+58274",
+            "cobertura": "Algunas ciudades del estado Mérida.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0275",
+            "indicativo": "275",
+            "internacional": "+58275",
+            "cobertura": "Algunas ciudades de los estados Zulia, Mérida y Táchira.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0276",
+            "indicativo": "276",
+            "internacional": "+58276",
+            "cobertura": "Algunas ciudades del estado Táchira.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0277",
+            "indicativo": "277",
+            "internacional": "+58277",
+            "cobertura": "Algunas ciudades de los estados Táchira y Mérida.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0278",
+            "indicativo": "278",
+            "internacional": "+58278",
+            "cobertura": "Algunas ciudades del estado Barinas.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0279",
+            "indicativo": "279",
+            "internacional": "+58279",
+            "cobertura": "Algunas ciudades del estado Falcón.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0281",
+            "indicativo": "281",
+            "internacional": "+58281",
+            "cobertura": "Algunas ciudades del estado Anzoátegui.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0282",
+            "indicativo": "282",
+            "internacional": "+58282",
+            "cobertura": "Algunas ciudades del estado Anzoátegui.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0283",
+            "indicativo": "283",
+            "internacional": "+58283",
+            "cobertura": "Algunas ciudades del estado Anzoátegui.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0284",
+            "indicativo": "284",
+            "internacional": "+58284",
+            "cobertura": "Algunas ciudades del estado Bolívar.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0285",
+            "indicativo": "285",
+            "internacional": "+58285",
+            "cobertura": "Algunas ciudades de los estados Bolívar y Anzoátegui.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0286",
+            "indicativo": "286",
+            "internacional": "+58286",
+            "cobertura": "Algunas ciudades de los estados Bolívar y Monagas.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0287",
+            "indicativo": "287",
+            "internacional": "+58287",
+            "cobertura": "Algunas ciudades de los estados Delta Amacuro y Monagas.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0288",
+            "indicativo": "288",
+            "internacional": "+58288",
+            "cobertura": "Algunas ciudades del estado Bolívar.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0289",
+            "indicativo": "289",
+            "internacional": "+58289",
+            "cobertura": "Algunas ciudades del estado Bolívar.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0291",
+            "indicativo": "291",
+            "internacional": "+58291",
+            "cobertura": "Algunas ciudades del estado Monagas.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0292",
+            "indicativo": "292",
+            "internacional": "+58292",
+            "cobertura": "Algunas ciudades de los estados Anzoátegui y Monagas.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0293",
+            "indicativo": "293",
+            "internacional": "+58293",
+            "cobertura": "Algunas ciudades del estado Sucre.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0294",
+            "indicativo": "294",
+            "internacional": "+58294",
+            "cobertura": "Algunas ciudades del estado Sucre.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0295",
+            "indicativo": "295",
+            "internacional": "+58295",
+            "cobertura": "Algunas ciudades del estado Nueva Esparta.",
+            "longitud_numero_local": 7
+        },
+        {
+            "tipo": "fijo",
+            "prefijo": "0296",
+            "indicativo": "296",
+            "internacional": "+58296",
+            "cobertura": "Algunas ciudades del estado Amazonas.",
+            "longitud_numero_local": 7
+        }
+    ],
+    "reglas": {
+        "movil": {
+            "longitud_nacional": 10,
+            "estructura": "04XX + 7 cifras",
+            "prefijos_validos": [
+                "0412",
+                "0414",
+                "0416",
+                "0422",
+                "0424",
+                "0426"
+            ]
+        },
+        "fijo": {
+            "longitud_nacional": 10,
+            "estructura": "02XX + 7 cifras",
+            "prefijos_validos": [
+                "0212",
+                "0234",
+                "0235",
+                "0237",
+                "0238",
+                "0239",
+                "0240",
+                "0241",
+                "0242",
+                "0243",
+                "0244",
+                "0245",
+                "0246",
+                "0247",
+                "0248",
+                "0249",
+                "0251",
+                "0252",
+                "0253",
+                "0254",
+                "0255",
+                "0256",
+                "0257",
+                "0258",
+                "0259",
+                "0261",
+                "0262",
+                "0263",
+                "0264",
+                "0265",
+                "0266",
+                "0267",
+                "0268",
+                "0269",
+                "0271",
+                "0272",
+                "0273",
+                "0274",
+                "0275",
+                "0276",
+                "0277",
+                "0278",
+                "0279",
+                "0281",
+                "0282",
+                "0283",
+                "0284",
+                "0285",
+                "0286",
+                "0287",
+                "0288",
+                "0289",
+                "0291",
+                "0292",
+                "0293",
+                "0294",
+                "0295",
+                "0296"
+            ]
+        },
+        "formato_internacional": "+58XXXXXXXXXX",
+        "guardar_sin_separadores": true
+    },
+    "exclusiones": {
+        "prefijos_moviles": {
+            "0415": "Telefonía móvil satelital Globalstar. Excluida del selector ordinario."
+        },
+        "servicios_no_personales": {
+            "0400": "Número personal universal.",
+            "0500": "Acceso universal.",
+            "0501": "Acceso universal con cobro al usuario.",
+            "0800": "Acceso universal con cobro revertido."
+        }
+    },
+    "fuentes": [
+        {
+            "organismo": "CONATEL / UIT",
+            "documento": "Plan Nacional de Numeración de Venezuela",
+            "actualizacion_consultada": "2025-05-07",
+            "url": "https://www.itu.int/dms_pub/itu-t/oth/02/02/T02020000E30002PDFS.pdf",
+            "uso": "Referencia para códigos móviles, fijos, longitudes y coberturas regionales."
+        },
+        {
+            "organismo": "SINAPSYS GLOBAL",
+            "repositorio": "rhe-mastercore/vzla_code",
+            "url": "https://github.com/rhe-mastercore/vzla_code",
+            "uso": "Referencia complementaria para contrastar prefijos históricos."
+        }
+    ],
+    "metadatos": {
+        "nombre": "Catálogo telefónico venezolano de EvalúaCDR",
+        "version": "1.0.0",
+        "fecha_generacion": "2026-12-08",
+        "elaborado_para": "EvalúaCDR",
+        "criterio": "Datos estructurados independientemente. No se copia la implementación de terceros.",
+        "nota": "Las operadoras representan la asignación original de los prefijos y no garantizan la operadora actual por portabilidad numérica. Las coberturas regionales no identifican todos los municipios."
+    }
+}

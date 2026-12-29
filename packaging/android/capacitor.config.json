@@ -1,0 +1,14 @@
+{
+  "appId": "ve.evaluacdr.app",
+  "appName": "EvaluaCDR",
+  "webDir": "../../frontend",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true
+  }
+}

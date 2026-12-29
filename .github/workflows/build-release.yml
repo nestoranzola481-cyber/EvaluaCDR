@@ -1,0 +1,118 @@
+name: Build EvaluaCDR (EXE + APK)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Instalar dependencias Python
+        run: pip install -r requirements.txt
+      - name: Verificar sintaxis
+        run: |
+          python -m py_compile backend/app/app.py backend/app/db.py backend/app/domain_rules.py backend/app/pdf_local.py backend/app/backup_service.py backend/app/security.py backend/app/modules/*.py desktop_launcher.py
+          node --check frontend/js/api.js
+          node --check frontend/js/modules_ui.js
+          node --check frontend/js/app.js
+      - name: Ejecutar pruebas unitarias y de integridad
+        run: python -m unittest discover -s backend/tests -v
+
+  build-windows-exe:
+    needs: tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Instalar dependencias y PyInstaller
+        run: pip install -r requirements.txt pyinstaller
+      - name: Compilar EvaluaCDR.exe
+        run: pyinstaller --clean packaging/windows/EvaluaCDR.spec
+      - name: Subir artefacto EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: EvaluaCDR-Windows-EXE
+          path: dist/EvaluaCDR.exe
+
+  build-android-apk:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+      - name: Empaquetar shell Capacitor Android (APK debug)
+        run: |
+          mkdir -p android-shell/www
+          cp -r frontend/* android-shell/www/
+          # Renderizar rutas Flask url_for(...) a rutas estáticas relativas para WebView Android
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          idx = Path("android-shell/www/index.html")
+          html = idx.read_text(encoding="utf-8")
+          html = re.sub(r"\{\{\s*url_for\('static',\s*filename='([^']+)'\)\s*\}\}", r"./\1", html)
+          html = html.replace('href="/manifest.json"', 'href="./manifest.json"')
+          idx.write_text(html, encoding="utf-8")
+          # Limpiar copias históricas si existieran
+          for p in Path("android-shell/www").rglob("*_antes_*"):
+              p.unlink(missing_ok=True)
+          PY
+          cp packaging/android/capacitor.config.json android-shell/
+          cd android-shell
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap add android
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Subir artefacto APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: EvaluaCDR-Android-APK
+          path: android-shell/android/app/build/outputs/apk/debug/app-debug.apk
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-windows-exe, build-android-apk]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar artefacto EXE
+        uses: actions/download-artifact@v4
+        with:
+          name: EvaluaCDR-Windows-EXE
+          path: release-assets
+      - name: Descargar artefacto APK
+        uses: actions/download-artifact@v4
+        with:
+          name: EvaluaCDR-Android-APK
+          path: release-assets
+      - name: Publicar Release con APK y EXE
+        uses: softprops/action-gh-release@v2
+        with:
+          name: EvalúaCDR ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            release-assets/EvaluaCDR.exe
+            release-assets/app-debug.apk

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es-VE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b2149">
+  <title>EvalúaCDR | Gestión académica</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='assets/icons/logo-evaluacdr.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <!-- ================================================================
+       PANTALLA DE ACCESO (LOGIN · REGISTRO · RECUPERACIÓN LOCAL SEGURA)
+       Sin botones OAuth ni elementos ajenos a EvalúaCDR.
+       ================================================================ -->
+  <section class="auth-wrapper" id="auth-panel" hidden>
+    <div class="auth-hero">
+      <div class="auth-hero-inner">
+        <div class="auth-logo-row">
+          <img src="{{ url_for('static', filename='assets/icons/logo-evaluacdr.svg') }}" alt="EvalúaCDR">
+          <div>
+            <h1 class="auth-brand-title">Evalúa<span>CDR</span></h1>
+            <p class="auth-brand-sub">Gestión académica inteligente</p>
+          </div>
+        </div>
+        <p class="auth-tagline">Evaluar, orientar y construir futuro para la educación en Venezuela.</p>
+        <p class="auth-desc">
+          Plataforma integral offline-first para instituciones educativas y docentes.
+          Reúne ficha institucional, expediente profesional, matrícula estudiantil,
+          evaluación por tres momentos pedagógicos y boletines versionados en PDF local.
+        </p>
+        <div class="auth-pillars">
+          <div class="auth-pillar">
+            <strong>🌱 Educación Inicial</strong>
+            <span>Valoración descriptiva continua</span>
+          </div>
+          <div class="auth-pillar">
+            <strong>📘 Educación Primaria</strong>
+            <span>Escala cualitativa A–E</span>
+          </div>
+          <div class="auth-pillar">
+            <strong>🎓 Media General</strong>
+            <span>Escala cuantitativa 1–20</span>
+          </div>
+          <div class="auth-pillar">
+            <strong>⚙️ Media Técnica</strong>
+            <span>1–20 + rúbricas y criterios</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-panel">
+      <div class="auth-card">
+        <div class="tricolor-bar"></div>
+        <div class="auth-card-body">
+
+          <!-- LOGIN -->
+          <div id="view-login">
+            <div class="auth-card-head">
+              <img src="{{ url_for('static', filename='assets/icons/logo-evaluacdr.svg') }}" alt="EvalúaCDR">
+              <span class="eyebrow">🔒 Acceso seguro</span>
+              <h2>Iniciar sesión</h2>
+              <p>Ingresa tus credenciales para continuar.</p>
+            </div>
+            <form id="login-form">
+              <label for="login-identificador">Correo electrónico o cédula</label>
+              <input type="text" id="login-identificador" name="identificador" autocomplete="username" placeholder="Ej.: V-12345678 o correo" required>
+
+              <label for="login-password">Contraseña</label>
+              <div class="password-field">
+                <input type="password" id="login-password" name="password" autocomplete="current-password" placeholder="Tu contraseña" required>
+                <button type="button" class="password-toggle" id="toggle-login-pwd" aria-label="Mostrar contraseña">Ver</button>
+              </div>
+
+              <div class="auth-row">
+                <span>Sesión segura: 8 horas</span>
+                <button type="button" class="link-btn" id="btn-show-reset">¿Olvidaste tu contraseña?</button>
+              </div>
+
+              <button type="submit" id="login-button" class="btn-block">Iniciar sesión →</button>
+              <p id="login-feedback" role="status"></p>
+            </form>
+            <div class="auth-links">
+              ¿Aún no tienes cuenta? <button type="button" class="link-btn" id="btn-show-register">Crear cuenta docente</button>
+            </div>
+          </div>
+
+          <!-- REGISTRO -->
+          <div id="view-register" hidden>
+            <div class="auth-card-head">
+              <span class="eyebrow">🧾 Registro docente</span>
+              <h2>Crear cuenta</h2>
+              <p>La cuenta quedará pendiente de activación por el administrador.</p>
+            </div>
+            <form id="register-form">
+              <label for="reg-cedula">Cédula de identidad *</label>
+              <input type="text" id="reg-cedula" name="cedula" placeholder="Ej.: V-12345678" required>
+              <div class="form-grid">
+                <div>
+                  <label for="reg-nombres">Nombres *</label>
+                  <input type="text" id="reg-nombres" name="nombres" required>
+                </div>
+                <div>
+                  <label for="reg-apellidos">Apellidos *</label>
+                  <input type="text" id="reg-apellidos" name="apellidos" required>
+                </div>
+              </div>
+              <label for="reg-correo">Correo electrónico *</label>
+              <input type="email" id="reg-correo" name="correo" required>
+              <label for="reg-password">Contraseña (mín. 10 caracteres) *</label>
+              <input type="password" id="reg-password" name="password" minlength="10" required>
+              <label for="reg-confirmar">Confirmar contraseña *</label>
+              <input type="password" id="reg-confirmar" name="confirmar_password" minlength="10" required>
+              <button type="submit" class="btn-block">Registrarme</button>
+              <p id="register-feedback" role="status"></p>
+            </form>
+            <div class="auth-links">
+              <button type="button" class="link-btn" id="btn-back-login-1">← Volver a iniciar sesión</button>
+            </div>
+          </div>
+
+          <!-- RECUPERACIÓN CON CÓDIGO TEMPORAL -->
+          <div id="view-reset" hidden>
+            <div class="auth-card-head">
+              <span class="eyebrow">🔑 Recuperación segura</span>
+              <h2>Restablecer contraseña</h2>
+              <p>Introduce el código temporal emitido por el propietario o soporte.</p>
+            </div>
+            <form id="reset-form">
+              <label for="rst-codigo">Código temporal *</label>
+              <input type="text" id="rst-codigo" name="codigo" required>
+              <label for="rst-nueva">Nueva contraseña (mín. 10 caracteres) *</label>
+              <input type="password" id="rst-nueva" name="nueva_password" minlength="10" required>
+              <label for="rst-confirmar">Confirmar nueva contraseña *</label>
+              <input type="password" id="rst-confirmar" name="confirmar_password" minlength="10" required>
+              <button type="submit" class="btn-block">Actualizar contraseña</button>
+              <p id="reset-feedback" role="status"></p>
+            </form>
+            <div class="auth-links">
+              <button type="button" class="link-btn" id="btn-back-login-2">← Volver a iniciar sesión</button>
+            </div>
+          </div>
+
+          <div class="auth-foot">
+            EvalúaCDR v1.0 · Educación en Venezuela · Offline-first
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       SHELL PRINCIPAL AUTENTICADO
+       Sidebar azul oscuro + Topbar + Contenido modular + Navegación móvil
+       ================================================================ -->
+  <div class="app-layout" id="app-shell" hidden>
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
+      <div class="tricolor-bar"></div>
+      <div class="sidebar-brand">
+        <img src="{{ url_for('static', filename='assets/icons/logo-evaluacdr.svg') }}" alt="EvalúaCDR">
+        <div>
+          <strong>Evalúa<span>CDR</span></strong>
+          <small>Gestión académica</small>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" data-nav="inicio">
+          <span class="nav-icon">🏠</span><span>Inicio</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="institucion">
+          <span class="nav-icon">🏫</span><span>Mi institución</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="docentes">
+          <span class="nav-icon">👨‍🏫</span><span>Gestión docente</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="estudiantes">
+          <span class="nav-icon">👥</span><span>Estudiantes</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="evaluacion">
+          <span class="nav-icon">📊</span><span>Evaluación</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="boletines">
+          <span class="nav-icon">📋</span><span>Boletines e informes</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="documentos">
+          <span class="nav-icon">📁</span><span>Documentación</span>
+        </button>
+
+        <div class="sidebar-divider"></div>
+
+        <button type="button" class="nav-item" data-nav="perfil">
+          <span class="nav-icon">👤</span><span>Mi perfil</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="plataforma">
+          <span class="nav-icon">⚙️</span><span>Configuración</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-row">
+          <span class="status-pill">
+            <span class="status-dot" id="net-dot"></span>
+            <span id="net-label">En línea</span>
+          </span>
+          <span>Sesión: 8h</span>
+        </div>
+        <div class="sidebar-user">
+          <div class="avatar-circle" id="sidebar-avatar">EC</div>
+          <div class="sidebar-user-info">
+            <strong id="sidebar-user-name">Usuario</strong>
+            <span id="sidebar-user-role">Docente</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Abrir menú">☰</button>
+        <div class="topbar-search">
+          <input type="text" id="global-search" placeholder="Buscar estudiante por cédula o nombre...">
+        </div>
+        <select class="topbar-inst-select" id="active-institution-select" aria-label="Institución activa">
+          <option value="">Sin institución</option>
+        </select>
+        <div class="topbar-actions" id="session-controls">
+          <button type="button" class="icon-btn" id="btn-alerts" title="Alertas y sincronización">
+            🔔<span class="badge-count" id="alerts-badge" hidden>0</span>
+          </button>
+          <span id="session-user" class="field-label" style="margin:0; font-size:0.84rem; display:none;"></span>
+          <button type="button" class="btn-logout" id="logout-button">Cerrar sesión</button>
+        </div>
+      </header>
+
+      <main class="content-body">
+        <section id="module-notice" aria-live="polite"></section>
+      </main>
+
+      <footer class="app-footer">
+        EvalúaCDR v1.0 · Plataforma venezolana de gestión académica · Alcance v1: Inicial, Primaria, Media General y Media Técnica
+      </footer>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Accesos rápidos móvil">
+      <button type="button" data-nav="inicio" class="active"><span>🏠</span><span>Inicio</span></button>
+      <button type="button" data-nav="institucion"><span>🏫</span><span>Institución</span></button>
+      <button type="button" data-nav="estudiantes"><span>👥</span><span>Estudiantes</span></button>
+      <button type="button" data-nav="evaluacion"><span>📊</span><span>Evaluación</span></button>
+      <button type="button" data-nav="boletines"><span>📋</span><span>Boletines</span></button>
+    </nav>
+  </div>
+
+  <!-- Contenedor global de toasts y modales (reemplaza alert/confirm nativos) -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+  <div class="modal-overlay" id="ec-modal-overlay" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="ec-modal-title">
+      <h3 id="ec-modal-title" style="margin:0 0 10px; color:var(--navy-900);"></h3>
+      <div id="ec-modal-body" style="color:var(--text-muted); font-size:0.92rem;"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="ec-modal-cancel">Cancelar</button>
+        <button type="button" class="btn-primary" id="ec-modal-confirm" style="margin-top:0;">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/modules_ui.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

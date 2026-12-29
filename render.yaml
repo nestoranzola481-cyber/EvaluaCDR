@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: evaluacdr
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt gunicorn
+    startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 60
+    healthCheckPath: /api/estado
+    envVars:
+      - key: EVALUACDR_DATA_DIR
+        value: /tmp/evaluacdr_data
+      - key: EVALUACDR_DEBUG
+        value: "0"
+      - key: EVALUACDR_COOKIE_SECURE
+        value: "1"
+      - key: EVALUACDR_SECRET_KEY
+        generateValue: true

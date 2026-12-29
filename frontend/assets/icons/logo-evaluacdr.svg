@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="EvalúaCDR">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d2a5c"/>
+      <stop offset="100%" stop-color="#1547a8"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe14d"/>
+      <stop offset="100%" stop-color="#f5b800"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="112" height="112" rx="26" fill="url(#bg)"/>
+  <!-- Estrella dorada superior -->
+  <polygon points="60,18 64.2,28.8 75.8,29.5 66.8,37.1 69.8,48.5 60,42.1 50.2,48.5 53.2,37.1 44.2,29.5 55.8,28.8" fill="url(#gold)"/>
+  <!-- Libro abierto estilizado -->
+  <path d="M22,56 C38,49 52,54 60,64 C68,54 82,49 98,56 L94,86 C79,80 68,84 60,92 C52,84 41,80 26,86 Z" fill="#ffffff"/>
+  <path d="M28,60 C40,55 51,59 58,68 L58,86 C49,79 39,77 30,82 Z" fill="#e6f0ff"/>
+  <path d="M92,60 C80,55 69,59 62,68 L62,86 C71,79 81,77 90,82 Z" fill="#dceaff"/>
+  <!-- Franja tricolor inferior discreta -->
+  <rect x="24" y="96" width="24" height="5" rx="2.5" fill="#f7d117"/>
+  <rect x="48" y="96" width="24" height="5" rx="2.5" fill="#1a66ff"/>
+  <rect x="72" y="96" width="24" height="5" rx="2.5" fill="#cf142b"/>
+</svg>
