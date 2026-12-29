@@ -79,6 +79,7 @@ jobs:
               p.unlink(missing_ok=True)
           PY
           cp packaging/android/capacitor.config.json android-shell/
+          python3 -c "import json; p='android-shell/capacitor.config.json'; d=json.load(open(p)); d['webDir']='www'; json.dump(d, open(p,'w'), indent=2)"
           cd android-shell
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
