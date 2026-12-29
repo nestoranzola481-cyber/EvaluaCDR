@@ -386,5 +386,117 @@ class TestEvaluaCDRE2E(unittest.TestCase):
         self.assertEqual(len(c_doc.get("/api/notificaciones").get_json()["notificaciones"]), 0)
 
 
+class TestSetupPropietarioInicial(unittest.TestCase):
+    def setUp(self):
+        try:
+            import flask  # noqa: F401
+        except ImportError:
+            raise unittest.SkipTest("Flask no instalado en este entorno.")
+
+        self.tmp = tempfile.TemporaryDirectory(prefix="evaluacdr_setup_")
+        import db
+        import app as flask_app_mod
+
+        self.old_data = db.DATA_DIR
+        self.old_path = db.DB_PATH
+        self.old_code = os.environ.pop("EVALUACDR_SETUP_CODE", None)
+
+        db.DATA_DIR = Path(self.tmp.name)
+        db.DB_PATH = db.DATA_DIR / "evaluacdr.db"
+        db.inicializar_db()
+        self.app = flask_app_mod.app
+        self.app.config["TESTING"] = True
+
+    def tearDown(self):
+        import db
+        db.DATA_DIR = self.old_data
+        db.DB_PATH = self.old_path
+        if self.old_code is not None:
+            os.environ["EVALUACDR_SETUP_CODE"] = self.old_code
+        else:
+            os.environ.pop("EVALUACDR_SETUP_CODE", None)
+        self.tmp.cleanup()
+
+    def test_activar_cuenta_pendiente_como_fundador_una_sola_vez(self):
+        c = self.app.test_client()
+        # 1. Al inicio no hay superadmin -> setup requerido
+        st = c.get("/api/setup/estado").get_json()
+        self.assertTrue(st["setup_requerido"])
+        self.assertFalse(st["requiere_codigo"])
+
+        # 2. Usuario se registra normal -> queda pendiente
+        r_reg = c.post("/api/registro", json={
+            "cedula": "V-11223344", "nombres": "Fundador", "apellidos": "Uno",
+            "correo": "fundador@evaluacdr.ve", "password": "ClaveFundador2026!",
+            "confirmar_password": "ClaveFundador2026!",
+        })
+        self.assertEqual(r_reg.status_code, 201)
+
+        # 3. Intentar login avisa SETUP_REQUERIDO
+        r_log = c.post("/api/login", json={"identificador": "fundador@evaluacdr.ve", "password": "ClaveFundador2026!"})
+        self.assertEqual(r_log.status_code, 403)
+        self.assertEqual(r_log.get_json().get("code"), "SETUP_REQUERIDO")
+
+        # 4. Contraseña incorrecta NO permite robar la cuenta pendiente
+        r_bad = c.post("/api/setup/propietario", json={
+            "modo": "activar_existente", "identificador": "fundador@evaluacdr.ve", "password": "otra",
+        })
+        self.assertEqual(r_bad.status_code, 401)
+
+        # 5. Contraseña correcta activa y promueve a superadmin e inicia sesión
+        r_ok = c.post("/api/setup/propietario", json={
+            "modo": "activar_existente", "identificador": "fundador@evaluacdr.ve", "password": "ClaveFundador2026!",
+        })
+        self.assertEqual(r_ok.status_code, 201)
+        tok = r_ok.get_json()["csrf_token"]
+        self.assertIn("superadmin", r_ok.get_json()["usuario"]["roles_plataforma"])
+
+        # 6. Ya NO se permite repetir setup nunca más
+        self.assertFalse(c.get("/api/setup/estado").get_json()["setup_requerido"])
+        r_again = c.post("/api/setup/propietario", json={
+            "modo": "crear", "cedula": "V-99999999", "nombres": "Otro", "apellidos": "Intento",
+            "correo": "otro@evaluacdr.ve", "password": "ClaveLarga2026!", "confirmar_password": "ClaveLarga2026!",
+        })
+        self.assertEqual(r_again.status_code, 403)
+
+        # 7. Próximo usuario registrado sí queda pendiente y el fundador lo aprueba
+        c2 = self.app.test_client()
+        u2_id = c2.post("/api/registro", json={
+            "cedula": "V-55667788", "nombres": "Docente", "apellidos": "Nuevo",
+            "correo": "docnuevo@evaluacdr.ve", "password": "ClaveDocNuevo2026!",
+            "confirmar_password": "ClaveDocNuevo2026!",
+        }).get_json()["id"]
+        r_l2 = c2.post("/api/login", json={"identificador": "docnuevo@evaluacdr.ve", "password": "ClaveDocNuevo2026!"})
+        self.assertEqual(r_l2.status_code, 403)
+        self.assertNotEqual(r_l2.get_json().get("code"), "SETUP_REQUERIDO")
+
+        usuarios = c.get("/api/plataforma/usuarios").get_json()
+        self.assertEqual(usuarios["pendientes"], 1)
+        self.assertEqual(usuarios["usuarios"][0]["id"], u2_id)
+        self.assertEqual(
+            c.put(f"/api/plataforma/usuarios/{u2_id}/estado", json={"estado": "activo"}, headers={"X-CSRF-Token": tok}).status_code,
+            200,
+        )
+        self.assertEqual(
+            c2.post("/api/login", json={"identificador": "docnuevo@evaluacdr.ve", "password": "ClaveDocNuevo2026!"}).status_code,
+            200,
+        )
+
+    def test_crear_fundador_con_codigo_setup_obligatorio(self):
+        os.environ["EVALUACDR_SETUP_CODE"] = "CLAVE-INSTALACION-99"
+        c = self.app.test_client()
+        self.assertTrue(c.get("/api/setup/estado").get_json()["requiere_codigo"])
+
+        base_payload = {
+            "modo": "crear", "cedula": "V-12340000", "nombres": "Néstor", "apellidos": "Fundador",
+            "correo": "nestor@evaluacdr.ve", "password": "SuperClave2026!", "confirmar_password": "SuperClave2026!",
+        }
+        # Sin código o código erróneo -> 403
+        self.assertEqual(c.post("/api/setup/propietario", json=base_payload).status_code, 403)
+        self.assertEqual(c.post("/api/setup/propietario", json={**base_payload, "setup_code": "MAL"}).status_code, 403)
+        # Con código correcto -> 201
+        self.assertEqual(c.post("/api/setup/propietario", json={**base_payload, "setup_code": "CLAVE-INSTALACION-99"}).status_code, 201)
+
+
 if __name__ == "__main__":
     unittest.main()

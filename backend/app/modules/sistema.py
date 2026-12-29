@@ -2,6 +2,8 @@
 
 import hashlib
 import json
+import os
+import re
 import secrets
 import sqlite3
 import uuid
@@ -9,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from flask import Blueprint, jsonify, request, send_file, session
-from werkzeug.security import generate_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
 import db
 from db import conectar
@@ -19,6 +21,7 @@ from security import (
     bp_requiere_plataforma,
     bp_requiere_sesion,
     obtener_membresia,
+    obtener_o_crear_csrf_token,
     registrar_auditoria,
     tiene_rol_plataforma,
 )
@@ -193,6 +196,214 @@ def descargar_doc_operativo(institucion_id, doc_id):
 
 
 # ============================================================
+# CONFIGURACIÓN INICIAL DEL PROPIETARIO / SUPERADMIN
+# Solo habilitada cuando NO existe ningún superadmin activo.
+# ============================================================
+
+def _existe_superadmin_activo(conexion):
+    fila = conexion.execute(
+        """
+        SELECT 1
+        FROM platform_admins pa
+        INNER JOIN users u ON u.id = pa.user_id
+        WHERE pa.rol = 'superadmin'
+          AND pa.estado = 'activo'
+          AND u.estado = 'activo'
+        LIMIT 1
+        """
+    ).fetchone()
+    return fila is not None
+
+
+@bp.route("/api/setup/estado", methods=["GET"])
+def estado_setup_inicial():
+    conexion = conectar()
+    try:
+        requerido = not _existe_superadmin_activo(conexion)
+        setup_code = os.environ.get("EVALUACDR_SETUP_CODE", "").strip()
+        return jsonify({
+            "setup_requerido": requerido,
+            "requiere_codigo": bool(setup_code),
+        }), 200
+    finally:
+        conexion.close()
+
+
+@bp.route("/api/setup/propietario", methods=["POST"])
+def configurar_propietario_inicial():
+    """Crea o activa la cuenta del fundador como superadmin inicial (solo una vez)."""
+    datos = request.get_json(silent=True) or {}
+    setup_code_env = os.environ.get("EVALUACDR_SETUP_CODE", "").strip()
+    if setup_code_env:
+        codigo_enviado = str(datos.get("setup_code", "")).strip()
+        if not codigo_enviado or not secrets.compare_digest(codigo_enviado, setup_code_env):
+            return jsonify({
+                "error": "Código de configuración inicial inválido o ausente."
+            }), 403
+
+    modo = str(datos.get("modo", "crear")).strip()
+    if modo not in ("crear", "activar_existente"):
+        return jsonify({"error": "Modo de configuración inválido."}), 400
+
+    conexion = conectar()
+    try:
+        # Bloqueo inmediato para evitar que dos solicitudes simultáneas reclamen superadmin.
+        conexion.execute("BEGIN IMMEDIATE")
+
+        if _existe_superadmin_activo(conexion):
+            conexion.rollback()
+            return jsonify({
+                "error": "La configuración inicial ya fue completada. Inicia sesión normalmente."
+            }), 403
+
+        if modo == "activar_existente":
+            identificador = str(datos.get("identificador", "")).strip()
+            password = str(datos.get("password", ""))
+            if not identificador or not password:
+                conexion.rollback()
+                return jsonify({"error": "Introduce tu correo o cédula y tu contraseña."}), 400
+
+            usuario = conexion.execute(
+                """
+                SELECT u.id, u.email, u.password_hash, u.estado,
+                       p.cedula, p.nombres, p.apellidos
+                FROM users u
+                INNER JOIN user_profiles p ON p.user_id = u.id
+                WHERE u.email = ? COLLATE NOCASE
+                   OR p.cedula = ? COLLATE NOCASE
+                LIMIT 1
+                """,
+                (identificador, identificador),
+            ).fetchone()
+
+            if usuario is None or not check_password_hash(usuario["password_hash"], password):
+                conexion.rollback()
+                return jsonify({"error": "Credenciales incorrectas."}), 401
+
+            user_id = usuario["id"]
+            email = usuario["email"]
+            cedula = usuario["cedula"]
+            nombres = usuario["nombres"]
+            apellidos = usuario["apellidos"]
+
+            conexion.execute(
+                "UPDATE users SET estado = 'activo', actualizado_en = CURRENT_TIMESTAMP WHERE id = ?",
+                (user_id,),
+            )
+            accion_aud = "setup_propietario_activacion"
+            obs_pa = "Activación y titularidad inicial del fundador desde configuración inicial."
+        else:
+            cedula = str(datos.get("cedula", "")).strip().upper()
+            nombres = str(datos.get("nombres", "")).strip()
+            apellidos = str(datos.get("apellidos", "")).strip()
+            email = str(datos.get("correo", "")).strip().lower()
+            password = str(datos.get("password", ""))
+            confirmar = str(datos.get("confirmar_password", ""))
+
+            if not all([cedula, nombres, apellidos, email, password, confirmar]):
+                conexion.rollback()
+                return jsonify({"error": "Todos los campos son obligatorios."}), 400
+            if not re.fullmatch(r"[A-Z0-9-]{5,20}", cedula):
+                conexion.rollback()
+                return jsonify({"error": "La cédula tiene un formato no válido."}), 400
+            if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+                conexion.rollback()
+                return jsonify({"error": "Introduce un correo electrónico válido."}), 400
+            if len(password) < 10:
+                conexion.rollback()
+                return jsonify({"error": "La contraseña debe tener al menos 10 caracteres."}), 400
+            if password != confirmar:
+                conexion.rollback()
+                return jsonify({"error": "Las contraseñas no coinciden."}), 400
+
+            existente_ced = conexion.execute(
+                "SELECT 1 FROM user_profiles WHERE cedula = ?",
+                (cedula,),
+            ).fetchone()
+            existente_mail = conexion.execute(
+                "SELECT 1 FROM users WHERE email = ? COLLATE NOCASE",
+                (email,),
+            ).fetchone()
+            if existente_ced or existente_mail:
+                conexion.rollback()
+                return jsonify({
+                    "error": "Esa cuenta ya está registrada. Usa «Activar mi cuenta existente» con tu contraseña."
+                }), 409
+
+            cur = conexion.execute(
+                "INSERT INTO users (email, password_hash, estado) VALUES (?, ?, 'activo')",
+                (email, generate_password_hash(password)),
+            )
+            user_id = cur.lastrowid
+            conexion.execute(
+                "INSERT INTO user_profiles (user_id, cedula, nombres, apellidos) VALUES (?, ?, ?, ?)",
+                (user_id, cedula, nombres, apellidos),
+            )
+            accion_aud = "setup_propietario_creacion"
+            obs_pa = "Creación inicial del fundador como superadmin."
+
+        pa_row = conexion.execute(
+            "SELECT id FROM platform_admins WHERE user_id = ? AND rol = 'superadmin'",
+            (user_id,),
+        ).fetchone()
+        if pa_row:
+            pa_id = pa_row["id"]
+            conexion.execute(
+                "UPDATE platform_admins SET estado = 'activo', revoked_at = NULL, observaciones = ? WHERE id = ?",
+                (obs_pa, pa_id),
+            )
+        else:
+            pa_id = conexion.execute(
+                """
+                INSERT INTO platform_admins (user_id, rol, estado, granted_by, observaciones)
+                VALUES (?, 'superadmin', 'activo', NULL, ?)
+                """,
+                (user_id, obs_pa),
+            ).lastrowid
+
+        conexion.execute(
+            """
+            INSERT INTO platform_admin_events (
+                platform_admin_id, user_id, rol, accion, ejecutado_por, origen, observaciones
+            )
+            VALUES (?, ?, 'superadmin', 'otorgado', NULL, 'bootstrap_local', ?)
+            """,
+            (pa_id, user_id, obs_pa),
+        )
+        registrar_auditoria(
+            conexion, user_id, "plataforma", accion_aud,
+            "users", user_id,
+            valor_nuevo={"rol_plataforma": "superadmin", "estado": "activo"},
+            motivo=obs_pa,
+        )
+        conexion.commit()
+
+        session.clear()
+        session.permanent = True
+        session["user_id"] = user_id
+        csrf_token = obtener_o_crear_csrf_token()
+
+        return jsonify({
+            "mensaje": "Cuenta fundador activada como superadministrador. Ya puedes verificar y activar otros usuarios en Configuración.",
+            "csrf_token": csrf_token,
+            "usuario": {
+                "id": user_id,
+                "email": email,
+                "cedula": cedula,
+                "nombres": nombres,
+                "apellidos": apellidos,
+                "roles_plataforma": ["superadmin"],
+                "permisos_plataforma": ["superadmin", "calendar_manager"],
+            },
+        }), 201
+    except sqlite3.IntegrityError:
+        conexion.rollback()
+        return jsonify({"error": "No fue posible completar la configuración inicial por un conflicto de datos."}), 409
+    finally:
+        conexion.close()
+
+
+# ============================================================
 # GESTIÓN DE CUENTAS Y RECUPERACIÓN SEGURA (superadmin)
 # ============================================================
 
@@ -207,10 +418,13 @@ def listar_usuarios_plataforma():
                    p.cedula, p.nombres, p.apellidos
             FROM users u
             LEFT JOIN user_profiles p ON p.user_id = u.id
-            ORDER BY u.id DESC
+            ORDER BY CASE u.estado WHEN 'pendiente' THEN 0 WHEN 'activo' THEN 1 ELSE 2 END,
+                     u.id DESC
             """
         ).fetchall()
-        return jsonify({"usuarios": [dict(f) for f in filas]}), 200
+        lista = [dict(f) for f in filas]
+        pendientes = sum(1 for u in lista if u["estado"] == "pendiente")
+        return jsonify({"usuarios": lista, "pendientes": pendientes}), 200
     finally:
         conexion.close()
 

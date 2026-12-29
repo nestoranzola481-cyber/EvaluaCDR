@@ -2945,6 +2945,25 @@ function mostrarPanelAcceso() {
     panelAcceso.hidden = false;
     if (controlesSesion) controlesSesion.hidden = true;
     if (nombreSesion) nombreSesion.textContent = "";
+    comprobarEstadoSetup();
+}
+
+async function comprobarEstadoSetup() {
+    const cta = document.getElementById("setup-cta-box");
+    try {
+        const res = await fetch("/api/setup/estado", { credentials: "same-origin" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const requerido = !!data.setup_requerido;
+        if (cta) cta.hidden = !requerido;
+        document.querySelectorAll(".setup-code-wrap").forEach((el) => {
+            el.hidden = !data.requiere_codigo;
+            const inp = el.querySelector("input");
+            if (inp) inp.required = !!data.requiere_codigo;
+        });
+    } catch (_) {
+        if (cta) cta.hidden = true;
+    }
 }
 
 async function comprobarSesion() {
@@ -2995,6 +3014,11 @@ formularioLogin.addEventListener("submit", async (evento) => {
         const resultado = await respuesta.json();
 
         if (!respuesta.ok) {
+            if (resultado.code === "SETUP_REQUERIDO") {
+                comprobarEstadoSetup();
+                const cta = document.getElementById("setup-cta-box");
+                if (cta) cta.hidden = false;
+            }
             throw new Error(
                 resultado.error || "No fue posible iniciar sesión."
             );
@@ -3013,22 +3037,72 @@ formularioLogin.addEventListener("submit", async (evento) => {
     }
 });
 
-// Alternar vistas Login / Registro / Recuperación
+// Alternar vistas Login / Registro / Recuperación / Configuración inicial fundador
 const viewLogin = document.getElementById("view-login");
 const viewRegister = document.getElementById("view-register");
 const viewReset = document.getElementById("view-reset");
+const viewSetup = document.getElementById("view-setup");
 
 function mostrarVistaAuth(cual) {
     if (!viewLogin || !viewRegister || !viewReset) return;
     viewLogin.hidden = cual !== "login";
     viewRegister.hidden = cual !== "register";
     viewReset.hidden = cual !== "reset";
+    if (viewSetup) viewSetup.hidden = cual !== "setup";
 }
 
 document.getElementById("btn-show-register")?.addEventListener("click", () => mostrarVistaAuth("register"));
 document.getElementById("btn-show-reset")?.addEventListener("click", () => mostrarVistaAuth("reset"));
+document.getElementById("btn-show-setup")?.addEventListener("click", () => mostrarVistaAuth("setup"));
 document.getElementById("btn-back-login-1")?.addEventListener("click", () => mostrarVistaAuth("login"));
 document.getElementById("btn-back-login-2")?.addEventListener("click", () => mostrarVistaAuth("login"));
+document.getElementById("btn-back-login-3")?.addEventListener("click", () => mostrarVistaAuth("login"));
+
+// Tabs dentro de Configuración inicial (activar cuenta pendiente vs crear desde cero)
+const tabSetupAct = document.getElementById("tab-setup-activar");
+const tabSetupCrear = document.getElementById("tab-setup-crear");
+const formSetupAct = document.getElementById("setup-activar-form");
+const formSetupCrear = document.getElementById("setup-crear-form");
+
+function mostrarTabSetup(cual) {
+    const activar = cual === "activar";
+    if (tabSetupAct) tabSetupAct.classList.toggle("active", activar);
+    if (tabSetupCrear) tabSetupCrear.classList.toggle("active", !activar);
+    if (formSetupAct) formSetupAct.hidden = !activar;
+    if (formSetupCrear) formSetupCrear.hidden = activar;
+}
+tabSetupAct?.addEventListener("click", () => mostrarTabSetup("activar"));
+tabSetupCrear?.addEventListener("click", () => mostrarTabSetup("crear"));
+
+async function enviarSetupPropietario(modo, form) {
+    const fb = document.getElementById("setup-feedback");
+    if (fb) fb.textContent = "";
+    try {
+        const datos = Object.fromEntries(new FormData(form).entries());
+        datos.modo = modo;
+        const res = await ecFetch("/api/setup/propietario", { method: "POST", body: datos });
+        form.reset();
+        mostrarVistaAuth("login");
+        const cta = document.getElementById("setup-cta-box");
+        if (cta) cta.hidden = true;
+        mostrarPanelPrincipal(res.usuario, res.csrf_token);
+        ecToast(res.mensaje, "ok");
+    } catch (err) {
+        if (fb) {
+            fb.textContent = err.message;
+            fb.style.color = "red";
+        }
+    }
+}
+
+formSetupAct?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    enviarSetupPropietario("activar_existente", e.target);
+});
+formSetupCrear?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    enviarSetupPropietario("crear", e.target);
+});
 
 // Mostrar / ocultar contraseña en login
 document.getElementById("toggle-login-pwd")?.addEventListener("click", (e) => {

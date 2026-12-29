@@ -1867,7 +1867,10 @@ async function ecRenderPlataforma(cont) {
       </div>
 
       <div class="card" style="margin-bottom:16px;">
-        <h3 style="margin-top:0;">Gestión de cuentas de usuario</h3>
+        <div class="card-head" style="flex-wrap:wrap;">
+          <h3 style="margin:0;">Gestión de cuentas de usuario</h3>
+          ${usrD.pendientes ? `<span class="pill pill-orange">${usrD.pendientes} pendiente(s) por verificar</span>` : `<span class="pill pill-green">Sin pendientes</span>`}
+        </div>
         <div class="table-wrap">
           <table class="ec-table">
             <thead><tr><th>ID</th><th>Cédula</th><th>Nombre</th><th>Correo</th><th>Estado</th><th>Acciones</th></tr></thead>
@@ -1878,10 +1881,10 @@ async function ecRenderPlataforma(cont) {
                   <td>${ecEscape(u.cedula)}</td>
                   <td>${ecEscape(u.nombres)} ${ecEscape(u.apellidos)}</td>
                   <td>${ecEscape(u.email)}</td>
-                  <td><span class="pill ${u.estado === "activo" ? "pill-green" : "pill-orange"}">${ecEscape(u.estado)}</span></td>
+                  <td><span class="pill ${u.estado === "activo" ? "pill-green" : u.estado === "pendiente" ? "pill-orange" : "pill-red"}">${ecEscape(u.estado)}</span></td>
                   <td>
-                    <button type="button" class="btn-success btn-sm" data-usr-est="${u.id}" data-nuevo="activo">Activar</button>
-                    <button type="button" class="btn-danger btn-sm" data-usr-est="${u.id}" data-nuevo="suspendido">Suspender</button>
+                    ${u.estado !== "activo" ? `<button type="button" class="btn-success btn-sm" data-usr-est="${u.id}" data-nuevo="activo">${u.estado === "pendiente" ? "Aprobar y activar" : "Reactivar"}</button>` : ""}
+                    ${u.estado !== "suspendido" && (!EC.user || u.id !== EC.user.id) ? `<button type="button" class="btn-danger btn-sm" data-usr-est="${u.id}" data-nuevo="suspendido">Suspender</button>` : ""}
                     <button type="button" class="btn-secondary btn-sm" data-usr-rst="${u.id}">Código recuperación</button>
                   </td>
                 </tr>

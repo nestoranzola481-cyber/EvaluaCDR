@@ -1,4 +1,4 @@
-const CACHE_NAME = "evaluacdr-shell-v2";
+const CACHE_NAME = "evaluacdr-shell-v3";
 const SHELL_ASSETS = [
   "/",
   "/manifest.json",

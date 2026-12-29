@@ -259,7 +259,14 @@ def validar_csrf_si_aplica():
     """Exige X-CSRF-Token en métodos mutadores para sesiones de navegador con token emitido."""
     if request.method in ("GET", "HEAD", "OPTIONS"):
         return None
-    if request.path in ("/api/login", "/api/registro", "/api/logout", "/api/recuperar-clave", "/api/restablecer-clave"):
+    if request.path in (
+        "/api/login",
+        "/api/registro",
+        "/api/logout",
+        "/api/recuperar-clave",
+        "/api/restablecer-clave",
+        "/api/setup/propietario",
+    ):
         return None
     token_sesion = session.get("csrf_token")
     if not token_sesion:

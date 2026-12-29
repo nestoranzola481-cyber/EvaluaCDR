@@ -1939,8 +1939,28 @@ def iniciar_sesion():
 
         if usuario["estado"] != "activo":
             registrar_login_attempt(identificador, False, ip_origen)
+            if usuario["estado"] == "pendiente":
+                existe_sa = conexion.execute(
+                    """
+                    SELECT 1
+                    FROM platform_admins pa
+                    INNER JOIN users u ON u.id = pa.user_id
+                    WHERE pa.rol = 'superadmin'
+                      AND pa.estado = 'activo'
+                      AND u.estado = 'activo'
+                    LIMIT 1
+                    """
+                ).fetchone()
+                if not existe_sa:
+                    return jsonify({
+                        "error": "Tu cuenta está pendiente de verificación y aún no existe un superadministrador. Usa «Configuración inicial del fundador» para activarla.",
+                        "code": "SETUP_REQUERIDO"
+                    }), 403
+                return jsonify({
+                    "error": "Tu cuenta está pendiente de verificación por el superadministrador de la plataforma."
+                }), 403
             return jsonify({
-                "error": "No fue posible iniciar sesión. Verifica el estado de tu cuenta."
+                "error": "Tu cuenta no está activa. Contacta al superadministrador."
             }), 403
 
         registrar_login_attempt(identificador, True, ip_origen)

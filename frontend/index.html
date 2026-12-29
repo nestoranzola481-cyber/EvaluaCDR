@@ -84,8 +84,66 @@
               <button type="submit" id="login-button" class="btn-block">Iniciar sesión →</button>
               <p id="login-feedback" role="status"></p>
             </form>
+            <div id="setup-cta-box" class="alert-warn" style="margin-top:12px;" hidden>
+              <strong>Configuración inicial pendiente</strong>
+              <p style="margin:4px 0 8px; font-size:0.83rem;">Aún no existe un superadministrador en esta instalación.</p>
+              <button type="button" class="btn-primary btn-sm btn-block" id="btn-show-setup" style="margin-top:0;">Configurar cuenta fundador (Superadmin) →</button>
+            </div>
             <div class="auth-links">
               ¿Aún no tienes cuenta? <button type="button" class="link-btn" id="btn-show-register">Crear cuenta docente</button>
+            </div>
+          </div>
+
+          <!-- CONFIGURACIÓN INICIAL DEL FUNDADOR (SOLO SI NO HAY SUPERADMIN) -->
+          <div id="view-setup" hidden>
+            <div class="auth-card-head">
+              <span class="eyebrow">🛡️ Primer arranque</span>
+              <h2>Cuenta fundador (Superadmin)</h2>
+              <p>Este paso aparece una sola vez. Luego podrás verificar y activar las próximas cuentas desde Configuración.</p>
+            </div>
+            <div class="subtabs" style="margin-bottom:12px; padding-bottom:8px;">
+              <button type="button" class="subtab active" id="tab-setup-activar" style="flex:1;">Ya me registré</button>
+              <button type="button" class="subtab" id="tab-setup-crear" style="flex:1;">Crear desde cero</button>
+            </div>
+            <form id="setup-activar-form">
+              <label for="sa-act-ident">Correo o cédula de tu cuenta pendiente *</label>
+              <input type="text" id="sa-act-ident" name="identificador" placeholder="Ej.: V-12345678 o correo" required>
+              <label for="sa-act-pwd">Tu contraseña *</label>
+              <input type="password" id="sa-act-pwd" name="password" required>
+              <div class="setup-code-wrap" hidden>
+                <label for="sa-act-code">Código de configuración inicial *</label>
+                <input type="text" id="sa-act-code" name="setup_code" autocomplete="off">
+              </div>
+              <button type="submit" class="btn-block">Activar mi cuenta como Superadmin →</button>
+            </form>
+            <form id="setup-crear-form" hidden>
+              <label for="sa-cedula">Cédula de identidad *</label>
+              <input type="text" id="sa-cedula" name="cedula" placeholder="Ej.: V-12345678" required>
+              <div class="form-grid">
+                <div>
+                  <label for="sa-nombres">Nombres *</label>
+                  <input type="text" id="sa-nombres" name="nombres" required>
+                </div>
+                <div>
+                  <label for="sa-apellidos">Apellidos *</label>
+                  <input type="text" id="sa-apellidos" name="apellidos" required>
+                </div>
+              </div>
+              <label for="sa-correo">Correo electrónico *</label>
+              <input type="email" id="sa-correo" name="correo" required>
+              <label for="sa-password">Contraseña (mín. 10 caracteres) *</label>
+              <input type="password" id="sa-password" name="password" minlength="10" required>
+              <label for="sa-confirmar">Confirmar contraseña *</label>
+              <input type="password" id="sa-confirmar" name="confirmar_password" minlength="10" required>
+              <div class="setup-code-wrap" hidden>
+                <label for="sa-code">Código de configuración inicial *</label>
+                <input type="text" id="sa-code" name="setup_code" autocomplete="off">
+              </div>
+              <button type="submit" class="btn-block">Crear cuenta fundador y entrar →</button>
+            </form>
+            <p id="setup-feedback" role="status"></p>
+            <div class="auth-links">
+              <button type="button" class="link-btn" id="btn-back-login-3">← Volver a iniciar sesión</button>
             </div>
           </div>
 
