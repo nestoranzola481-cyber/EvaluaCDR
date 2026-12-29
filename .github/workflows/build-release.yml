@@ -1,4 +1,4 @@
-name: Build EvaluaCDR (EXE + APK)
+name: Build EvaluaCDR (EXE + Signed Release APK + AAB)
 
 on:
   workflow_dispatch:
@@ -25,6 +25,7 @@ jobs:
       - name: Verificar sintaxis
         run: |
           python -m py_compile backend/app/app.py backend/app/db.py backend/app/domain_rules.py backend/app/pdf_local.py backend/app/backup_service.py backend/app/security.py backend/app/modules/*.py desktop_launcher.py
+          node --check frontend/js/offline_store.js
           node --check frontend/js/api.js
           node --check frontend/js/modules_ui.js
           node --check frontend/js/app.js
@@ -40,7 +41,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Instalar dependencias y PyInstaller
-        run: pip install -r requirements.txt pyinstaller
+        run: pip install -r requirements.txt pyinstaller pillow
       - name: Compilar EvaluaCDR.exe
         run: pyinstaller --clean packaging/windows/EvaluaCDR.spec
       - name: Subir artefacto EXE
@@ -49,11 +50,14 @@ jobs:
           name: EvaluaCDR-Windows-EXE
           path: dist/EvaluaCDR.exe
 
-  build-android-apk:
+  build-android-release:
     needs: tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -61,11 +65,23 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "21"
-      - name: Empaquetar shell Capacitor Android (APK debug)
+      - name: Instalar Pillow para iconos Android
+        run: pip install pillow
+      - name: Preparar proyecto Capacitor Android firmado (APK + AAB)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASS" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASS" ]; then
+            echo "ERROR: Faltan secretos de firma Android (ANDROID_KEYSTORE_BASE64 / PASSWORD / ALIAS)."
+            exit 1
+          fi
+
           mkdir -p android-shell/www
           cp -r frontend/* android-shell/www/
-          # Renderizar rutas Flask url_for(...) a rutas estáticas relativas para WebView Android
           python3 - <<'PY'
           import re
           from pathlib import Path
@@ -74,17 +90,19 @@ jobs:
           html = re.sub(r"\{\{\s*url_for\('static',\s*filename='([^']+)'\)\s*\}\}", r"./\1", html)
           html = html.replace('href="/manifest.json"', 'href="./manifest.json"')
           idx.write_text(html, encoding="utf-8")
-          # Limpiar copias históricas si existieran
           for p in Path("android-shell/www").rglob("*_antes_*"):
               p.unlink(missing_ok=True)
           PY
+
           cp packaging/android/capacitor.config.json android-shell/
           python3 -c "import json; p='android-shell/capacitor.config.json'; d=json.load(open(p)); d['webDir']='www'; json.dump(d, open(p,'w'), indent=2)"
+
           cd android-shell
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap add android
-          # Declarar permisos Android recomendados (solo se solicitan en tiempo de ejecución al usar cada función)
+
+          # 1. Permisos recomendados (cámara/micrófono opcionales, notificaciones, media)
           python3 - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
@@ -116,19 +134,120 @@ jobs:
                   root.insert(0, el)
           tree.write(manifest, encoding="utf-8", xml_declaration=True)
           PY
+
+          # 2. Iconos oficiales EvalúaCDR en todas las densidades Android
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageDraw
+
+          src = Image.open("www/assets/icons/icon-512.png").convert("RGBA")
+          res_dir = Path("android/app/src/main/res")
+          densities = {
+              "mipmap-mdpi": (48, 108),
+              "mipmap-hdpi": (72, 162),
+              "mipmap-xhdpi": (96, 216),
+              "mipmap-xxhdpi": (144, 324),
+              "mipmap-xxxhdpi": (192, 432),
+          }
+          for folder, (legacy_sz, fg_sz) in densities.items():
+              d = res_dir / folder
+              d.mkdir(parents=True, exist_ok=True)
+              icon = src.resize((legacy_sz, legacy_sz), Image.Resampling.LANCZOS)
+              icon.save(d / "ic_launcher.png", "PNG")
+
+              mask = Image.new("L", (legacy_sz, legacy_sz), 0)
+              ImageDraw.Draw(mask).ellipse([0, 0, legacy_sz - 1, legacy_sz - 1], fill=255)
+              rnd = Image.new("RGBA", (legacy_sz, legacy_sz), (0, 0, 0, 0))
+              rnd.paste(icon, (0, 0), mask)
+              rnd.save(d / "ic_launcher_round.png", "PNG")
+
+              fg = Image.new("RGBA", (fg_sz, fg_sz), (0, 0, 0, 0))
+              inner = int(fg_sz * 0.66)
+              fg_logo = src.resize((inner, inner), Image.Resampling.LANCZOS)
+              off = (fg_sz - inner) // 2
+              fg.paste(fg_logo, (off, off), fg_logo)
+              fg.save(d / "ic_launcher_foreground.png", "PNG")
+
+          bg_xml = res_dir / "values" / "ic_launcher_background.xml"
+          bg_xml.parent.mkdir(parents=True, exist_ok=True)
+          bg_xml.write_text(
+              '<?xml version="1.0" encoding="utf-8"?>\n'
+              '<resources>\n'
+              '    <color name="ic_launcher_background">#0d2a5c</color>\n'
+              '</resources>\n',
+              encoding="utf-8",
+          )
+          PY
+
+          # 3. Decodificar upload keystore y configurar signingConfigs.release + versionCode/versionName
+          echo "$KEYSTORE_B64" | base64 -d > android/app/evaluacdr-upload.p12
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+
+          ref = os.environ.get("REF_NAME", "v1.0.5")
+          m = re.match(r"^v?(\d+)\.(\d+)\.(\d+)", ref)
+          if m:
+              maj, min_, pat = map(int, m.groups())
+              ver_name = f"{maj}.{min_}.{pat}"
+              ver_code = maj * 10000 + min_ * 100 + pat
+          else:
+              ver_name = "1.0.5"
+              ver_code = 10005
+
+          gradle_path = Path("android/app/build.gradle")
+          txt = gradle_path.read_text(encoding="utf-8")
+          txt = re.sub(r"versionCode\s+\d+", f"versionCode {ver_code}", txt)
+          txt = re.sub(r'versionName\s+"[^"]*"', f'versionName "{ver_name}"', txt)
+
+          signing_block = """
+              signingConfigs {
+                  release {
+                      storeFile file("evaluacdr-upload.p12")
+                      storeType "PKCS12"
+                      storePassword System.getenv("KEYSTORE_PASS")
+                      keyAlias System.getenv("KEY_ALIAS")
+                      keyPassword System.getenv("KEY_PASS")
+                  }
+              }
+          """
+          if "signingConfigs" not in txt:
+              txt = txt.replace("buildTypes {", signing_block + "\n    buildTypes {", 1)
+          txt = re.sub(
+              r"(release\s*\{)",
+              r"\1\n            signingConfig signingConfigs.release",
+              txt,
+              count=1,
+          )
+          gradle_path.write_text(txt, encoding="utf-8")
+          print(f"Configured Android release signing: versionName={ver_name}, versionCode={ver_code}")
+          PY
+
           npx cap sync android
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
-      - name: Subir artefacto APK
+          ./gradlew clean assembleRelease bundleRelease
+
+          # Copiar con nombres oficiales claros y verificar firma
+          mkdir -p ../../release-android
+          cp app/build/outputs/apk/release/app-release.apk ../../release-android/EvaluaCDR-release.apk
+          cp app/build/outputs/bundle/release/app-release.aab ../../release-android/EvaluaCDR-release.aab
+          jarsigner -verify -verbose:summary ../../release-android/EvaluaCDR-release.aab | tail -n 10
+          ls -lh ../../release-android/
+      - name: Limpiar keystore temporal del runner
+        if: always()
+        run: rm -f android-shell/android/app/evaluacdr-upload.p12
+      - name: Subir artefactos Android Release (APK + AAB)
         uses: actions/upload-artifact@v4
         with:
-          name: EvaluaCDR-Android-APK
-          path: android-shell/android/app/build/outputs/apk/debug/app-debug.apk
+          name: EvaluaCDR-Android-Release
+          path: |
+            release-android/EvaluaCDR-release.apk
+            release-android/EvaluaCDR-release.aab
 
   publish-release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build-windows-exe, build-android-apk]
+    needs: [build-windows-exe, build-android-release]
     runs-on: ubuntu-latest
     steps:
       - name: Descargar artefacto EXE
@@ -136,16 +255,24 @@ jobs:
         with:
           name: EvaluaCDR-Windows-EXE
           path: release-assets
-      - name: Descargar artefacto APK
+      - name: Descargar artefactos Android Release (APK + AAB)
         uses: actions/download-artifact@v4
         with:
-          name: EvaluaCDR-Android-APK
+          name: EvaluaCDR-Android-Release
           path: release-assets
-      - name: Publicar Release con APK y EXE
+      - name: Generar SHA256SUMS.txt
+        run: |
+          cd release-assets
+          sha256sum EvaluaCDR.exe EvaluaCDR-release.apk EvaluaCDR-release.aab > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          ls -lh
+      - name: Publicar Release oficial (EXE + Release APK + AAB + SHA256SUMS)
         uses: softprops/action-gh-release@v2
         with:
           name: EvalúaCDR ${{ github.ref_name }}
           generate_release_notes: true
           files: |
             release-assets/EvaluaCDR.exe
-            release-assets/app-debug.apk
+            release-assets/EvaluaCDR-release.apk
+            release-assets/EvaluaCDR-release.aab
+            release-assets/SHA256SUMS.txt
