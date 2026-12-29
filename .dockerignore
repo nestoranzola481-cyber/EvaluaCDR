@@ -1,0 +1,15 @@
+.git
+backups
+__pycache__
+*.pyc
+*.db
+*.db-shm
+*.db-wal
+secret_key
+pruebas_*_temporal.py
+*_antes_*
+backend/app/backups
+backend/app/pruebas
+packaging
+.github
+docs
