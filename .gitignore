@@ -38,3 +38,6 @@ node_modules/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Guía privada de seguridad del propietario (solo local)
+docs/GUIA_SEGURIDAD_Y_CUIDADOS_PROPIETARIO.md

@@ -254,6 +254,7 @@ async function ecRenderInstitucionTabs(cont, tabInicial = "ficha") {
       <div class="subtabs">
         <button type="button" class="subtab ${tabInicial === "ficha" ? "active" : ""}" data-it="ficha">Ficha y listado</button>
         <button type="button" class="subtab ${tabInicial === "miembros" ? "active" : ""}" data-it="miembros">Miembros y roles</button>
+        <button type="button" class="subtab ${tabInicial === "gobierno" ? "active" : ""}" data-it="gobierno">Gobierno y cargos</button>
         <button type="button" class="subtab ${tabInicial === "periodos" ? "active" : ""}" data-it="periodos">Calendario y períodos</button>
         <button type="button" class="subtab ${tabInicial === "eventos" ? "active" : ""}" data-it="eventos">Eventos locales</button>
       </div>
@@ -271,6 +272,8 @@ async function ecRenderInstitucionTabs(cont, tabInicial = "ficha") {
         window.ecRenderFichaInstitucion(body);
       } else if (t === "miembros") {
         ecRenderMiembrosInst(body);
+      } else if (t === "gobierno") {
+        ecRenderGobiernoInst(body);
       } else if (t === "periodos") {
         ecRenderPeriodosInst(body);
       } else if (t === "eventos") {
@@ -281,8 +284,180 @@ async function ecRenderInstitucionTabs(cont, tabInicial = "ficha") {
 
   if (tabInicial === "ficha") window.ecRenderFichaInstitucion(body);
   else if (tabInicial === "miembros") ecRenderMiembrosInst(body);
+  else if (tabInicial === "gobierno") ecRenderGobiernoInst(body);
   else if (tabInicial === "periodos") ecRenderPeriodosInst(body);
   else ecRenderEventosInst(body);
+}
+
+async function ecRenderGobiernoInst(body) {
+  const inst = ecInstitucionActiva();
+  if (!inst) return ecRenderAvisoSinInstitucion(body);
+
+  const [entData, catData, cargData, consData] = await Promise.all([
+    ecFetch(`/api/instituciones/${inst.id}/mi-entorno`),
+    ecFetch("/api/gobierno/catalogo-roles"),
+    ecFetch(`/api/instituciones/${inst.id}/cargos`),
+    ecFetch(`/api/instituciones/${inst.id}/consejos`).catch(() => ({ registros: [] })),
+  ]);
+  const ent = entData.entorno || {};
+  const perms = new Set(ent.permisos || []);
+  const cargos = cargData.cargos || [];
+  const roles = catData.roles || [];
+
+  let nombsHtml = "";
+  let audHtml = "";
+  if (perms.has("miembros.ver") || perms.has("cargos.gestionar")) {
+    const [memD, nombD] = await Promise.all([
+      ecFetch(`/api/instituciones/${inst.id}/miembros`).catch(() => ({ miembros: [] })),
+      ecFetch(`/api/instituciones/${inst.id}/nombramientos`).catch(() => ({ nombramientos: [] })),
+    ]);
+    const nombs = nombD.nombramientos || [];
+    const miembros = memD.miembros || [];
+    nombsHtml = `
+      <div class="card" style="margin-bottom:14px;">
+        <h4 style="margin-top:0;">Nombramientos y roles funcionales (cargo ≠ permiso)</h4>
+        ${perms.has("cargos.gestionar") ? `
+          <form id="form-nombramiento" class="form-grid" style="margin-bottom:12px;">
+            <div>
+              <label>Miembro *</label>
+              <select name="membership_id" required>
+                ${miembros.map((m) => `<option value="${m.membership_id}">${ecEscape(m.nombres)} ${ecEscape(m.apellidos)} (${ecEscape(m.cedula)})</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label>Cargo (opcional)</label>
+              <select name="position_id">
+                <option value="">Solo rol funcional</option>
+                ${cargos.map((c) => `<option value="${c.id}">${ecEscape(c.nombre)} (${ecEscape(c.tipo)})</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label>Rol funcional *</label>
+              <select name="role_code" required>
+                ${roles.map((r) => `<option value="${ecEscape(r.code)}">${ecEscape(r.nombre)}</option>`).join("")}
+              </select>
+            </div>
+            <div><label>Inicio vigencia *</label><input type="date" name="fecha_inicio" value="${new Date().toISOString().slice(0, 10)}" required></div>
+            <div><label>Fin vigencia (opcional)</label><input type="date" name="fecha_fin"></div>
+            <div><label>Autoridad aprobadora</label><input type="text" name="autoridad_aprobadora" placeholder="Ej.: Dirección del plantel"></div>
+            <div style="display:flex; align-items:end;"><button type="submit">Asignar nombramiento</button></div>
+          </form>
+        ` : ""}
+        <div class="table-wrap">
+          <table class="ec-table">
+            <thead><tr><th>Persona</th><th>Cargo</th><th>Rol funcional</th><th>Vigencia</th><th>Estado</th></tr></thead>
+            <tbody>
+              ${nombs.length ? nombs.map((n) => `
+                <tr>
+                  <td>${ecEscape(n.nombres)} ${ecEscape(n.apellidos)}</td>
+                  <td>${ecEscape(n.cargo_nombre || "—")}</td>
+                  <td><span class="pill pill-purple">${ecEscape(n.rol_nombre)}</span></td>
+                  <td>${ecEscape(n.fecha_inicio)} → ${ecEscape(n.fecha_fin || "Indefinido")}</td>
+                  <td><span class="pill ${n.estado === "activo" ? "pill-green" : "pill-red"}">${ecEscape(n.estado)}</span></td>
+                </tr>
+              `).join("") : `<tr><td colspan="5" style="color:var(--text-muted);">Sin nombramientos adicionales aún (operando con roles base).</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  if (perms.has("auditoria.ver_institucional")) {
+    const audD = await ecFetch(`/api/instituciones/${inst.id}/auditoria?limite=20`).catch(() => ({ eventos: [] }));
+    audHtml = `
+      <div class="card" style="margin-top:14px;">
+        <h4 style="margin-top:0;">Auditoría institucional inmutable</h4>
+        ${(audD.eventos || []).map((a) => `<p style="font-size:0.82rem; margin:4px 0;">• [${ecEscape(String(a.creado_en).slice(0, 16))}] <strong>${ecEscape(a.modulo)}</strong> · ${ecEscape(a.accion)} (${ecEscape(a.nombres || "Sistema")})</p>`).join("") || `<p style="color:var(--text-muted); font-size:0.84rem;">Sin eventos registrados todavía.</p>`}
+      </div>
+    `;
+  }
+
+  body.innerHTML = `
+    <div class="alert-info">
+      <strong>Nota de alcance:</strong> ${ecEscape(catData.aviso || "")}
+      Los permisos efectivos se verifican siempre en servidor por institución, rol funcional y alcance.
+    </div>
+
+    <div class="card" style="margin-bottom:14px;">
+      <h4 style="margin-top:0;">Mi entorno efectivo en ${ecEscape(inst.nombre)}</h4>
+      <p style="font-size:0.86rem; margin:4px 0;">
+        Roles activos: ${(ent.roles || []).map((r) => `<span class="pill pill-blue">${ecEscape(r)}</span>`).join(" ") || "—"}
+      </p>
+      <p style="font-size:0.82rem; color:var(--text-muted); margin:4px 0;">
+        Permisos efectivos: ${(ent.permisos || []).length} acción(es) autorizada(s).
+      </p>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-head" style="flex-wrap:wrap;">
+        <h4 style="margin:0;">Cargos configurables (${cargos.length})</h4>
+        ${perms.has("cargos.gestionar") && cargos.length === 0 ? `<button type="button" class="btn-secondary btn-sm" id="btn-seed-cargos">Habilitar catálogo de referencia</button>` : ""}
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+        ${cargos.length ? cargos.map((c) => `<span class="pill ${c.tipo === "referencia" ? "pill-blue" : "pill-orange"}">${ecEscape(c.nombre)}</span>`).join("") : `<small style="color:var(--text-muted);">Aún no se han habilitado cargos en esta institución.</small>`}
+      </div>
+    </div>
+
+    ${nombsHtml}
+
+    <div class="card">
+      <h4 style="margin-top:0;">Espacio de participación (Consejos educativos / estudiantiles)</h4>
+      <p style="font-size:0.82rem; color:var(--text-muted); margin-top:-4px;">Convocatorias, actas y acuerdos. Pertenecer a un consejo no otorga permisos de administración ni de notas.</p>
+      <form id="form-consejo" class="form-grid" style="margin-bottom:10px;">
+        <div><label>Consejo</label><select name="tipo_consejo"><option value="consejo_educativo">Consejo Educativo</option><option value="consejo_estudiantil">Consejo Estudiantil</option></select></div>
+        <div><label>Tipo</label><select name="tipo_registro"><option value="acta">Acta</option><option value="convocatoria">Convocatoria</option><option value="acuerdo">Acuerdo</option><option value="seguimiento">Seguimiento</option></select></div>
+        <div><label>Título *</label><input type="text" name="titulo" required></div>
+        <div><label>Fecha *</label><input type="date" name="fecha_registro" value="${new Date().toISOString().slice(0, 10)}" required></div>
+        <div style="grid-column:1 / -1;"><label>Contenido *</label><textarea name="contenido" required></textarea></div>
+        <div><button type="submit">Guardar registro</button></div>
+      </form>
+      ${(consData.registros || []).map((r) => `<p style="font-size:0.83rem; margin:6px 0;">• <span class="pill pill-blue">${ecEscape(r.tipo_registro)}</span> <strong>${ecEscape(r.titulo)}</strong> (${ecEscape(r.fecha_registro)}) — ${ecEscape(r.contenido.slice(0, 120))}</p>`).join("") || `<small style="color:var(--text-muted);">Sin actas o convocatorias registradas.</small>`}
+    </div>
+
+    ${audHtml}
+  `;
+
+  const btnSeed = body.querySelector("#btn-seed-cargos");
+  if (btnSeed) {
+    btnSeed.addEventListener("click", async () => {
+      try {
+        const r = await ecFetch(`/api/instituciones/${inst.id}/cargos`, { method: "POST", body: { cargar_referencia: true } });
+        ecToast(r.mensaje, "ok");
+        ecRenderGobiernoInst(body);
+      } catch (err) { ecToast(err.message, "err"); }
+    });
+  }
+
+  const formNomb = body.querySelector("#form-nombramiento");
+  if (formNomb) {
+    formNomb.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const r = await ecFetch(`/api/instituciones/${inst.id}/nombramientos`, {
+          method: "POST",
+          body: Object.fromEntries(new FormData(formNomb).entries()),
+        });
+        ecToast(r.mensaje, "ok");
+        ecRenderGobiernoInst(body);
+      } catch (err) { ecToast(err.message, "err"); }
+    });
+  }
+
+  const formCons = body.querySelector("#form-consejo");
+  if (formCons) {
+    formCons.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const r = await ecFetch(`/api/instituciones/${inst.id}/consejos`, {
+          method: "POST",
+          body: Object.fromEntries(new FormData(formCons).entries()),
+        });
+        ecToast(r.mensaje, "ok");
+        ecRenderGobiernoInst(body);
+      } catch (err) { ecToast(err.message, "err"); }
+    });
+  }
 }
 
 async function ecRenderMiembrosInst(body) {
@@ -734,7 +909,11 @@ window.ecRenderDisponibilidadDocente = async function (contenido) {
           }],
         },
       });
-      ecToast(r.mensaje, "ok");
+      if (r.advertencias_cruce && r.advertencias_cruce.length) {
+        ecToast(`${r.mensaje} Aviso: ${r.advertencias_cruce[0]}`, "warn");
+      } else {
+        ecToast(r.mensaje, "ok");
+      }
       window.ecRenderDisponibilidadDocente(contenido);
     } catch (err) {
       ecToast(err.message, "err");

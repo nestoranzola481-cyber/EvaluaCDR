@@ -37,6 +37,7 @@ from modules import (
     docentes_extra as mod_docentes_extra,
     estudiantes as mod_estudiantes,
     evaluacion as mod_evaluacion,
+    gobierno_institucional as mod_gobierno,
     institucion_extra as mod_institucion_extra,
     sistema as mod_sistema,
 )
@@ -98,6 +99,7 @@ app.register_blueprint(mod_docentes_extra.bp)
 app.register_blueprint(mod_estudiantes.bp)
 app.register_blueprint(mod_evaluacion.bp)
 app.register_blueprint(mod_boletines.bp)
+app.register_blueprint(mod_gobierno.bp)
 app.register_blueprint(mod_sistema.bp)
 
 # Almacenamiento privado de documentos del docente

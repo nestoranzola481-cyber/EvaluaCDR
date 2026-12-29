@@ -24,7 +24,7 @@ jobs:
         run: pip install -r requirements.txt
       - name: Verificar sintaxis
         run: |
-          python -m py_compile backend/app/app.py backend/app/db.py backend/app/domain_rules.py backend/app/pdf_local.py backend/app/backup_service.py backend/app/security.py backend/app/modules/*.py desktop_launcher.py
+          python -m py_compile backend/app/app.py backend/app/db.py backend/app/rbac.py backend/app/domain_rules.py backend/app/pdf_local.py backend/app/backup_service.py backend/app/security.py backend/app/modules/*.py desktop_launcher.py
           node --check frontend/js/offline_store.js
           node --check frontend/js/api.js
           node --check frontend/js/modules_ui.js

@@ -16,6 +16,7 @@ hiddenimports = [
     "werkzeug",
     "jinja2",
     "db",
+    "rbac",
     "security",
     "domain_rules",
     "pdf_local",
@@ -25,6 +26,7 @@ hiddenimports = [
     "modules.estudiantes",
     "modules.evaluacion",
     "modules.boletines",
+    "modules.gobierno_institucional",
     "modules.sistema",
 ]
 

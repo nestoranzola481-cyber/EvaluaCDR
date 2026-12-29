@@ -121,6 +121,31 @@ def mi_disponibilidad(institucion_id):
                 "conflictos": solapamientos,
             }), 400
 
+        # Aviso preventivo si la propuesta choca con asignaciones activas en OTRA institución
+        # (sin revelar el nombre ni detalles de la otra institución por privacidad).
+        advertencias_cruce = []
+        for fl in franjas_limpias:
+            otras = conexion.execute(
+                """
+                SELECT dia_semana, hora_inicio, hora_fin
+                FROM teacher_assignments
+                WHERE docente_user_id = ?
+                  AND institucion_id != ?
+                  AND estado = 'activa'
+                  AND dia_semana = ?
+                  AND hora_inicio IS NOT NULL
+                """,
+                (user_id, institucion_id, fl["dia_semana"]),
+            ).fetchall()
+            if otras:
+                chequeo = [{"dia_semana": fl["dia_semana"], "hora_inicio": fl["hora_inicio"], "hora_fin": fl["hora_fin"], "detalle": "Nueva propuesta"}]
+                for o in otras:
+                    chequeo.append({"dia_semana": o["dia_semana"], "hora_inicio": o["hora_inicio"], "hora_fin": o["hora_fin"], "detalle": "Otra asignación activa"})
+                if detectar_solapamientos_horario(chequeo):
+                    advertencias_cruce.append(
+                        f"El día {fl['dia_semana']} ({fl['hora_inicio']}-{fl['hora_fin']}) coincide con otra asignación activa registrada."
+                    )
+
         # Si ya existe una propuesta pendiente, marcarla como sustituida preservando historial.
         conexion.execute(
             """
@@ -178,6 +203,7 @@ def mi_disponibilidad(institucion_id):
             "mensaje": "Propuesta de disponibilidad enviada para revisión institucional.",
             "availability_id": availability_id,
             "version_number": siguiente,
+            "advertencias_cruce": advertencias_cruce,
         }), 201
     except sqlite3.IntegrityError:
         conexion.rollback()

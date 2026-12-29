@@ -1890,6 +1890,227 @@ def inicializar_db():
             VALUES ('2.1.0', 'Comunicados y notificaciones de plataforma con control de lectura y fuente oficial verificable.')
         """)
 
+        # ============================================================
+        # MIGRACIÓN v2.2.0 (ADITIVA): GOBIERNO INSTITUCIONAL, CARGOS,
+        # ROLES FUNCIONALES, PERMISOS ATÓMICOS, ALCANCES, DELEGACIONES,
+        # SOPORTE EXCEPCIONAL, CONSEJOS Y AUDITORÍA INSTITUCIONAL
+        # (Propuesta de arquitectura configurable; no obliga cargos legales)
+        # ============================================================
+
+        conexion.execute("""
+            CREATE TABLE IF NOT EXISTS permissions (
+                code TEXT PRIMARY KEY,
+                modulo TEXT NOT NULL,
+                descripcion TEXT NOT NULL
+            )
+        """)
+
+        conexion.execute("""
+            CREATE TABLE IF NOT EXISTS roles (
+                code TEXT PRIMARY KEY,
+                nombre TEXT NOT NULL,
+                descripcion TEXT NOT NULL,
+                es_referencia_arquitectura INTEGER NOT NULL DEFAULT 1
+                    CHECK (es_referencia_arquitectura IN (0, 1))
+            )
+        """)
+
+        conexion.execute("""
+            CREATE TABLE IF NOT EXISTS role_permissions (
+                role_code TEXT NOT NULL,
+                permission_code TEXT NOT NULL,
+                PRIMARY KEY (role_code, permission_code),
+                FOREIGN KEY (role_code) REFERENCES roles(code) ON DELETE CASCADE,
+                FOREIGN KEY (permission_code) REFERENCES permissions(code) ON DELETE CASCADE
+            )
+        """)
+
+        conexion.execute("""
+            CREATE TABLE IF NOT EXISTS institution_positions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                institucion_id INTEGER NOT NULL,
+                codigo TEXT NOT NULL,
+                nombre TEXT NOT NULL,
+                descripcion TEXT,
+                tipo TEXT NOT NULL DEFAULT 'interno_configurado'
+                    CHECK (tipo IN ('referencia', 'interno_configurado')),
+                es_oficial INTEGER NOT NULL DEFAULT 0
+                    CHECK (es_oficial IN (0, 1)),
+                default_role_code TEXT,
+                activo INTEGER NOT NULL DEFAULT 1 CHECK (activo IN (0, 1)),
+                creado_por INTEGER NOT NULL,
+                creado_en TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE (institucion_id, codigo),
+                FOREIGN KEY (institucion_id) REFERENCES instituciones(id) ON DELETE RESTRICT,
+                FOREIGN KEY (default_role_code) REFERENCES roles(code) ON DELETE RESTRICT,
+                FOREIGN KEY (creado_por) REFERENCES users(id) ON DELETE RESTRICT
+            )
+        """)
+
+        conexion.execute("""
+            CREATE TABLE IF NOT EXISTS institution_role_assignments (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                membership_id INTEGER NOT NULL,
+                institucion_id INTEGER NOT NULL,
+                position_id INTEGER,
+                role_code TEXT NOT NULL,
+                referencia_nombramiento TEXT,
+                autoridad_aprobadora TEXT,
+                fecha_inicio TEXT NOT NULL,
+                fecha_fin TEXT,
+                estado TEXT NOT NULL DEFAULT 'activo'
+                    CHECK (estado IN ('activo', 'suspendido', 'vencido', 'revocado')),
+                motivo_cambio TEXT,
+                creado_por INTEGER NOT NULL,
+                creado_en TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                actualizado_en TEXT,
+                CHECK (fecha_fin IS NULL OR fecha_fin >= fecha_inicio),
+                FOREIGN KEY (membership_id, institucion_id)
+                    REFERENCES institution_members(id, institucion_id) ON DELETE RESTRICT,
+                FOREIGN KEY (position_id) REFERENCES institution_positions(id) ON DELETE RESTRICT,
+                FOREIGN KEY (role_code) REFERENCES roles(code) ON DELETE RESTRICT,
+                FOREIGN KEY (creado_por) REFERENCES users(id) ON DELETE RESTRICT
+            )
+        """)
+
+        conexion.execute("""
+            CREATE INDEX IF NOT EXISTS idx_role_assignments_member
+            ON institution_role_assignments(membership_id, institucion_id, estado)
+        """)
+
+        conexion.execute("""
+            CREATE TABLE IF NOT EXISTS user_permission_scopes (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                institucion_id INTEGER NOT NULL,
+                user_id INTEGER NOT NULL,
+                role_code TEXT,
+                scope_tipo TEXT NOT NULL
+                    CHECK (scope_tipo IN ('institucion', 'nivel', 'grupo', 'area', 'periodo', 'estudiante')),
+                scope_id TEXT NOT NULL,
+                observaciones TEXT,
+                activo INTEGER NOT NULL DEFAULT 1 CHECK (activo IN (0, 1)),
+                creado_por INTEGER NOT NULL,
+                creado_en TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (institucion_id) REFERENCES instituciones(id) ON DELETE RESTRICT,
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
+                FOREIGN KEY (role_code) REFERENCES roles(code) ON DELETE RESTRICT,
+                FOREIGN KEY (creado_por) REFERENCES users(id) ON DELETE RESTRICT
+            )
+        """)
+
+        conexion.execute("""
+            CREATE INDEX IF NOT EXISTS idx_user_permission_scopes_lookup
+            ON user_permission_scopes(institucion_id, user_id, scope_tipo, activo)
+        """)
+
+        conexion.execute("""
+            CREATE TABLE IF NOT EXISTS institution_delegations (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                institucion_id INTEGER NOT NULL,
+                delegante_user_id INTEGER NOT NULL,
+                receptor_user_id INTEGER NOT NULL,
+                permission_code TEXT NOT NULL,
+                alcance_tipo TEXT NOT NULL DEFAULT 'institucion'
+                    CHECK (alcance_tipo IN ('institucion', 'nivel', 'grupo', 'area', 'periodo', 'estudiante')),
+                alcance_id TEXT,
+                motivo TEXT NOT NULL,
+                fecha_inicio TEXT NOT NULL,
+                fecha_fin TEXT NOT NULL,
+                estado TEXT NOT NULL DEFAULT 'activo'
+                    CHECK (estado IN ('activo', 'revocado', 'vencido')),
+                creado_en TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                revocado_en TEXT,
+                CHECK (delegante_user_id != receptor_user_id),
+                CHECK (fecha_fin >= fecha_inicio),
+                FOREIGN KEY (institucion_id) REFERENCES instituciones(id) ON DELETE RESTRICT,
+                FOREIGN KEY (delegante_user_id) REFERENCES users(id) ON DELETE RESTRICT,
+                FOREIGN KEY (receptor_user_id) REFERENCES users(id) ON DELETE RESTRICT,
+                FOREIGN KEY (permission_code) REFERENCES permissions(code) ON DELETE RESTRICT
+            )
+        """)
+
+        conexion.execute("""
+            CREATE TABLE IF NOT EXISTS support_access_grants (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                institucion_id INTEGER NOT NULL,
+                operator_user_id INTEGER NOT NULL,
+                autorizado_por_institucion INTEGER,
+                ticket_ref TEXT NOT NULL,
+                alcance TEXT NOT NULL,
+                motivo TEXT NOT NULL,
+                expira_en TEXT NOT NULL,
+                estado TEXT NOT NULL DEFAULT 'activo'
+                    CHECK (estado IN ('activo', 'revocado', 'expirado')),
+                resultado_soporte TEXT,
+                creado_en TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                revocado_en TEXT,
+                FOREIGN KEY (institucion_id) REFERENCES instituciones(id) ON DELETE RESTRICT,
+                FOREIGN KEY (operator_user_id) REFERENCES users(id) ON DELETE RESTRICT,
+                FOREIGN KEY (autorizado_por_institucion) REFERENCES users(id) ON DELETE RESTRICT
+            )
+        """)
+
+        conexion.execute("""
+            CREATE TABLE IF NOT EXISTS council_records (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                institucion_id INTEGER NOT NULL,
+                tipo_consejo TEXT NOT NULL
+                    CHECK (tipo_consejo IN ('consejo_educativo', 'consejo_estudiantil', 'otro')),
+                tipo_registro TEXT NOT NULL
+                    CHECK (tipo_registro IN ('convocatoria', 'acta', 'acuerdo', 'seguimiento')),
+                titulo TEXT NOT NULL,
+                contenido TEXT NOT NULL,
+                fecha_registro TEXT NOT NULL,
+                registrado_por INTEGER NOT NULL,
+                creado_en TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (institucion_id) REFERENCES instituciones(id) ON DELETE RESTRICT,
+                FOREIGN KEY (registrado_por) REFERENCES users(id) ON DELETE RESTRICT
+            )
+        """)
+
+        conexion.execute("""
+            CREATE TABLE IF NOT EXISTS institution_audit_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                institucion_id INTEGER NOT NULL,
+                actor_user_id INTEGER,
+                modulo TEXT NOT NULL,
+                accion TEXT NOT NULL,
+                entidad TEXT NOT NULL,
+                entidad_id TEXT,
+                alcance TEXT,
+                motivo TEXT,
+                detalle_json TEXT,
+                resultado TEXT NOT NULL DEFAULT 'ok',
+                creado_en TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (institucion_id) REFERENCES instituciones(id) ON DELETE RESTRICT,
+                FOREIGN KEY (actor_user_id) REFERENCES users(id) ON DELETE RESTRICT
+            )
+        """)
+
+        conexion.execute("""
+            CREATE TRIGGER IF NOT EXISTS proteger_inst_audit_update
+            BEFORE UPDATE ON institution_audit_events
+            BEGIN
+                SELECT RAISE(ABORT, 'El historial de auditoría institucional es inmutable.');
+            END
+        """)
+
+        conexion.execute("""
+            CREATE TRIGGER IF NOT EXISTS proteger_inst_audit_delete
+            BEFORE DELETE ON institution_audit_events
+            BEGIN
+                SELECT RAISE(ABORT, 'El historial de auditoría institucional es inmutable.');
+            END
+        """)
+
+        from rbac import sembrar_catalogo_rbac
+        sembrar_catalogo_rbac(conexion)
+
+        conexion.execute("""
+            INSERT OR IGNORE INTO schema_migrations (version, descripcion)
+            VALUES ('2.2.0', 'Gobierno institucional configurable: cargos, roles funcionales, permisos atómicos, alcances, delegaciones, soporte temporal, consejos y auditoría institucional inmutable.')
+        """)
+
         conexion.execute("""
             INSERT OR IGNORE INTO schema_migrations (version, descripcion)
             VALUES ('2.0.0', 'Módulos v1 completos: auditoría, estudiantes, grupos, 3 momentos, evaluación 4 niveles, boletines, docs operativos y sync offline.')
