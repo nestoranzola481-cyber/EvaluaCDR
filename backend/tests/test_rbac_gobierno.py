@@ -107,8 +107,10 @@ class TestGobiernoRBAC(unittest.TestCase):
         vinc("V-20001007")
         c_dir_b.post(f"/api/instituciones/{inst_b}/miembros", json={"identificador": "V-20001007", "rol": "docente"}, headers={"X-CSRF-Token": tok_dir_b})
 
-        hoy = date.today().isoformat()
-        ayer = (date.today() - timedelta(days=1)).isoformat()
+        from domain_rules import hoy_ve
+        hoy_d = hoy_ve()
+        hoy = hoy_d.isoformat()
+        ayer = (hoy_d - timedelta(days=1)).isoformat()
 
         # Nombramientos diferenciados
         c_dir_a.post(f"/api/instituciones/{inst_a}/nombramientos", json={
