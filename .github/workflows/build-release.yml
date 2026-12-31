@@ -88,7 +88,7 @@ jobs:
           from pathlib import Path
           idx = Path("android-shell/www/index.html")
           html = idx.read_text(encoding="utf-8")
-          html = re.sub(r"\{\{\s*url_for\('static',\s*filename='([^']+)'\)\s*\}\}", r"./\1", html)
+          html = re.sub(r"\{\{\s*url_for\('static',\s*filename='([^']+)'\)\s*\}\}(?:\?v=[0-9.]+)?", r"./\1", html)
           html = html.replace('href="/manifest.json"', 'href="./manifest.json"')
           idx.write_text(html, encoding="utf-8")
           for p in Path("android-shell/www").rglob("*_antes_*"):

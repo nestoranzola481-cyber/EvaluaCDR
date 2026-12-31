@@ -1,19 +1,27 @@
-const CACHE_NAME = "evaluacdr-shell-v5";
+const CACHE_NAME = "evaluacdr-shell-v6";
 const SHELL_ASSETS = [
   "/",
   "/manifest.json",
-  "/static/css/style.css",
-  "/static/js/config.js",
-  "/static/js/offline_store.js",
-  "/static/js/api.js",
-  "/static/js/modules_ui.js",
-  "/static/js/app.js",
+  "/static/css/style.css?v=1.1.1",
+  "/static/js/config.js?v=1.1.1",
+  "/static/js/offline_store.js?v=1.1.1",
+  "/static/js/api.js?v=1.1.1",
+  "/static/js/modules_ui.js?v=1.1.1",
+  "/static/js/app.js?v=1.1.1",
   "/static/assets/icons/logo-evaluacdr.svg"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_ASSETS)).catch(() => {})
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await Promise.all(
+        SHELL_ASSETS.map((asset) =>
+          fetch(new Request(asset, { cache: "no-cache" }))
+            .then((res) => (res.ok ? cache.put(asset, res) : null))
+            .catch(() => null)
+        )
+      );
+    })
   );
   self.skipWaiting();
 });
@@ -33,7 +41,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   event.respondWith(
-    fetch(event.request)
+    fetch(new Request(event.request, { cache: "no-cache" }))
       .then((res) => {
         if (res.ok) {
           const clone = res.clone();

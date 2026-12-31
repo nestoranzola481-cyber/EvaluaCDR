@@ -69,7 +69,7 @@ class TestV110Features(unittest.TestCase):
         ):
             self.assertIn(esperada, urls)
 
-        # Rechazar fecha futura en creación
+        # Rechazar fecha futura y fecha anterior a 1900 en creación
         bad = self.client.post("/api/plataforma/enlaces-oficiales", json={
             "titulo": "Enlace futuro",
             "organismo": "OTRO",
@@ -78,6 +78,15 @@ class TestV110Features(unittest.TestCase):
         }, headers=hdr)
         self.assertEqual(bad.status_code, 400)
         self.assertIn("día actual", bad.get_json()["error"])
+
+        bad_old = self.client.post("/api/plataforma/enlaces-oficiales", json={
+            "titulo": "Enlace antiguo",
+            "organismo": "OTRO",
+            "url": "https://ejemplo-prueba-old.gob.ve",
+            "fecha_verificacion": "1899-12-31",
+        }, headers=hdr)
+        self.assertEqual(bad_old.status_code, 400)
+        self.assertIn("1900-01-01", bad_old.get_json()["error"])
 
         # Crear válido con fecha de hoy
         ok = self.client.post("/api/plataforma/enlaces-oficiales", json={

@@ -408,7 +408,7 @@ async function ecRenderGobiernoInst(body) {
         <div><label>Consejo</label><select name="tipo_consejo"><option value="consejo_educativo">Consejo Educativo</option><option value="consejo_estudiantil">Consejo Estudiantil</option></select></div>
         <div><label>Tipo</label><select name="tipo_registro"><option value="acta">Acta</option><option value="convocatoria">Convocatoria</option><option value="acuerdo">Acuerdo</option><option value="seguimiento">Seguimiento</option></select></div>
         <div><label>Título *</label><input type="text" name="titulo" required></div>
-        <div><label>Fecha *</label><input type="date" name="fecha_registro" value="${ecHoyVe()}" max="${ecHoyVe()}" required></div>
+        <div><label>Fecha *</label><input type="date" name="fecha_registro" value="${ecHoyVe()}" min="1900-01-01" max="${ecHoyVe()}" required></div>
         <div style="grid-column:1 / -1;"><label>Contenido *</label><textarea name="contenido" required></textarea></div>
         <div><button type="submit">Guardar registro</button></div>
       </form>
@@ -1172,7 +1172,7 @@ async function ecRenderNomina(body, inst, q) {
           <div><label>Número de identificación *</label><input type="text" name="numero_identificacion" required placeholder="Sin puntos"></div>
           <div><label>Nombres *</label><input type="text" name="nombres" required></div>
           <div><label>Apellidos *</label><input type="text" name="apellidos" required></div>
-          <div><label>Fecha de nacimiento</label><input type="date" name="fecha_nacimiento" max="${ecHoyVe()}"></div>
+          <div><label>Fecha de nacimiento</label><input type="date" name="fecha_nacimiento" min="1900-01-01" max="${ecHoyVe()}"></div>
           <div>
             <label>Grupo / Sección *</label>
             <select name="group_id" required>
@@ -2348,7 +2348,7 @@ async function ecRenderRecursos(cont, subTab = "biblioteca", catSlug = "marco-le
               </select>
             </div>
             <div><label>URL oficial (https:// o http://) *</label><input type="url" name="url" required placeholder="https://..."></div>
-            <div><label>Fecha de verificación (máx. hoy)</label><input type="date" name="fecha_verificacion" value="${ecEscape(hoyServidor)}" max="${ecEscape(hoyServidor)}"></div>
+            <div><label>Fecha de verificación (1900 a hoy)</label><input type="date" name="fecha_verificacion" value="${ecEscape(hoyServidor)}" min="1900-01-01" max="${ecEscape(hoyServidor)}"></div>
           </div>
           <label>Descripción</label>
           <input type="text" name="descripcion" placeholder="Qué comunicados o servicios ofrece este enlace">
@@ -2696,7 +2696,7 @@ async function ecRenderRecursos(cont, subTab = "biblioteca", catSlug = "marco-le
               </select>
             </div>
             <div><label>URL oficial *</label><input type="url" name="url" value="${ecEscape(l.url)}" required></div>
-            <div><label>Fecha de verificación (máx. hoy)</label><input type="date" name="fecha_verificacion" value="${ecEscape(l.fecha_verificacion || "")}" max="${ecEscape(hoyServidor)}"></div>
+            <div><label>Fecha de verificación (1900 a hoy)</label><input type="date" name="fecha_verificacion" value="${ecEscape(l.fecha_verificacion || "")}" min="1900-01-01" max="${ecEscape(hoyServidor)}"></div>
           </div>
           <label>Descripción</label>
           <input type="text" name="descripcion" value="${ecEscape(l.descripcion || "")}">

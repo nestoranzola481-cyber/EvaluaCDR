@@ -85,7 +85,8 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=os.environ.get("EVALUACDR_COOKIE_SECURE", "0") == "1",
     PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
-    MAX_CONTENT_LENGTH=10 * 1024 * 1024
+    MAX_CONTENT_LENGTH=10 * 1024 * 1024,
+    SEND_FILE_MAX_AGE_DEFAULT=0,
 )
 
 
@@ -142,6 +143,8 @@ def _cabeceras_seguridad(respuesta):
     respuesta.headers.setdefault("X-Content-Type-Options", "nosniff")
     respuesta.headers.setdefault("X-Frame-Options", "DENY")
     respuesta.headers.setdefault("Referrer-Policy", "same-origin")
+    if request.path in ("/", "/sw.js", "/manifest.json") or request.path.startswith("/static/js/") or request.path.startswith("/static/css/"):
+        respuesta.headers["Cache-Control"] = "no-cache, must-revalidate"
     if g.get("auth_via_bearer") and request.path not in ("/api/login", "/api/logout", "/api/setup/propietario"):
         respuesta.headers.pop("Set-Cookie", None)
     origen = request.headers.get("Origin", "")
@@ -1059,6 +1062,11 @@ def actualizar_perfil_docente():
             from datetime import date
 
             fecha_validada = date.fromisoformat(fecha)
+
+            if fecha_validada < date(1900, 1, 1):
+                return jsonify({
+                    "error": "La fecha de nacimiento no puede ser anterior al 1900-01-01."
+                }), 400
 
             if fecha_validada > hoy_ve():
                 return jsonify({
@@ -2110,7 +2118,7 @@ def cerrar_sesion():
 def estado():
     return jsonify({
         "aplicacion": "EvalúaCDR",
-        "version": "1.1.0",
+        "version": "1.1.1",
         "estado": "funcionando"
     })
 
@@ -3202,6 +3210,11 @@ def crear_documento_docente():
             if fecha.isoformat() != valor:
                 raise ValueError
 
+            if fecha < date(1900, 1, 1):
+                return jsonify({
+                    "error": f"La fecha de {campo.replace('_', ' ')} no puede ser anterior al 1900-01-01."
+                }), 400
+
             if campo == "fecha_emision" and fecha > hoy_ve():
                 return jsonify({
                     "error": f"La fecha de emisión no puede ser posterior al día actual ({hoy_ve().isoformat()})."
@@ -3858,6 +3871,11 @@ def actualizar_documento_docente(documento_id):
 
             if fecha.isoformat() != valor:
                 raise ValueError
+
+            if fecha < date(1900, 1, 1):
+                return jsonify({
+                    "error": f"La fecha de {campo.replace('_', ' ')} no puede ser anterior al 1900-01-01."
+                }), 400
 
             if campo == "fecha_emision" and fecha > hoy_ve():
                 return jsonify({

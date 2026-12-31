@@ -154,6 +154,11 @@ def validar_fecha_iso(valor, etiqueta="fecha", permitir_futura=True):
         raise ValueError(f"La {etiqueta} debe usar formato YYYY-MM-DD.")
     if not permitir_futura:
         limite = hoy_ve()
+        minimo = date(1900, 1, 1)
+        if parsed < minimo:
+            raise ValueError(
+                f"La {etiqueta} no puede ser anterior al {minimo.isoformat()}."
+            )
         if parsed > limite:
             raise ValueError(
                 f"La {etiqueta} no puede ser posterior al día actual ({limite.isoformat()})."
