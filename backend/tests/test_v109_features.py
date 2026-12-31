@@ -181,6 +181,9 @@ class TestV109Features(unittest.TestCase):
         cats = cd.get("/api/recursos/categorias", headers=hdr_doc).get_json()["categorias"]
         self.assertEqual(len(cats), 5)
 
+        base_pub = cd.get("/api/recursos?categoria=marco-legal", headers=hdr_doc).get_json()["recursos"]
+        base_ids = {r["id"] for r in base_pub}
+
         # Bloquear archivo falso / ejecutable
         bad = cd.post("/api/recursos", data={
             "categoria_slug": "marco-legal",
@@ -206,7 +209,7 @@ class TestV109Features(unittest.TestCase):
 
         # No visible en listado público aún
         pub = cd.get("/api/recursos?categoria=marco-legal", headers=hdr_doc).get_json()["recursos"]
-        self.assertEqual(len(pub), 0)
+        self.assertNotIn(rid, {r["id"] for r in pub})
 
         # Superadmin aprueba
         ra = self.client.put(f"/api/recursos/{rid}/revisar", json={"accion": "aprobar"}, headers=hdr_sa)
@@ -214,7 +217,8 @@ class TestV109Features(unittest.TestCase):
 
         # Visible, legible inline (/ver) y descargable (/descargar)
         pub2 = cd.get("/api/recursos?categoria=marco-legal", headers=hdr_doc).get_json()["recursos"]
-        self.assertEqual(len(pub2), 1)
+        self.assertEqual(len(pub2), len(base_ids) + 1)
+        self.assertIn(rid, {r["id"] for r in pub2})
         rv = cd.get(f"/api/recursos/{rid}/ver", headers=hdr_doc)
         self.assertEqual(rv.status_code, 200)
         self.assertEqual(rv.mimetype, "application/pdf")

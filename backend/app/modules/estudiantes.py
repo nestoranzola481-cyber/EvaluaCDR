@@ -225,11 +225,19 @@ def estudiantes_institucion(institucion_id):
         fecha_nac = str(datos.get("fecha_nacimiento", "")).strip() or None
         if fecha_nac:
             try:
-                fecha_nac = validar_fecha_iso(fecha_nac, "fecha de nacimiento")
+                fecha_nac = validar_fecha_iso(fecha_nac, "fecha de nacimiento", permitir_futura=False)
             except ValueError as exc:
                 return jsonify({"error": str(exc)}), 400
 
-        fecha_ingreso = str(datos.get("fecha_ingreso", "")).strip() or date.today().isoformat()
+        fecha_ingreso_raw = str(datos.get("fecha_ingreso", "")).strip()
+        if fecha_ingreso_raw:
+            try:
+                fecha_ingreso = validar_fecha_iso(fecha_ingreso_raw, "fecha de ingreso", permitir_futura=False)
+            except ValueError as exc:
+                return jsonify({"error": str(exc)}), 400
+        else:
+            from domain_rules import hoy_ve
+            fecha_ingreso = hoy_ve().isoformat()
         numero_lista = datos.get("numero_lista")
         if numero_lista not in (None, ""):
             numero_lista = int(numero_lista)
@@ -523,7 +531,15 @@ def registrar_movimiento_matricula(institucion_id, enrollment_id):
         grupo_nuevo_id = mat["group_id"]
         nuevo_estado = mat["estado"]
         fecha_egreso = mat["fecha_egreso"]
-        fecha_mov = str(datos.get("fecha_movimiento", "")).strip() or date.today().isoformat()
+        fecha_mov_raw = str(datos.get("fecha_movimiento", "")).strip()
+        if fecha_mov_raw:
+            try:
+                fecha_mov = validar_fecha_iso(fecha_mov_raw, "fecha de movimiento", permitir_futura=False)
+            except ValueError as exc:
+                return jsonify({"error": str(exc)}), 400
+        else:
+            from domain_rules import hoy_ve
+            fecha_mov = hoy_ve().isoformat()
 
         if tipo == "cambio_grupo":
             grupo_nuevo_id = int(datos.get("grupo_nuevo_id"))

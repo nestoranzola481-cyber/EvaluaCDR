@@ -53,6 +53,11 @@ function ecLeerAuthToken() {
   return EC.authToken;
 }
 
+function ecHoyVe() {
+  // Fecha calendario actual en Venezuela (UTC-4), se actualiza dinámicamente cada día
+  return new Date(Date.now() - 4 * 3600000).toISOString().slice(0, 10);
+}
+
 function ecEscape(val) {
   return String(val ?? "").replace(/[&<>"']/g, (ch) => ({
     "&": "&amp;",

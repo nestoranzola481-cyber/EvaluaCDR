@@ -1913,7 +1913,7 @@ async function mostrarDocumentos(contenido) {
                     maxlength="100">
 
                 <label for="documento-emision">Fecha de emisión</label>
-                <input id="documento-emision" name="fecha_emision" type="date">
+                <input id="documento-emision" name="fecha_emision" type="date" max="${ecHoyVe()}">
 
                 <label for="documento-vencimiento">Fecha de vencimiento</label>
                 <input id="documento-vencimiento" name="fecha_vencimiento" type="date">
@@ -2756,6 +2756,7 @@ async function abrirSeccion(id) {
                 <label for="perfil-fecha">Fecha de nacimiento</label>
                 <input type="date" id="perfil-fecha"
                     name="fecha_nacimiento"
+                    max="${ecHoyVe()}"
                     value="${escapar(perfil.fecha_nacimiento)}">
 
                 <label for="perfil-nacionalidad">Nacionalidad</label>

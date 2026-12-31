@@ -584,7 +584,10 @@ def consejos_participacion(institucion_id):
             return jsonify({"error": "Tipo de registro inválido."}), 400
         if not titulo or not contenido:
             return jsonify({"error": "Título y contenido son obligatorios."}), 400
-        fecha_reg = validar_fecha_iso(datos.get("fecha_registro"), "fecha del registro")
+        try:
+            fecha_reg = validar_fecha_iso(datos.get("fecha_registro"), "fecha del registro", permitir_futura=False)
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
 
         cur = conexion.execute(
             """

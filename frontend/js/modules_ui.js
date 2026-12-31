@@ -408,7 +408,7 @@ async function ecRenderGobiernoInst(body) {
         <div><label>Consejo</label><select name="tipo_consejo"><option value="consejo_educativo">Consejo Educativo</option><option value="consejo_estudiantil">Consejo Estudiantil</option></select></div>
         <div><label>Tipo</label><select name="tipo_registro"><option value="acta">Acta</option><option value="convocatoria">Convocatoria</option><option value="acuerdo">Acuerdo</option><option value="seguimiento">Seguimiento</option></select></div>
         <div><label>Título *</label><input type="text" name="titulo" required></div>
-        <div><label>Fecha *</label><input type="date" name="fecha_registro" value="${new Date().toISOString().slice(0, 10)}" required></div>
+        <div><label>Fecha *</label><input type="date" name="fecha_registro" value="${ecHoyVe()}" max="${ecHoyVe()}" required></div>
         <div style="grid-column:1 / -1;"><label>Contenido *</label><textarea name="contenido" required></textarea></div>
         <div><button type="submit">Guardar registro</button></div>
       </form>
@@ -1172,7 +1172,7 @@ async function ecRenderNomina(body, inst, q) {
           <div><label>Número de identificación *</label><input type="text" name="numero_identificacion" required placeholder="Sin puntos"></div>
           <div><label>Nombres *</label><input type="text" name="nombres" required></div>
           <div><label>Apellidos *</label><input type="text" name="apellidos" required></div>
-          <div><label>Fecha de nacimiento</label><input type="date" name="fecha_nacimiento"></div>
+          <div><label>Fecha de nacimiento</label><input type="date" name="fecha_nacimiento" max="${ecHoyVe()}"></div>
           <div>
             <label>Grupo / Sección *</label>
             <select name="group_id" required>
@@ -2280,6 +2280,7 @@ async function ecAbrirVisorPdf(urlVer, urlDesc, titulo, nombreArchivo) {
 }
 
 async function ecRenderRecursos(cont, subTab = "biblioteca", catSlug = "marco-legal") {
+  const hoy = ecHoyVe();
   const [catD, linksD] = await Promise.all([
     ecFetch("/api/recursos/categorias"),
     ecFetch("/api/enlaces-oficiales"),
@@ -2287,19 +2288,28 @@ async function ecRenderRecursos(cont, subTab = "biblioteca", catSlug = "marco-le
   const categorias = catD.categorias || [];
   const subLegales = catD.subcategorias_legales || [];
   const esSuper = Boolean(catD.es_superadmin);
+  const hoyServidor = catD.hoy_ve || linksD.hoy_ve || hoy;
   const pendientesTotal = categorias.reduce((acc, c) => acc + (c.total_pendientes || 0), 0);
+  const archRecTotal = categorias.reduce((acc, c) => acc + (c.total_archivados || 0), 0);
+  const archLinksTotal = linksD.total_archivados || 0;
+  const archTotal = archRecTotal + archLinksTotal;
   const enlaces = linksD.enlaces || [];
 
-  const tabActivo = subTab === "revision" && !esSuper ? "biblioteca" : subTab;
+  const tabActivo = (subTab === "revision" || subTab === "archivados") && !esSuper ? "biblioteca" : subTab;
 
   let bodyHtml = "";
   let recursosLista = [];
+  let enlacesArch = [];
+  let recursosArch = [];
 
   if (tabActivo === "enlaces") {
     bodyHtml = `
       <p style="font-size:0.86rem; color:var(--text-muted); margin-top:4px;">
-        Accesos directos a portales oficiales del sector educativo y laboral venezolano (<strong>MPPE</strong>, <strong>MPPPST</strong>, <strong>UNEM Samuel Robinson</strong>, <strong>UPEL</strong> y <strong>Zona / CDCE</strong>). Requieren conexión a internet.
+        Accesos directos a portales oficiales del sector educativo, laboral y de protección social en Venezuela:
+        <strong>MPPE</strong>, <strong>IPASME</strong>, <strong>MPPPST</strong>, <strong>Gobernación de Miranda</strong>, <strong>Sistema Patria</strong>, <strong>UNEM Samuel Robinson</strong>, <strong>UPEL</strong> y <strong>Zona / CDCE</strong>.
+        Las fechas de verificación se limitan hasta hoy (<strong>${ecEscape(hoyServidor)}</strong>).
       </p>
+      <div id="link-edit-slot"></div>
       <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:12px; margin-bottom:16px;">
         ${enlaces.map((l) => `
           <div class="card" style="display:flex; flex-direction:column; gap:6px;">
@@ -2309,9 +2319,13 @@ async function ecRenderRecursos(cont, subTab = "biblioteca", catSlug = "marco-le
             </div>
             <h4 style="margin:2px 0; color:var(--navy-900);">${ecEscape(l.titulo)}</h4>
             <p style="font-size:0.82rem; color:var(--text-muted); margin:0; flex:1;">${ecEscape(l.descripcion || "")}</p>
-            <div style="display:flex; gap:8px; align-items:center; margin-top:6px;">
+            <div style="display:flex; gap:6px; align-items:center; margin-top:6px; flex-wrap:wrap;">
               <a class="btn-primary btn-sm" style="text-decoration:none; margin:0;" href="${ecEscape(l.url)}" target="_blank" rel="noopener noreferrer">Abrir portal →</a>
-              ${esSuper ? `<button type="button" class="btn-secondary btn-sm" data-arch-link="${l.id}">Archivar</button>` : ""}
+              ${esSuper ? `
+                <button type="button" class="btn-secondary btn-sm" data-edit-link="${l.id}">Editar</button>
+                <button type="button" class="btn-secondary btn-sm" data-arch-link="${l.id}">Archivar</button>
+                <button type="button" class="btn-danger btn-sm" data-del-link="${l.id}">Eliminar</button>
+              ` : ""}
             </div>
           </div>
         `).join("") || `<p style="color:var(--text-muted);">No hay enlaces registrados.</p>`}
@@ -2324,17 +2338,17 @@ async function ecRenderRecursos(cont, subTab = "biblioteca", catSlug = "marco-le
             <div>
               <label>Organismo *</label>
               <select name="organismo">
-                <option value="MPPE">MPPE</option>
+                <option value="MPPE">MPPE / IPASME</option>
                 <option value="ZONA_CDCE">Zona Educativa / CDCE</option>
                 <option value="MPPPST">MPPPST (Trabajo)</option>
                 <option value="UNEM">UNEM Samuel Robinson</option>
                 <option value="UPEL">UPEL</option>
                 <option value="GACETA_LEGAL">Gaceta / Marco Legal</option>
-                <option value="OTRO">Otro</option>
+                <option value="OTRO">Otro (Gobernación / Patria / Etc.)</option>
               </select>
             </div>
-            <div><label>URL oficial (https://) *</label><input type="url" name="url" required placeholder="https://..."></div>
-            <div><label>Fecha de verificación</label><input type="date" name="fecha_verificacion"></div>
+            <div><label>URL oficial (https:// o http://) *</label><input type="url" name="url" required placeholder="https://..."></div>
+            <div><label>Fecha de verificación (máx. hoy)</label><input type="date" name="fecha_verificacion" value="${ecEscape(hoyServidor)}" max="${ecEscape(hoyServidor)}"></div>
           </div>
           <label>Descripción</label>
           <input type="text" name="descripcion" placeholder="Qué comunicados o servicios ofrece este enlace">
@@ -2347,6 +2361,7 @@ async function ecRenderRecursos(cont, subTab = "biblioteca", catSlug = "marco-le
     recursosLista = revD.recursos || [];
     bodyHtml = `
       <p style="font-size:0.86rem; color:var(--text-muted);">Aportes propuestos por los usuarios esperando verificación antes de hacerse visibles para toda la comunidad.</p>
+      <div id="rec-edit-slot"></div>
       ${recursosLista.map((r) => `
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
@@ -2359,13 +2374,64 @@ async function ecRenderRecursos(cont, subTab = "biblioteca", catSlug = "marco-le
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:flex-start;">
               ${r.tipo_recurso === "archivo_pdf" ? `<button type="button" class="btn-secondary btn-sm" data-ver-rec="${r.id}">Ver PDF</button>` : `<a class="btn-secondary btn-sm" style="text-decoration:none;" href="${ecEscape(r.enlace_externo)}" target="_blank" rel="noopener">Abrir enlace</a>`}
+              <button type="button" class="btn-secondary btn-sm" data-edit-rec="${r.id}">Editar</button>
               <button type="button" class="btn-success btn-sm" data-rev-rec="${r.id}" data-accion="aprobar">Aprobar</button>
               <button type="button" class="btn-danger btn-sm" data-rev-rec="${r.id}" data-accion="rechazar">Rechazar</button>
+              <button type="button" class="btn-danger btn-sm" data-del-rec="${r.id}">Eliminar</button>
             </div>
           </div>
           ${r.sha256 ? `<small style="font-family:monospace; color:var(--text-muted);">SHA-256: ${ecEscape(r.sha256.slice(0, 24))}…</small>` : ""}
         </div>
       `).join("") || `<div class="card"><p style="color:var(--text-muted); margin:0;">No hay aportes pendientes de revisión.</p></div>`}
+    `;
+  } else if (tabActivo === "archivados" && esSuper) {
+    const [archLinksD, archRecsD] = await Promise.all([
+      ecFetch("/api/enlaces-oficiales?estado=archivado"),
+      ecFetch("/api/recursos?estado=archivado"),
+    ]);
+    enlacesArch = archLinksD.enlaces || [];
+    recursosArch = archRecsD.recursos || [];
+    recursosLista = recursosArch;
+    bodyHtml = `
+      <p style="font-size:0.86rem; color:var(--text-muted);">Desde aquí puedes <strong>editar</strong>, <strong>recuperar</strong> o <strong>eliminar definitivamente</strong> enlaces oficiales y recursos archivados.</p>
+      <div id="link-edit-slot"></div>
+      <div id="rec-edit-slot"></div>
+
+      <h3 style="color:var(--navy-900); margin:12px 0 8px;">🔗 Enlaces oficiales archivados (${enlacesArch.length})</h3>
+      ${enlacesArch.map((l) => `
+        <div class="card" style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div>
+            <span class="pill pill-orange">Archivado</span>
+            <span class="pill pill-blue">${ecEscape(l.organismo.replace(/_/g, " "))}</span>
+            <h4 style="margin:6px 0 2px; color:var(--navy-900);">${ecEscape(l.titulo)}</h4>
+            <small style="color:var(--text-muted);">${ecEscape(l.url)} ${l.fecha_verificacion ? `· Verif.: ${ecEscape(l.fecha_verificacion)}` : ""}</small>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-secondary btn-sm" data-edit-link="${l.id}">Editar</button>
+            <button type="button" class="btn-success btn-sm" data-recup-link="${l.id}">Recuperar</button>
+            <button type="button" class="btn-danger btn-sm" data-del-link="${l.id}">Eliminar</button>
+          </div>
+        </div>
+      `).join("") || `<div class="card" style="margin-bottom:14px;"><p style="color:var(--text-muted); margin:0;">No hay enlaces oficiales archivados.</p></div>`}
+
+      <h3 style="color:var(--navy-900); margin:18px 0 8px;">📄 Recursos y documentos archivados (${recursosArch.length})</h3>
+      ${recursosArch.map((r) => `
+        <div class="card" style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div>
+            <span class="pill pill-orange">Archivado</span>
+            <span class="pill pill-blue">${ecEscape(r.categoria_nombre)}</span>
+            ${r.subcategoria ? `<span class="pill pill-purple">${ecEscape(r.subcategoria)}</span>` : ""}
+            <h4 style="margin:6px 0 2px; color:var(--navy-900);">${ecEscape(r.titulo)}</h4>
+            <small style="color:var(--text-muted);">${ecEscape(r.fuente_oficial || "Sin fuente indicada")}</small>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${r.tipo_recurso === "archivo_pdf" ? `<button type="button" class="btn-secondary btn-sm" data-ver-rec="${r.id}">Ver PDF</button>` : `<a class="btn-secondary btn-sm" style="text-decoration:none;" href="${ecEscape(r.enlace_externo)}" target="_blank" rel="noopener">Abrir</a>`}
+            <button type="button" class="btn-secondary btn-sm" data-edit-rec="${r.id}">Editar</button>
+            <button type="button" class="btn-success btn-sm" data-rev-rec="${r.id}" data-accion="recuperar">Recuperar</button>
+            <button type="button" class="btn-danger btn-sm" data-del-rec="${r.id}">Eliminar</button>
+          </div>
+        </div>
+      `).join("") || `<div class="card"><p style="color:var(--text-muted); margin:0;">No hay recursos archivados.</p></div>`}
     `;
   } else {
     const recD = await ecFetch(`/api/recursos?categoria=${encodeURIComponent(catSlug)}&estado=aprobado`);
@@ -2393,6 +2459,8 @@ async function ecRenderRecursos(cont, subTab = "biblioteca", catSlug = "marco-le
         </div>
       ` : ""}
 
+      <div id="rec-edit-slot"></div>
+
       <div style="display:grid; gap:10px; margin-bottom:16px;">
         ${recursosLista.length ? recursosLista.map((r) => `
           <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -2414,6 +2482,11 @@ async function ecRenderRecursos(cont, subTab = "biblioteca", catSlug = "marco-le
               ` : `
                 <a class="btn-primary btn-sm" style="text-decoration:none; margin:0;" href="${ecEscape(r.enlace_externo)}" target="_blank" rel="noopener noreferrer">Abrir enlace →</a>
               `}
+              ${esSuper ? `
+                <button type="button" class="btn-secondary btn-sm" data-edit-rec="${r.id}">Editar</button>
+                <button type="button" class="btn-secondary btn-sm" data-rev-rec="${r.id}" data-accion="archivar">Archivar</button>
+                <button type="button" class="btn-danger btn-sm" data-del-rec="${r.id}">Eliminar</button>
+              ` : ""}
             </div>
           </div>
         `).join("") : `<div class="card"><p style="color:var(--text-muted); margin:0;">Aún no hay recursos aprobados en esta categoría. ${catSlug === "programas-instaladores" || catSlug === "sistemas-operativos" ? "Espacio reservado para herramientas verificadas en una próxima etapa." : "Puedes aportar el primero usando el formulario de abajo."}</p></div>`}
@@ -2460,11 +2533,13 @@ async function ecRenderRecursos(cont, subTab = "biblioteca", catSlug = "marco-le
 
   cont.innerHTML = `
     <div class="module-panel">
-      <h2 style="margin-top:0; color:var(--navy-900);">📚 Centro de Recursos y Enlaces Oficiales</h2>
+      <h2 style="margin-top:0; color:var(--navy-900);">📚 Centro de Recursos Profesor Gil Pereira</h2>
+      <p style="font-size:0.84rem; color:var(--text-muted); margin-top:-6px;">En memoria y gratitud a quien fuera en vida más que un mentor.</p>
       <div class="subtabs" style="margin-bottom:14px;">
         <button type="button" class="subtab ${tabActivo === "biblioteca" ? "active" : ""}" data-rec-tab="biblioteca">Biblioteca y Marco Legal</button>
         <button type="button" class="subtab ${tabActivo === "enlaces" ? "active" : ""}" data-rec-tab="enlaces">Enlaces Oficiales (${enlaces.length})</button>
         ${esSuper ? `<button type="button" class="subtab ${tabActivo === "revision" ? "active" : ""}" data-rec-tab="revision">Revisión de aportes (${pendientesTotal})</button>` : ""}
+        ${esSuper ? `<button type="button" class="subtab ${tabActivo === "archivados" ? "active" : ""}" data-rec-tab="archivados">Archivados (${archTotal})</button>` : ""}
       </div>
       ${bodyHtml}
     </div>
@@ -2516,14 +2591,75 @@ async function ecRenderRecursos(cont, subTab = "biblioteca", catSlug = "marco-le
     btn.addEventListener("click", async () => {
       try {
         const accion = btn.dataset.accion;
-        const motivo = accion === "rechazar" ? "No cumple criterios de verificación o fuente oficial." : "Aprobado por superadministrador.";
+        const motivo = accion === "rechazar"
+          ? "No cumple criterios de verificación o fuente oficial."
+          : accion === "archivar"
+            ? "Archivado por superadministrador."
+            : accion === "recuperar"
+              ? "Recuperado por superadministrador."
+              : "Aprobado por superadministrador.";
         const r = await ecFetch(`/api/recursos/${btn.dataset.revRec}/revisar`, {
           method: "PUT",
           body: { accion, motivo },
         });
         ecToast(r.mensaje, "ok");
-        ecRenderRecursos(cont, "revision", catSlug);
+        ecRenderRecursos(cont, tabActivo, catSlug);
       } catch (err) { ecToast(err.message, "err"); }
+    });
+  });
+
+  cont.querySelectorAll("[data-del-rec]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const ok = await ecConfirm(
+        "Eliminar recurso definitivamente",
+        "El recurso dejará de mostrarse en todas las vistas (incluyendo Archivados) y se borrará su archivo local si existe. El historial de auditoría se conserva.",
+        "Eliminar definitivamente"
+      );
+      if (!ok) return;
+      try {
+        const r = await ecFetch(`/api/recursos/${btn.dataset.delRec}`, { method: "DELETE" });
+        ecToast(r.mensaje, "ok");
+        ecRenderRecursos(cont, tabActivo, catSlug);
+      } catch (err) { ecToast(err.message, "err"); }
+    });
+  });
+
+  cont.querySelectorAll("[data-edit-rec]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const rec = recursosLista.find((x) => String(x.id) === btn.dataset.editRec);
+      const slot = cont.querySelector("#rec-edit-slot");
+      if (!rec || !slot) return;
+      slot.innerHTML = `
+        <form id="form-edit-recurso" class="card" style="margin-bottom:14px; border-left:4px solid var(--blue-600);">
+          <h4 style="margin-top:0;">Editar recurso #${rec.id}</h4>
+          <div class="form-grid">
+            <div><label>Título *</label><input type="text" name="titulo" value="${ecEscape(rec.titulo)}" required></div>
+            <div><label>Categoría</label><select name="categoria_slug">${categorias.map((c) => `<option value="${ecEscape(c.slug)}" ${c.slug === rec.categoria_slug ? "selected" : ""}>${ecEscape(c.nombre)}</option>`).join("")}</select></div>
+            <div><label>Subcategoría</label><input type="text" name="subcategoria" value="${ecEscape(rec.subcategoria || "")}"></div>
+            <div><label>Fuente oficial</label><input type="text" name="fuente_oficial" value="${ecEscape(rec.fuente_oficial || "")}"></div>
+            ${rec.tipo_recurso === "enlace_externo" ? `<div><label>Enlace oficial *</label><input type="url" name="enlace_externo" value="${ecEscape(rec.enlace_externo || "")}" required></div>` : ""}
+          </div>
+          <label>Descripción</label>
+          <textarea name="descripcion">${ecEscape(rec.descripcion || "")}</textarea>
+          <div style="display:flex; gap:8px;">
+            <button type="submit">Guardar cambios</button>
+            <button type="button" class="btn-secondary" id="btn-cancel-edit-rec">Cancelar</button>
+          </div>
+        </form>
+      `;
+      slot.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      slot.querySelector("#btn-cancel-edit-rec")?.addEventListener("click", () => { slot.innerHTML = ""; });
+      slot.querySelector("#form-edit-recurso")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          const r = await ecFetch(`/api/recursos/${rec.id}`, {
+            method: "PUT",
+            body: Object.fromEntries(new FormData(e.target).entries()),
+          });
+          ecToast(r.mensaje, "ok");
+          ecRenderRecursos(cont, tabActivo, catSlug);
+        } catch (err) { ecToast(err.message, "err"); }
+      });
     });
   });
 
@@ -2542,12 +2678,85 @@ async function ecRenderRecursos(cont, subTab = "biblioteca", catSlug = "marco-le
     });
   }
 
+  cont.querySelectorAll("[data-edit-link]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const todos = [...enlaces, ...enlacesArch];
+      const l = todos.find((x) => String(x.id) === btn.dataset.editLink);
+      const slot = cont.querySelector("#link-edit-slot");
+      if (!l || !slot) return;
+      slot.innerHTML = `
+        <form id="form-edit-enlace" class="card" style="margin-bottom:14px; border-left:4px solid var(--blue-600);">
+          <h4 style="margin-top:0;">Editar enlace oficial #${l.id}</h4>
+          <div class="form-grid">
+            <div><label>Título *</label><input type="text" name="titulo" value="${ecEscape(l.titulo)}" required></div>
+            <div>
+              <label>Organismo *</label>
+              <select name="organismo">
+                ${["MPPE", "ZONA_CDCE", "MPPPST", "UNEM", "UPEL", "GACETA_LEGAL", "OTRO"].map((org) => `<option value="${org}" ${org === l.organismo ? "selected" : ""}>${org.replace(/_/g, " ")}</option>`).join("")}
+              </select>
+            </div>
+            <div><label>URL oficial *</label><input type="url" name="url" value="${ecEscape(l.url)}" required></div>
+            <div><label>Fecha de verificación (máx. hoy)</label><input type="date" name="fecha_verificacion" value="${ecEscape(l.fecha_verificacion || "")}" max="${ecEscape(hoyServidor)}"></div>
+          </div>
+          <label>Descripción</label>
+          <input type="text" name="descripcion" value="${ecEscape(l.descripcion || "")}">
+          <div style="display:flex; gap:8px;">
+            <button type="submit">Guardar cambios</button>
+            <button type="button" class="btn-secondary" id="btn-cancel-edit-link">Cancelar</button>
+          </div>
+        </form>
+      `;
+      slot.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      slot.querySelector("#btn-cancel-edit-link")?.addEventListener("click", () => { slot.innerHTML = ""; });
+      slot.querySelector("#form-edit-enlace")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          const r = await ecFetch(`/api/plataforma/enlaces-oficiales/${l.id}`, {
+            method: "PUT",
+            body: Object.fromEntries(new FormData(e.target).entries()),
+          });
+          ecToast(r.mensaje, "ok");
+          ecRenderRecursos(cont, tabActivo, catSlug);
+        } catch (err) { ecToast(err.message, "err"); }
+      });
+    });
+  });
+
   cont.querySelectorAll("[data-arch-link]").forEach((btn) => {
     btn.addEventListener("click", async () => {
       try {
         const r = await ecFetch(`/api/plataforma/enlaces-oficiales/${btn.dataset.archLink}`, { method: "DELETE" });
         ecToast(r.mensaje, "ok");
-        ecRenderRecursos(cont, "enlaces", catSlug);
+        ecRenderRecursos(cont, tabActivo, catSlug);
+      } catch (err) { ecToast(err.message, "err"); }
+    });
+  });
+
+  cont.querySelectorAll("[data-recup-link]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      try {
+        const r = await ecFetch(`/api/plataforma/enlaces-oficiales/${btn.dataset.recupLink}`, {
+          method: "PUT",
+          body: { estado: "activo" },
+        });
+        ecToast(r.mensaje, "ok");
+        ecRenderRecursos(cont, tabActivo, catSlug);
+      } catch (err) { ecToast(err.message, "err"); }
+    });
+  });
+
+  cont.querySelectorAll("[data-del-link]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const ok = await ecConfirm(
+        "Eliminar enlace definitivamente",
+        "Se eliminará permanentemente de la base de datos y podrás volver a registrarlo desde cero si lo necesitas.",
+        "Eliminar definitivamente"
+      );
+      if (!ok) return;
+      try {
+        const r = await ecFetch(`/api/plataforma/enlaces-oficiales/${btn.dataset.delLink}?permanente=1`, { method: "DELETE" });
+        ecToast(r.mensaje, "ok");
+        ecRenderRecursos(cont, tabActivo, catSlug);
       } catch (err) { ecToast(err.message, "err"); }
     });
   });

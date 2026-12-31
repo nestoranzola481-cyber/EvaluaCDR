@@ -8,7 +8,20 @@ Alcance académico no negociable v1:
 """
 
 import re
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
+
+
+def hoy_ve() -> date:
+    """Devuelve la fecha calendario actual de Venezuela (UTC-4, sin depender de tzdata)."""
+    return datetime.now(timezone(timedelta(hours=-4))).date()
+
+
+def anio_actual_ve() -> int:
+    return hoy_ve().year
+
+
+def mes_actual_ve() -> str:
+    return hoy_ve().strftime("%Y-%m")
 
 # Niveles permitidos estrictamente en esta etapa (no ampliar).
 NIVELES_PERMITIDOS = (
@@ -129,7 +142,7 @@ def normalizar_identificacion_estudiante(tipo, numero):
     return tipo_norm, num_norm, identificacion_formateada
 
 
-def validar_fecha_iso(valor, etiqueta="fecha"):
+def validar_fecha_iso(valor, etiqueta="fecha", permitir_futura=True):
     if not isinstance(valor, str) or not valor.strip():
         raise ValueError(f"La {etiqueta} es obligatoria (YYYY-MM-DD).")
     limpio = valor.strip()
@@ -139,6 +152,12 @@ def validar_fecha_iso(valor, etiqueta="fecha"):
         raise ValueError(f"La {etiqueta} no es válida. Use YYYY-MM-DD.")
     if parsed.isoformat() != limpio:
         raise ValueError(f"La {etiqueta} debe usar formato YYYY-MM-DD.")
+    if not permitir_futura:
+        limite = hoy_ve()
+        if parsed > limite:
+            raise ValueError(
+                f"La {etiqueta} no puede ser posterior al día actual ({limite.isoformat()})."
+            )
     return limpio
 
 

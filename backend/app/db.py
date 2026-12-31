@@ -2160,7 +2160,10 @@ def inicializar_db():
         enlaces_base = [
             ("MPPE — Portal oficial", "MPPE", "https://www.mppe.gob.ve", "Comunicados, lineamientos y noticias del Ministerio del Poder Popular para la Educación.", "2026-12-29", 10),
             ("MPPE — Autogestión RRHH Docente", "MPPE", "https://autogestion.mppe.gob.ve", "Portal oficial de autogestión para docentes y personal administrativo.", "2026-12-29", 15),
+            ("IPASME — Previsión y Asistencia Social", "MPPE", "http://ipasme.gob.ve", "Servicios de salud, afiliación, trámites y créditos del personal educativo afiliado.", "2026-12-30", 18),
             ("MPPPST — Ministerio del Trabajo", "MPPPST", "https://www.mpppst.gob.ve", "Información oficial en materia laboral y del proceso social del trabajo.", "2026-12-29", 20),
+            ("Gobernación del Estado Bolivariano de Miranda", "OTRO", "http://www.miranda.gob.ve", "Portal oficial de la Gobernación de Miranda (gestión, comunicados y trámites para docentes estadales).", "2026-12-30", 24),
+            ("Sistema Patria — Plataforma oficial", "OTRO", "https://www.patria.org.ve", "Acceso oficial al Sistema Patria (verificar siempre el dominio patria.org.ve).", "2026-12-30", 26),
             ("UNEM Samuel Robinson — Universidad del Magisterio", "UNEM", "https://unem.edu.ve", "Programas de formación (PNF/PNFA), gacetas y comunicados de la Universidad del Magisterio.", "2026-12-29", 30),
             ("UPEL — Universidad Pedagógica Experimental Libertador", "UPEL", "https://upel.edu.ve", "Pregrado, postgrado, noticias y campus de la UPEL para formación docente.", "2026-12-29", 35),
         ]
@@ -2281,6 +2284,27 @@ def inicializar_db():
         conexion.execute("""
             INSERT OR IGNORE INTO schema_migrations (version, descripcion)
             VALUES ('2.3.0', 'Sesiones Bearer nativas para APK, directorio de enlaces oficiales (MPPE, MPPPST, UNEM, UPEL) y Centro de Recursos con flujo de aprobación.')
+        """)
+
+        # ============================================================
+        # v2.4.0: Eliminación definitiva lógica en Centro de Recursos
+        #         Profesor Gil Pereira + enlaces IPASME, Miranda y Patria
+        # ============================================================
+        cols_res = {fila["name"] for fila in conexion.execute("PRAGMA table_info(resources)")}
+        if "eliminado_en" not in cols_res:
+            conexion.execute("ALTER TABLE resources ADD COLUMN eliminado_en TEXT")
+
+        conexion.execute(
+            """
+            UPDATE resource_categories
+            SET descripcion = 'Leyes, reglamentos, resoluciones y normativa aplicable al ámbito educativo venezolano (LOE 2009, Reglamento, LOPA, Consejos Comunales, CRBV, LOPNNA, normativa municipal, Consejos Educativos y EIS).'
+            WHERE slug = 'marco-legal'
+            """
+        )
+
+        conexion.execute("""
+            INSERT OR IGNORE INTO schema_migrations (version, descripcion)
+            VALUES ('2.4.0', 'Centro de Recursos Profesor Gil Pereira: edición/archivado/recuperación/eliminación, fechas sin futuro, IPASME/Miranda/Patria y semilla Marco Legal.')
         """)
 
         conexion.commit()

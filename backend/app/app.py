@@ -38,6 +38,7 @@ from security import (
     revocar_api_session,
     validar_csrf_si_aplica,
 )
+from domain_rules import anio_actual_ve, hoy_ve, mes_actual_ve, validar_fecha_iso
 from modules import (
     boletines as mod_boletines,
     docentes_extra as mod_docentes_extra,
@@ -1059,9 +1060,9 @@ def actualizar_perfil_docente():
 
             fecha_validada = date.fromisoformat(fecha)
 
-            if fecha_validada > date.today():
+            if fecha_validada > hoy_ve():
                 return jsonify({
-                    "error": "La fecha de nacimiento no puede ser futura."
+                    "error": f"La fecha de nacimiento no puede ser posterior al día actual ({hoy_ve().isoformat()})."
                 }), 400
 
         except ValueError:
@@ -1183,8 +1184,8 @@ def validar_datos_formacion(datos):
         if isinstance(anio, bool) or not isinstance(anio, int):
             return None, f"El campo {campo} debe ser un año válido."
 
-        if anio_validado < 1900 or anio_validado > datetime.now().year:
-            return None, f"El año de {campo} está fuera del rango permitido."
+        if anio < 1900 or anio > anio_actual_ve():
+            return None, f"El año de {campo} no puede ser posterior al año actual ({anio_actual_ve()})."
 
         valores[campo] = anio
 
@@ -1460,8 +1461,8 @@ def validar_datos_competencia(datos):
         else:
             return None, "El año de obtención no es válido."
 
-        if anio_validado < 1900 or anio_validado > datetime.now().year:
-            return None, "El año de obtención está fuera del rango permitido."
+        if anio_validado < 1900 or anio_validado > anio_actual_ve():
+            return None, f"El año de obtención no puede ser posterior al año actual ({anio_actual_ve()})."
 
         valores["fecha_obtencion"] = str(anio_validado)
 
@@ -1713,7 +1714,7 @@ def validar_datos_experiencia(datos):
                 return False
 
             datetime.strptime(fecha, "%Y-%m")
-            return fecha >= "1900-01" and fecha <= datetime.now().strftime("%Y-%m")
+            return fecha >= "1900-01" and fecha <= mes_actual_ve()
         except ValueError:
             return False
 
@@ -2109,7 +2110,7 @@ def cerrar_sesion():
 def estado():
     return jsonify({
         "aplicacion": "EvalúaCDR",
-        "version": "1.0.9",
+        "version": "1.1.0",
         "estado": "funcionando"
     })
 
@@ -3201,6 +3202,11 @@ def crear_documento_docente():
             if fecha.isoformat() != valor:
                 raise ValueError
 
+            if campo == "fecha_emision" and fecha > hoy_ve():
+                return jsonify({
+                    "error": f"La fecha de emisión no puede ser posterior al día actual ({hoy_ve().isoformat()})."
+                }), 400
+
             fechas[campo] = valor
 
         except ValueError:
@@ -3852,6 +3858,11 @@ def actualizar_documento_docente(documento_id):
 
             if fecha.isoformat() != valor:
                 raise ValueError
+
+            if campo == "fecha_emision" and fecha > hoy_ve():
+                return jsonify({
+                    "error": f"La fecha de emisión no puede ser posterior al día actual ({hoy_ve().isoformat()})."
+                }), 400
 
         except ValueError:
             return jsonify({

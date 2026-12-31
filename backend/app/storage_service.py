@@ -232,5 +232,21 @@ def leer_bytes(subcarpeta: str, storage_provider: str, storage_key: str) -> byte
     return ruta.read_bytes()
 
 
+def eliminar_bytes(subcarpeta: str, storage_provider: str, storage_key: str) -> bool:
+    """Elimina el archivo físico local si existe (no lanza error si ya no está)."""
+    if not storage_key or storage_provider != "local":
+        return False
+    try:
+        clave_segura = Path(storage_key).name
+        carpeta = _carpeta_local(subcarpeta).resolve()
+        ruta = (carpeta / clave_segura).resolve(strict=False)
+        if ruta.parent == carpeta and ruta.is_file():
+            ruta.unlink()
+            return True
+    except OSError:
+        return False
+    return False
+
+
 def adivinar_mime(nombre_archivo: str) -> str:
     return mimetypes.guess_type(nombre_archivo)[0] or "application/octet-stream"

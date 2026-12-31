@@ -1,12 +1,14 @@
-"""Módulo Centro de Recursos (Biblioteca) y Directorio de Enlaces Oficiales."""
+"""Módulo Centro de Recursos Profesor Gil Pereira (Biblioteca) y Directorio de Enlaces Oficiales."""
 
 import io
+import sqlite3
 import uuid
 from pathlib import Path
 from flask import Blueprint, jsonify, request, send_file, session
 
 import storage_service
 from db import conectar
+from domain_rules import hoy_ve, validar_fecha_iso
 from security import (
     bp_requiere_plataforma,
     bp_requiere_sesion,
@@ -34,10 +36,109 @@ SUBCATEGORIAS_LEGALES = (
     "Constitución de la República Bolivariana de Venezuela (CRBV)",
     "LOPNNA",
     "Normativa y ordenanzas municipales",
+    "Resoluciones y corresponsabilidad institucional",
+    "Educación Integral de la Sexualidad (EIS)",
     "Otra normativa",
 )
 
 MAX_RECURSO_BYTES = 20 * 1024 * 1024
+
+# Catálogo base verificado: 7 PDFs reales verificados (%PDF-) + 4 enlaces oficiales de referencia
+# para textos cuyo servidor PDF bloquea descarga automatizada (403/HTML).
+SEMILLA_MARCO_LEGAL = [
+    {
+        "archivo": "loe_2009_go_5929.pdf",
+        "subcategoria": "Ley Orgánica de Educación (2009)",
+        "titulo": "Ley Orgánica de Educación (2009) — G.O. N° 5.929 Ext.",
+        "descripcion": "Texto íntegro de la Ley Orgánica de Educación de la República Bolivariana de Venezuela (15 de agosto de 2009).",
+        "fuente_oficial": "Gaceta Oficial N° 5.929 Extraordinario (UNESCO SITEAL)",
+        "version_etiqueta": "2009",
+    },
+    {
+        "archivo": "reglamento_loe_reforma_go_5662.pdf",
+        "subcategoria": "Reglamento General de la LOE",
+        "titulo": "Reforma Parcial del Reglamento General de la LOE — G.O. N° 5.662 Ext.",
+        "descripcion": "Decreto N° 2.585 (24 de septiembre de 2003), vigente en todo lo que no contradiga la LOE 2009.",
+        "fuente_oficial": "Gaceta Oficial N° 5.662 Extraordinario (24/09/2003)",
+        "version_etiqueta": "2003",
+    },
+    {
+        "archivo": "consejos_comunales_cgr.pdf",
+        "subcategoria": "Ley Orgánica de los Consejos Comunales",
+        "titulo": "Ley Orgánica de los Consejos Comunales — G.O. N° 39.335",
+        "descripcion": "Organización, conformación y funcionamiento de los consejos comunales y participación comunitaria.",
+        "fuente_oficial": "Contraloría General de la República (G.O. N° 39.335, 28/12/2009)",
+        "version_etiqueta": "2009",
+    },
+    {
+        "archivo": "crbv_1999_es_fao.pdf",
+        "subcategoria": "Constitución de la República Bolivariana de Venezuela (CRBV)",
+        "titulo": "Constitución de la República Bolivariana de Venezuela (CRBV)",
+        "descripcion": "Carta Magna de 1999 (G.O. N° 36.860) con referencia constitucional en materia educativa y derechos fundamentales.",
+        "fuente_oficial": "Gaceta Oficial N° 36.860 / Enmienda N° 1 G.O. N° 5.908 Ext. (FAOLEX)",
+        "version_etiqueta": "1999-2009",
+    },
+    {
+        "archivo": "loppm_2010_go_6015.pdf",
+        "subcategoria": "Normativa y ordenanzas municipales",
+        "titulo": "Ley Orgánica del Poder Público Municipal (LOPPM) — G.O. N° 6.015 Ext.",
+        "descripcion": "Marco legal nacional de los municipios; cada ordenanza municipal específica depende de la alcaldía correspondiente.",
+        "fuente_oficial": "Contraloría del Estado Monagas (G.O. N° 6.015 Ext., 28/12/2010)",
+        "version_etiqueta": "2010",
+    },
+    {
+        "archivo": "resolucion_058_go_40029.pdf",
+        "subcategoria": "Resoluciones y corresponsabilidad institucional",
+        "titulo": "Resolución DM/N° 058 — Consejos Educativos (Padres, Representantes y Comunidad)",
+        "descripcion": "Normativa y procedimiento para conformar y operar los Consejos Educativos y la corresponsabilidad institucional en Educación Básica.",
+        "fuente_oficial": "MPPE — Gaceta Oficial N° 40.029 (16/10/2012) · Civilis DD.HH.",
+        "version_etiqueta": "2012",
+    },
+    {
+        "archivo": "convencion_derechos_ninez_unicef.pdf",
+        "subcategoria": "LOPNNA",
+        "titulo": "Convención sobre los Derechos de la Niñez (Base Doctrinal de la LOPNNA)",
+        "descripcion": "Instrumento internacional base de la doctrina de protección integral consagrada en la LOPNNA.",
+        "fuente_oficial": "UNICEF Venezuela",
+        "version_etiqueta": "Referencia",
+    },
+    {
+        "enlace": "https://www.oas.org/dil/esp/Ley_Organica_de_Procedimientos_Administrativos_Venezuela.pdf",
+        "subcategoria": "Ley Orgánica de Procedimientos Administrativos (LOPA)",
+        "titulo": "Ley Orgánica de Procedimientos Administrativos (LOPA) — G.O. N° 2.818 Ext.",
+        "descripcion": "Actos administrativos, expedientes, plazos y recursos en la Administración Pública (enlace oficial directo al PDF).",
+        "fuente_oficial": "Gaceta Oficial N° 2.818 Extraordinario (01/07/1981) · Repositorio OEA",
+        "version_etiqueta": "1981",
+    },
+    {
+        "enlace": "https://www.refworld.org.es/pdfref/14180.pdf",
+        "subcategoria": "LOPNNA",
+        "titulo": "LOPNNA — Ley Orgánica para la Protección de Niños, Niñas y Adolescentes",
+        "descripcion": "Texto de referencia en PDF (G.O. N° 5.859 Ext. de 2007; reforma parcial posterior en G.O. N° 6.185 Ext. de 2015).",
+        "fuente_oficial": "Gaceta Oficial N° 5.859 Extraordinario (10/12/2007) · Refworld ACNUR",
+        "version_etiqueta": "2007",
+    },
+    {
+        "enlace": "https://venezuela.justia.com/federales/reglamentos/reglamento-general-de-la-ley-organica-de-educacion/",
+        "subcategoria": "Reglamento General de la LOE",
+        "titulo": "Reglamento General de la LOE (Texto base Decreto N° 313, G.O. N° 36.787)",
+        "descripcion": "Consulta estructurada por títulos y artículos del reglamento base de 1999 (complementa la reforma parcial de 2003).",
+        "fuente_oficial": "Gaceta Oficial N° 36.787 (15/09/1999) · Justia Venezuela",
+        "version_etiqueta": "1999",
+    },
+    {
+        "enlace": "https://www.cenamec.gob.ve/seccion/investigacion-y-formacion/sexualidad",
+        "subcategoria": "Educación Integral de la Sexualidad (EIS)",
+        "titulo": "Educación Integral de la Sexualidad (EIS) — Ref. Resolución N° DM-0004 (G.O. N° 42.063)",
+        "descripcion": "Orientaciones oficiales sobre Educación Integral de la Sexualidad en Educación Básica vinculadas a la Resolución DM-0004 (05/02/2021) y plan PRETA.",
+        "fuente_oficial": "MPPE / CENAMEC · Gaceta Oficial N° 42.063 (05/02/2021)",
+        "version_etiqueta": "2021",
+    },
+]
+
+
+def _dir_semilla_pdfs():
+    return Path(__file__).resolve().parents[3] / "catalogs" / "marco_legal_pdfs"
 
 
 def _registrar_evento_recurso(conexion, resource_id, actor_id, accion, detalle=None):
@@ -55,8 +156,109 @@ def _validar_url_https(url):
     return u.startswith("https://") or u.startswith("http://")
 
 
+def _validar_fecha_verificacion(valor):
+    if valor in (None, ""):
+        return None
+    return validar_fecha_iso(str(valor), "fecha de verificación", permitir_futura=False)
+
+
+def _actor_semilla_id(conexion):
+    fila = conexion.execute(
+        """
+        SELECT pa.user_id
+        FROM platform_admins pa
+        INNER JOIN users u ON u.id = pa.user_id
+        WHERE pa.rol = 'superadmin' AND pa.estado = 'activo' AND u.estado = 'activo'
+        ORDER BY pa.id ASC LIMIT 1
+        """
+    ).fetchone()
+    if fila:
+        return fila["user_id"]
+    usr = conexion.execute("SELECT id FROM users ORDER BY id ASC LIMIT 1").fetchone()
+    return usr["id"] if usr else None
+
+
+def asegurar_marco_legal_sembrado(conexion, actor_id=None):
+    """Carga idempotentemente los PDFs reales y enlaces verificados del Marco Legal.
+
+    No vuelve a insertar un título si ya existió (incluso si el superadmin lo eliminó después).
+    """
+    uid = actor_id or _actor_semilla_id(conexion)
+    if not uid:
+        return 0
+    cat = conexion.execute(
+        "SELECT id FROM resource_categories WHERE slug = 'marco-legal' LIMIT 1"
+    ).fetchone()
+    if not cat:
+        return 0
+
+    carpeta_pdf = _dir_semilla_pdfs()
+    creados = 0
+    for item in SEMILLA_MARCO_LEGAL:
+        existe = conexion.execute(
+            "SELECT 1 FROM resources WHERE titulo = ? LIMIT 1",
+            (item["titulo"],),
+        ).fetchone()
+        if existe:
+            continue
+
+        if "archivo" in item:
+            ruta = carpeta_pdf / item["archivo"]
+            if not ruta.is_file():
+                continue
+            data = ruta.read_bytes()
+            if not data.startswith(b"%PDF-"):
+                continue
+            clave = f"seed_{item['archivo']}"
+            guardado = storage_service.guardar_bytes("recursos", clave, data, "application/pdf")
+            cur = conexion.execute(
+                """
+                INSERT INTO resources (
+                    category_id, subcategoria, titulo, descripcion, tipo_recurso,
+                    fuente_oficial, enlace_externo, storage_provider, storage_key,
+                    nombre_archivo, tipo_mime, tamano_bytes, sha256,
+                    version_etiqueta, licencia, estado, propuesto_por,
+                    revisado_por, revisado_en
+                )
+                VALUES (?, ?, ?, ?, 'archivo_pdf', ?, NULL, ?, ?, ?, 'application/pdf', ?, ?, ?, 'Normativa pública de referencia', 'aprobado', ?, ?, CURRENT_TIMESTAMP)
+                """,
+                (
+                    cat["id"], item["subcategoria"], item["titulo"], item["descripcion"],
+                    item["fuente_oficial"], guardado["storage_provider"], guardado["storage_key"],
+                    item["archivo"], guardado["tamano_bytes"], guardado["sha256"],
+                    item.get("version_etiqueta"), uid, uid,
+                ),
+            )
+            _registrar_evento_recurso(conexion, cur.lastrowid, uid, "semilla_oficial", item["archivo"])
+            creados += 1
+        elif "enlace" in item:
+            cur = conexion.execute(
+                """
+                INSERT INTO resources (
+                    category_id, subcategoria, titulo, descripcion, tipo_recurso,
+                    fuente_oficial, enlace_externo, storage_provider, storage_key,
+                    nombre_archivo, tipo_mime, tamano_bytes, sha256,
+                    version_etiqueta, licencia, estado, propuesto_por,
+                    revisado_por, revisado_en
+                )
+                VALUES (?, ?, ?, ?, 'enlace_externo', ?, ?, 'local', NULL, NULL, NULL, 0, NULL, ?, 'Referencia oficial externa', 'aprobado', ?, ?, CURRENT_TIMESTAMP)
+                """,
+                (
+                    cat["id"], item["subcategoria"], item["titulo"], item["descripcion"],
+                    item["fuente_oficial"], item["enlace"], item.get("version_etiqueta"),
+                    uid, uid,
+                ),
+            )
+            _registrar_evento_recurso(conexion, cur.lastrowid, uid, "semilla_enlace", item["enlace"])
+            creados += 1
+
+    if creados:
+        conexion.commit()
+    return creados
+
+
 # ============================================================
-# ENLACES OFICIALES (MPPE, ZONA/CDCE, MPPPST, UNEM, UPEL...)
+# ENLACES OFICIALES (MPPE, IPASME, MPPPST, MIRANDA, PATRIA, UNEM, UPEL...)
 # ============================================================
 
 @bp.route("/api/enlaces-oficiales", methods=["GET"])
@@ -64,12 +266,15 @@ def _validar_url_https(url):
 def listar_enlaces_oficiales():
     organismo = (request.args.get("organismo") or "").strip().upper()
     incluir_archivados = request.args.get("incluir_archivados") == "1"
+    solo_archivados = request.args.get("estado") == "archivado"
     conexion = conectar()
     try:
         es_super = tiene_rol_plataforma(conexion, session.get("user_id"), ("superadmin",))
         filtros = []
         params = []
-        if not (es_super and incluir_archivados):
+        if es_super and solo_archivados:
+            filtros.append("estado = 'archivado'")
+        elif not (es_super and incluir_archivados):
             filtros.append("estado = 'activo'")
         if organismo and organismo in ORGANISMOS_VALIDOS:
             filtros.append("organismo = ?")
@@ -84,9 +289,16 @@ def listar_enlaces_oficiales():
             """,
             params,
         ).fetchall()
+        total_arch = 0
+        if es_super:
+            total_arch = conexion.execute(
+                "SELECT COUNT(*) AS total FROM official_links WHERE estado = 'archivado'"
+            ).fetchone()["total"]
         return jsonify({
             "enlaces": [dict(f) for f in filas],
             "organismos": list(ORGANISMOS_VALIDOS),
+            "total_archivados": total_arch,
+            "hoy_ve": hoy_ve().isoformat(),
         }), 200
     finally:
         conexion.close()
@@ -100,8 +312,12 @@ def crear_enlace_oficial():
     organismo = str(datos.get("organismo", "OTRO")).strip().upper()
     url = str(datos.get("url", "")).strip()
     descripcion = str(datos.get("descripcion", "")).strip() or None
-    fecha_verif = str(datos.get("fecha_verificacion", "")).strip() or None
     orden = int(datos.get("orden", 50) or 50)
+
+    try:
+        fecha_verif = _validar_fecha_verificacion(str(datos.get("fecha_verificacion", "")).strip() or None)
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
 
     if not titulo or len(titulo) > 160:
         return jsonify({"error": "El título es obligatorio (máx. 160 caracteres)."}), 400
@@ -113,6 +329,17 @@ def crear_enlace_oficial():
     actor_id = session.get("user_id")
     conexion = conectar()
     try:
+        existente = conexion.execute(
+            "SELECT id, estado FROM official_links WHERE url = ? COLLATE NOCASE",
+            (url,),
+        ).fetchone()
+        if existente:
+            if existente["estado"] == "archivado":
+                return jsonify({
+                    "error": "Esa URL ya existe en la pestaña Archivados. Puedes recuperarla, editarla o eliminarla definitivamente allí."
+                }), 409
+            return jsonify({"error": "Esa URL ya está activa en el directorio oficial."}), 409
+
         cur = conexion.execute(
             """
             INSERT INTO official_links (
@@ -126,11 +353,11 @@ def crear_enlace_oficial():
         registrar_auditoria(
             conexion, actor_id, "enlaces_oficiales", "crear_enlace",
             "official_links", link_id,
-            valor_nuevo={"titulo": titulo, "organismo": organismo, "url": url},
+            valor_nuevo={"titulo": titulo, "organismo": organismo, "url": url, "fecha_verificacion": fecha_verif},
         )
         conexion.commit()
         return jsonify({"mensaje": "Enlace oficial agregado.", "id": link_id}), 201
-    except Exception:
+    except sqlite3.IntegrityError:
         conexion.rollback()
         return jsonify({"error": "Esa URL ya existe en el directorio oficial."}), 409
     finally:
@@ -148,6 +375,17 @@ def gestionar_enlace_oficial(link_id):
             return jsonify({"error": "Enlace no encontrado."}), 404
 
         if request.method == "DELETE":
+            permanente = request.args.get("permanente") == "1"
+            if permanente:
+                conexion.execute("DELETE FROM official_links WHERE id = ?", (link_id,))
+                registrar_auditoria(
+                    conexion, actor_id, "enlaces_oficiales", "eliminar_enlace_permanente",
+                    "official_links", link_id,
+                    valor_anterior={"titulo": actual["titulo"], "url": actual["url"], "estado": actual["estado"]},
+                )
+                conexion.commit()
+                return jsonify({"mensaje": "Enlace eliminado definitivamente. Ya puedes volver a registrarlo si lo deseas."}), 200
+
             conexion.execute(
                 "UPDATE official_links SET estado = 'archivado', actualizado_en = CURRENT_TIMESTAMP WHERE id = ?",
                 (link_id,),
@@ -159,20 +397,31 @@ def gestionar_enlace_oficial(link_id):
                 valor_nuevo={"estado": "archivado"},
             )
             conexion.commit()
-            return jsonify({"mensaje": "Enlace archivado."}), 200
+            return jsonify({"mensaje": "Enlace movido a la pestaña Archivados."}), 200
 
         datos = request.get_json(silent=True) or {}
         titulo = str(datos.get("titulo", actual["titulo"])).strip()
         organismo = str(datos.get("organismo", actual["organismo"])).strip().upper()
         url = str(datos.get("url", actual["url"])).strip()
         descripcion = str(datos.get("descripcion", actual["descripcion"] or "")).strip() or None
-        fecha_verif = str(datos.get("fecha_verificacion", actual["fecha_verificacion"] or "")).strip() or None
+        raw_fv = datos.get("fecha_verificacion", actual["fecha_verificacion"])
+        try:
+            fecha_verif = _validar_fecha_verificacion(str(raw_fv).strip() if raw_fv not in (None, "") else None)
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
         estado = str(datos.get("estado", actual["estado"])).strip()
 
         if not titulo or organismo not in ORGANISMOS_VALIDOS or not _validar_url_https(url):
-            return jsonify({"error": "Revisa título, organismo y URL (https://)."}), 400
+            return jsonify({"error": "Revisa título, organismo y URL (https:// o http://)."}), 400
         if estado not in ("activo", "archivado"):
             return jsonify({"error": "Estado inválido."}), 400
+
+        duplicado = conexion.execute(
+            "SELECT id FROM official_links WHERE url = ? COLLATE NOCASE AND id != ?",
+            (url, link_id),
+        ).fetchone()
+        if duplicado:
+            return jsonify({"error": "Ya existe otro enlace registrado con esa misma URL."}), 409
 
         conexion.execute(
             """
@@ -183,19 +432,21 @@ def gestionar_enlace_oficial(link_id):
             """,
             (titulo, organismo, url, descripcion, fecha_verif, estado, link_id),
         )
+        accion = "recuperar_enlace" if actual["estado"] == "archivado" and estado == "activo" else "editar_enlace"
         registrar_auditoria(
-            conexion, actor_id, "enlaces_oficiales", "editar_enlace",
+            conexion, actor_id, "enlaces_oficiales", accion,
             "official_links", link_id,
-            valor_nuevo={"titulo": titulo, "organismo": organismo, "url": url, "estado": estado},
+            valor_nuevo={"titulo": titulo, "organismo": organismo, "url": url, "estado": estado, "fecha_verificacion": fecha_verif},
         )
         conexion.commit()
-        return jsonify({"mensaje": "Enlace actualizado."}), 200
+        msg = "Enlace recuperado y visible nuevamente." if accion == "recuperar_enlace" else "Enlace actualizado correctamente."
+        return jsonify({"mensaje": msg}), 200
     finally:
         conexion.close()
 
 
 # ============================================================
-# CENTRO DE RECURSOS / BIBLIOTECA
+# CENTRO DE RECURSOS PROFESOR GIL PEREIRA / BIBLIOTECA
 # ============================================================
 
 @bp.route("/api/recursos/categorias", methods=["GET"])
@@ -204,12 +455,14 @@ def listar_categorias_recursos():
     user_id = session.get("user_id")
     conexion = conectar()
     try:
+        asegurar_marco_legal_sembrado(conexion)
         es_super = tiene_rol_plataforma(conexion, user_id, ("superadmin",))
         filas = conexion.execute(
             """
             SELECT c.*,
-                   (SELECT COUNT(*) FROM resources r WHERE r.category_id = c.id AND r.estado = 'aprobado') AS total_aprobados,
-                   (SELECT COUNT(*) FROM resources r WHERE r.category_id = c.id AND r.estado = 'pendiente_revision') AS total_pendientes
+                   (SELECT COUNT(*) FROM resources r WHERE r.category_id = c.id AND r.estado = 'aprobado' AND r.eliminado_en IS NULL) AS total_aprobados,
+                   (SELECT COUNT(*) FROM resources r WHERE r.category_id = c.id AND r.estado = 'pendiente_revision' AND r.eliminado_en IS NULL) AS total_pendientes,
+                   (SELECT COUNT(*) FROM resources r WHERE r.category_id = c.id AND r.estado = 'archivado' AND r.eliminado_en IS NULL) AS total_archivados
             FROM resource_categories c
             WHERE c.activa = 1
             ORDER BY c.orden ASC, c.id ASC
@@ -220,11 +473,14 @@ def listar_categorias_recursos():
             item = dict(f)
             if not es_super:
                 item["total_pendientes"] = 0
+                item["total_archivados"] = 0
             categorias.append(item)
         return jsonify({
+            "nombre_centro": "Centro de Recursos Profesor Gil Pereira",
             "categorias": categorias,
             "subcategorias_legales": list(SUBCATEGORIAS_LEGALES),
             "es_superadmin": es_super,
+            "hoy_ve": hoy_ve().isoformat(),
         }), 200
     finally:
         conexion.close()
@@ -241,8 +497,9 @@ def listar_recursos():
 
     conexion = conectar()
     try:
+        asegurar_marco_legal_sembrado(conexion)
         es_super = tiene_rol_plataforma(conexion, user_id, ("superadmin",))
-        filtros = []
+        filtros = ["r.eliminado_en IS NULL"]
         params = []
 
         if es_super:
@@ -271,7 +528,7 @@ def listar_recursos():
             filtros.append("(r.titulo LIKE ? OR r.descripcion LIKE ? OR r.subcategoria LIKE ? OR r.fuente_oficial LIKE ?)")
             params.extend([like, like, like, like])
 
-        where = f"WHERE {' AND '.join(filtros)}" if filtros else ""
+        where = f"WHERE {' AND '.join(filtros)}"
         filas = conexion.execute(
             f"""
             SELECT r.id, r.category_id, c.slug AS categoria_slug, c.nombre AS categoria_nombre,
@@ -403,7 +660,7 @@ def crear_recurso():
         )
         conexion.commit()
         msg = (
-            "Recurso publicado en el Centro de Recursos."
+            "Recurso publicado en el Centro de Recursos Profesor Gil Pereira."
             if estado_inicial == "aprobado"
             else "Aporte recibido. Queda pendiente de revisión y aprobación del superadministrador."
         )
@@ -415,15 +672,100 @@ def crear_recurso():
         conexion.close()
 
 
+@bp.route("/api/recursos/<int:resource_id>", methods=["PUT", "DELETE"])
+@bp_requiere_plataforma("superadmin")
+def editar_o_eliminar_recurso(resource_id):
+    actor_id = session.get("user_id")
+    conexion = conectar()
+    try:
+        actual = conexion.execute(
+            "SELECT * FROM resources WHERE id = ? AND eliminado_en IS NULL",
+            (resource_id,),
+        ).fetchone()
+        if not actual:
+            return jsonify({"error": "Recurso no encontrado."}), 404
+
+        if request.method == "DELETE":
+            if actual["storage_key"]:
+                storage_service.eliminar_bytes("recursos", actual["storage_provider"], actual["storage_key"])
+            conexion.execute(
+                """
+                UPDATE resources
+                SET estado = 'archivado', storage_key = NULL,
+                    eliminado_en = CURRENT_TIMESTAMP, actualizado_en = CURRENT_TIMESTAMP
+                WHERE id = ?
+                """,
+                (resource_id,),
+            )
+            _registrar_evento_recurso(conexion, resource_id, actor_id, "eliminado", f"Eliminado definitivamente: {actual['titulo']}")
+            registrar_auditoria(
+                conexion, actor_id, "centro_recursos", "recurso_eliminado_definitivo",
+                "resources", resource_id,
+                valor_anterior={"titulo": actual["titulo"], "estado": actual["estado"]},
+            )
+            conexion.commit()
+            return jsonify({"mensaje": "Recurso eliminado definitivamente (registro histórico preservado en auditoría)."}), 200
+
+        datos = request.get_json(silent=True) or {}
+        titulo = str(datos.get("titulo", actual["titulo"])).strip()
+        subcategoria = str(datos.get("subcategoria", actual["subcategoria"] or "")).strip() or None
+        descripcion = str(datos.get("descripcion", actual["descripcion"] or "")).strip() or None
+        fuente_oficial = str(datos.get("fuente_oficial", actual["fuente_oficial"] or "")).strip() or None
+        version_etiqueta = str(datos.get("version_etiqueta", actual["version_etiqueta"] or "")).strip() or None
+        licencia = str(datos.get("licencia", actual["licencia"] or "")).strip() or None
+        enlace_externo = actual["enlace_externo"]
+        if actual["tipo_recurso"] == "enlace_externo" and "enlace_externo" in datos:
+            enlace_externo = str(datos.get("enlace_externo", "")).strip()
+            if not _validar_url_https(enlace_externo):
+                return jsonify({"error": "La URL debe comenzar con https:// o http://."}), 400
+
+        cat_id = actual["category_id"]
+        slug_cat = str(datos.get("categoria_slug", "")).strip()
+        if slug_cat:
+            cat = conexion.execute("SELECT id FROM resource_categories WHERE slug = ? AND activa = 1", (slug_cat,)).fetchone()
+            if not cat:
+                return jsonify({"error": "Categoría inválida."}), 400
+            cat_id = cat["id"]
+
+        if not titulo or len(titulo) > 200:
+            return jsonify({"error": "El título es obligatorio (máx. 200 caracteres)."}), 400
+
+        conexion.execute(
+            """
+            UPDATE resources
+            SET category_id = ?, subcategoria = ?, titulo = ?, descripcion = ?,
+                fuente_oficial = ?, enlace_externo = ?, version_etiqueta = ?,
+                licencia = ?, actualizado_en = CURRENT_TIMESTAMP
+            WHERE id = ?
+            """,
+            (cat_id, subcategoria, titulo, descripcion, fuente_oficial, enlace_externo, version_etiqueta, licencia, resource_id),
+        )
+        _registrar_evento_recurso(conexion, resource_id, actor_id, "editado", titulo)
+        registrar_auditoria(
+            conexion, actor_id, "centro_recursos", "recurso_editado",
+            "resources", resource_id,
+            valor_nuevo={"titulo": titulo, "subcategoria": subcategoria, "fuente_oficial": fuente_oficial},
+        )
+        conexion.commit()
+        return jsonify({"mensaje": "Recurso actualizado correctamente."}), 200
+    finally:
+        conexion.close()
+
+
 @bp.route("/api/recursos/<int:resource_id>/revisar", methods=["PUT"])
 @bp_requiere_plataforma("superadmin")
 def revisar_recurso(resource_id):
     datos = request.get_json(silent=True) or {}
     accion = str(datos.get("accion", "")).strip()
     motivo = str(datos.get("motivo", "")).strip() or None
-    mapa = {"aprobar": "aprobado", "rechazar": "rechazado", "archivar": "archivado"}
+    mapa = {
+        "aprobar": "aprobado",
+        "recuperar": "aprobado",
+        "rechazar": "rechazado",
+        "archivar": "archivado",
+    }
     if accion not in mapa:
-        return jsonify({"error": "Acción inválida (aprobar / rechazar / archivar)."}), 400
+        return jsonify({"error": "Acción inválida (aprobar / recuperar / rechazar / archivar)."}), 400
     if accion == "rechazar" and not motivo:
         return jsonify({"error": "Indica brevemente el motivo del rechazo."}), 400
 
@@ -431,7 +773,10 @@ def revisar_recurso(resource_id):
     actor_id = session.get("user_id")
     conexion = conectar()
     try:
-        actual = conexion.execute("SELECT * FROM resources WHERE id = ?", (resource_id,)).fetchone()
+        actual = conexion.execute(
+            "SELECT * FROM resources WHERE id = ? AND eliminado_en IS NULL",
+            (resource_id,),
+        ).fetchone()
         if not actual:
             return jsonify({"error": "Recurso no encontrado."}), 404
         conexion.execute(
@@ -452,7 +797,8 @@ def revisar_recurso(resource_id):
             motivo=motivo,
         )
         conexion.commit()
-        return jsonify({"mensaje": f"Recurso actualizado a '{nuevo_estado}'."}), 200
+        msg = "Recurso recuperado y publicado." if accion == "recuperar" else f"Recurso actualizado a '{nuevo_estado}'."
+        return jsonify({"mensaje": msg}), 200
     finally:
         conexion.close()
 
@@ -462,7 +808,10 @@ def _servir_recurso_pdf(resource_id, as_attachment=True):
     conexion = conectar()
     try:
         es_super = tiene_rol_plataforma(conexion, user_id, ("superadmin",))
-        rec = conexion.execute("SELECT * FROM resources WHERE id = ?", (resource_id,)).fetchone()
+        rec = conexion.execute(
+            "SELECT * FROM resources WHERE id = ? AND eliminado_en IS NULL",
+            (resource_id,),
+        ).fetchone()
         if not rec:
             return jsonify({"error": "Recurso no encontrado."}), 404
         if rec["estado"] != "aprobado" and not es_super and rec["propuesto_por"] != user_id:
